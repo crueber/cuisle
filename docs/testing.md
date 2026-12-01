@@ -218,7 +218,7 @@ Also cover:
 - **ADF render snapshots:** `AdfDoc` rendered from the golden node tree, one DOM snapshot per node type of ux-spec §14.4,
   plus the unknown-node fallback; assert no `innerHTML`/`dangerouslySetInnerHTML` anywhere in `components/adf` (lint rule
   + test) and that links never navigate the webview.
-- `contrast.ts`: sampled textColor values reach ≥ 4.5:1 on both themes' backgrounds while keeping hue.
+- `contrast.ts`: sampled textColor values reach ≥ 4.5:1 on both themes' backgrounds, in both styles, while keeping hue.
 - **Stepping order:** `J`/`K` (and `→`/`←`) follow the person view's walk order then Done, and the board's lane order,
   Done, backlog; stop at both ends; never change the speaker; keyboard only, no header stepper.
 - **Esc unwinding:** combobox or lightbox → composer blur (draft kept) → modal; focus returns to the opening row.
@@ -244,7 +244,8 @@ Also cover:
 - **Nothing hidden:** at 1024×640, the person view's DOM contains every ticket in the fixture for that person, and the
   more bar text matches `belowFold`.
 - **axe:** zero violations on the person view, board, Configure (all sections expanded), Connect, the ticket modal and
-  the lightbox, in both themes.
+  the lightbox, in both themes of both styles (Cuisle and Jira). Token contrast (`tests/a11y/contrast.spec.ts`) covers
+  every style's palettes, and `no-sideways-scroll` and `style-switch` run every screen in the Jira style too.
 - **Ticket screenshots:** `ticket-1920x1080`, `ticket-1440x900`, `ticket-1280x720`, `ticket-1024x640`,
   `ticket-edit-states-1920x1080` and `ticket-lightbox-1920x1080` against `design/mockups/ticket-*.png`, same threshold
   and rules as above (the `ticket-alt-*` mockups are rejected alternatives and are not tested).
@@ -267,7 +268,8 @@ Also cover:
 5. Zoom the window to 200% (or Large text at a small size) and confirm nothing is hidden and the more bar is accurate.
 6. Share the screen over Zoom at 1080p and read the person view from the receiving side: keys, chips and BLOCKED must be
    legible.
-7. Switch the theme between light, dark and system, and toggle the OS theme while the app is running.
+7. Switch the theme between light, dark and system, and toggle the OS theme while the app is running. Repeat with
+   Style set to Jira, and compare it beside Jira itself.
 8. Go offline and Resync: you get a banner, cached data stays, and nothing crashes. Revoke the token, Resync, then
    reconnect.
 9. **Auto-update (ADR 0016), on each OS from a real release build of the previous version:** the Update button appears

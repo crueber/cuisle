@@ -24,7 +24,12 @@ export interface MockHooks {
   /** Auto-update state (ADR 0016); the default mock build has no channel and shows no Update button. */
   update?: Record<string, unknown>;
   updateInstall?: "ok" | "verify" | "download";
+  /** App settings laid over the mock fixture's (e.g. JIRA_STYLE). */
+  settings?: Record<string, string>;
 }
+
+/** Boots the mock app in the Jira style (ux-spec §9.4 Style). */
+export const JIRA_STYLE: MockHooks = { settings: { style: "jira" } };
 
 /** A channel build with a newer release (the Update button shows). */
 export const UPDATE_AVAILABLE: MockHooks = {

@@ -75,6 +75,13 @@ describe("legendMode", () => {
     const many = Array.from({ length: 12 }, (_, i) => L(`c${i + 1}`, "x".repeat(40)));
     expect(legendMode(1648, legendExtra([...BUILTIN, ...many]))).toBe("button");
   });
+  it("legendExtra widens with the style's font factor (Jira's Inter), and is unchanged at 1", () => {
+    expect(legendExtra(BUILTIN, 1)).toBe(0);
+    const jira = legendExtra(BUILTIN, 1.22);
+    expect(jira).toBeGreaterThanOrEqual(Math.ceil(0.22 * 600));
+    expect(legendMode(1560, jira)).toBe("short");
+    expect(legendExtra([...BUILTIN, L("c1", "Peer Review")], 1.22)).toBeGreaterThan(jira);
+  });
 });
 
 describe("boardLegendMode (F13)", () => {

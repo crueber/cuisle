@@ -1,5 +1,6 @@
 // Implementation: WP-24. One ticket as a whole-row button (ux-spec §5.4). Enter and click both come from the native button.
 import { contentScale } from "../../state/app";
+import { dataCh } from "../../state/fontMetrics";
 import { Icon, issueTypeIcon } from "../../components/Icon";
 import { PulseTrack } from "./PulseTrack";
 import type { TicketRowProps } from "./props";
@@ -19,7 +20,7 @@ export function TicketRow({ ticket, density, trackW, keyCh, days, options, onOpe
   return (
     <button type="button" class={cls} style={`height:${density.row * k}px`} onClick={() => onOpen(ticket.key)}>
       <TypeIcon type={ticket.type} />
-      <span class="ticket-key" style={`width:calc(${keyCh}ch + ${6 * k}px)`}>
+      <span class="ticket-key" style={`width:calc(${dataCh(keyCh)}ch + ${6 * k}px)`}>
         {ticket.key}
       </span>
       {ticket.blocked ? <span class="ticket-blocked">BLOCKED</span> : null}

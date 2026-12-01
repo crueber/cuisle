@@ -50,7 +50,13 @@ const (
 	// first) and how often each command ran (a JSON object command id → count). "" = none.
 	KeyPaletteRecentTickets = "palette.recent_tickets"
 	KeyPaletteCommandUsage  = "palette.command_usage"
+	// KeyStyle is the look (ux-spec §9.4 Display): "cuisle" (the reader's default) or "jira" (Jira's colours and type).
+	// It is independent of KeyTheme, which still picks light, dark or the OS.
+	KeyStyle = "style"
 )
+
+// StyleJira is the KeyStyle value for the Jira look; anything else reads as the Cuisle look.
+const StyleJira = "jira"
 
 // Caps of the palette settings. The UI keeps 8 recents; the validator is more tolerant so a newer or older build never
 // has its write rejected over a count.
@@ -115,6 +121,8 @@ func validAppSetting(key, value string) error {
 	switch key {
 	case KeyTheme:
 		ok = value == "light" || value == "dark" || value == "system"
+	case KeyStyle:
+		ok = value == "cuisle" || value == StyleJira
 	case KeyTextSize:
 		ok = value == "standard" || value == "large"
 	case KeySyncOnOpen:
@@ -150,7 +158,7 @@ func validAppSetting(key, value string) error {
 	return nil
 }
 
-// SetAppSetting validates (theme light|dark|system; text_size standard|large; sync_on_open stale|always|never;
+// SetAppSetting validates (theme light|dark|system; style cuisle|jira; text_size standard|large; sync_on_open stale|always|never;
 // sync_stale_hours integer 1–48; unknown keys → validation) and upserts. Ack.Rev is 0.
 func (s *Store) SetAppSetting(ctx context.Context, key, value string) (Ack, error) {
 	if err := validAppSetting(key, value); err != nil {

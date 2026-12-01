@@ -142,6 +142,13 @@ describe("nested commands", () => {
     expect(kids[0]!.detail!(makeCtx({ resolvedTheme: "light" }))).toContain("currently light");
   });
 
+  it("Style offers Cuisle and Jira with the current one checked, and is found by 'jira'", () => {
+    const kids = byId("display.style").children!(makeCtx({ style: "jira" }));
+    expect(kids.map((k) => titleOf(k, makeCtx()))).toEqual(["Cuisle", "Jira"]);
+    expect(kids.map((k) => k.checked!(makeCtx({ style: "jira" })))).toEqual([false, true]);
+    expect(ids(searchCommands(BUILTIN, "jira", makeCtx()))).toContain("display.style");
+  });
+
   it("Text size offers Standard and Large (TV)", () => {
     const kids = byId("display.text_size").children!(makeCtx({ textSize: "large" }));
     expect(kids.map((k) => titleOf(k, makeCtx()))).toEqual(["Standard", "Large (TV)"]);

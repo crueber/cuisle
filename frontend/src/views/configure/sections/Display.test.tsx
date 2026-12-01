@@ -125,6 +125,24 @@ describe("DisplaySection: theme and text size", () => {
     expect(app.setAppSetting).toHaveBeenCalledWith("theme", v);
   });
 
+  it("offers the Style Cuisle / Jira, Cuisle when unset", () => {
+    settings.value = {};
+    render(<DisplaySection columns={3} />);
+    const seg = reg.find("Segmented", /^style$/i);
+    expect(seg.value).toBe("cuisle");
+    expect(seg.options.map((o: any) => o.value)).toEqual(["cuisle", "jira"]);
+    expect(seg.options.map((o: any) => o.label)).toEqual(["Cuisle", "Jira"]);
+  });
+
+  it("shows the stored Jira style and autosaves a change through setAppSetting('style', value)", () => {
+    settings.value = { ...settings.value, style: "jira" };
+    render(<DisplaySection columns={3} />);
+    expect(reg.find("Segmented", /^style$/i).value).toBe("jira");
+    act(() => reg.find("Segmented", /^style$/i).onChange("cuisle"));
+    expect(app.setAppSetting).toHaveBeenCalledTimes(1);
+    expect(app.setAppSetting).toHaveBeenCalledWith("style", "cuisle");
+  });
+
   it("offers Standard / Large (TV) with the stored text size", () => {
     settings.value = { ...settings.value, text_size: "large" };
     render(<DisplaySection columns={3} />);

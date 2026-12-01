@@ -26,6 +26,8 @@ export interface MockOptions {
   update?: Partial<T.UpdateStatus>;
   /** How update.install ends: "ok" (default: restarting), or a failure code shown in the dialog. */
   updateInstall?: "ok" | "verify" | "download";
+  /** App settings laid over the fixture's (e.g. { style: "jira" } to boot in the Jira style). */
+  settings?: Record<string, string>;
 }
 
 export interface MockApi extends Api {
@@ -124,7 +126,7 @@ export function createMockApi(given?: MockOptions): MockApi {
   const app = clone(FIXTURE_APP);
   let connection: T.Connection = clone(app.connection);
   const ui: T.UIState = clone(app.ui);
-  const settings: Record<string, string> = { ...app.settings };
+  const settings: Record<string, string> = { ...app.settings, ...opts?.settings };
   let settingsRev = 0;
   const catalog = clone(FIXTURE_CATALOG);
   let configs: T.StandupConfig[] = clone(FIXTURE_CONFIGS);

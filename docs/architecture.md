@@ -959,6 +959,8 @@ Behaviour (WAI-ARIA 1.2 combobox, list autocomplete, manual selection):
 ```css
 :root { /* non-colour tokens + light colours */ }
 :root[data-theme="dark"] { /* colour overrides */ }
+:root[data-style="jira"] { /* style.jira: fonts, weights, tracking, radius, light colours */ }
+:root[data-style="jira"][data-theme="dark"] { /* style.jira dark colours */ }
 :root[data-text="large"] { --scale: 1.25; }      /* Large (TV) */
 ```
 
@@ -967,6 +969,17 @@ Behaviour (WAI-ARIA 1.2 combobox, list autocomplete, manual selection):
   It also emits `src/styles/tokens.ts` exporting the numeric `breakpoint`, `motion` and row-size values for `layout/` and `state/save.ts`
   (CSS custom properties cannot be used in size comparisons). Dark values are authored in
   `tokens.json` during implementation (derived from light), not computed at runtime.
+- **Styles** (2026-11-30): `style.<name>` in `tokens.json` is an alternative look over the base, chosen by the app setting
+  `style` (§6.4) and applied as `<html data-style>`. A style overrides only colour (light and dark, each with the base's
+  full key set, so no base colour shows through), font family, font weight, tracking and radius. It never overrides size, space,
+  breakpoint or font size, which `layout/` mirrors in `tokens.ts`; the generator fails the build on any other group
+  or on a token the base doesn't have. v1 ships `jira`: Jira Cloud's 2025 neutral palette (sampled from Jira screenshots)
+  and Inter (OFL, the face Atlassian Sans is built on), which ships as two subsetted woff2 files (`scripts/fonts/subset-inter.py`) that load
+  only when the style uses them. Keys and counts (`--font-family-mono`) are Inter too, as on Jira cards; code keeps a
+  monospace face through `--font-family-code`. Character-count width estimates (tab widths, status heads, the legend,
+  `ch` key columns) scale by the factors in `state/fontMetrics.ts`, which are 1 for the Cuisle style.
+  `<html data-theme>` stays `light`/`dark`, so everything that tests for dark is unchanged; the window
+  `BackgroundColour` and the ADF textColor clamp (`components/adf/contrast.ts`) take the style's page background.
 - `<html data-theme>` is set by the frontend from `boot.settings` as it mounts (`/boot.js` carries only `window.__CUISLE_BOOT__`). The native window's `BackgroundColour` already follows the persisted theme, so there is no white flash. `system` resolves through `matchMedia('(prefers-color-scheme: dark)')` and follows OS changes.
   and listens for changes). Lane colours are applied with `data-lane="review"` attribute selectors, never inline colours.
 - Sizes use `rem`/`calc(var(--scale) * …)` so Large (TV) scales the whole UI; layout breakpoints are evaluated in CSS px
@@ -1188,6 +1201,7 @@ instructions; the only bypass is `CUISLE_JIRA_TOKEN` (process env, never persist
 | Key | Values | Default |
 |---|---|---|
 | `theme` | `light` \| `dark` \| `system` | `system` |
+| `style` | `cuisle` \| `jira` (the look: colours and type; §4.7, ux-spec §9.4) | `cuisle` (applied by the readers) |
 | `text_size` | `standard` \| `large` | `standard` |
 | `sync_on_open` | `stale` \| `always` \| `never` | `stale` |
 | `sync_stale_hours` | integer 1–48 | `6` |

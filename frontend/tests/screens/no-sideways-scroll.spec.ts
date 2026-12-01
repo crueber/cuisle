@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { NOW_1421, TIMEZONE, UPDATE_AVAILABLE, openApp, openTicket, seed, stubMedia } from "../ticketHelpers";
+import { JIRA_STYLE, NOW_1421, TIMEZONE, UPDATE_AVAILABLE, openApp, openTicket, seed, stubMedia, type MockHooks } from "../ticketHelpers";
 
 // App rule (AGENTS invariant 16): nothing in Cuisle scrolls sideways — not the window, not a screen, not a panel, not a
 // box inside the ticket modal. Every element that could scroll horizontally must have no horizontal overflow.
@@ -32,12 +32,18 @@ async function sidewaysScrollers(page: Page): Promise<string[]> {
   });
 }
 
-for (const [w, h] of SIZES) {
-  test.describe(`${w}x${h}`, () => {
+// Every screen in both styles (ux-spec §9.4 Style): the Jira style's Inter is wider than IBM Plex Sans Condensed.
+const STYLES: ReadonlyArray<readonly [string, MockHooks | undefined]> = [
+  ["", undefined],
+  [" (Jira style)", JIRA_STYLE],
+];
+
+for (const [w, h] of SIZES) for (const [styleLabel, styleHooks] of STYLES) {
+  test.describe(`${w}x${h}${styleLabel}`, () => {
     test.use({ viewport: { width: w, height: h } });
 
     test.beforeEach(async ({ page }) => {
-      await seed(page, NOW_1421);
+      await seed(page, NOW_1421, styleHooks);
       await stubMedia(page);
       await openApp(page);
     });
@@ -101,12 +107,12 @@ for (const [w, h] of SIZES) {
 }
 
 // The same rule with the header's Update button showing (ADR 0016): it takes room from the tabs, never from the page.
-for (const [w, h] of SIZES) {
-  test.describe(`${w}x${h} with an update available`, () => {
+for (const [w, h] of SIZES) for (const [styleLabel, styleHooks] of STYLES) {
+  test.describe(`${w}x${h} with an update available${styleLabel}`, () => {
     test.use({ viewport: { width: w, height: h } });
 
     test.beforeEach(async ({ page }) => {
-      await seed(page, NOW_1421, UPDATE_AVAILABLE);
+      await seed(page, NOW_1421, { ...UPDATE_AVAILABLE, ...styleHooks });
       await stubMedia(page);
       await openApp(page);
       await page.getByRole("button", { name: "Update to v1.3.0" }).waitFor();

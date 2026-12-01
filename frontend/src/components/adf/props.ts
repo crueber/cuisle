@@ -19,6 +19,8 @@ export interface AdfContext {
   issueUrl: string;
   /** Active theme, for the textColor contrast clamp (contrast.ts). */
   theme: "light" | "dark";
+  /** Active style (the page background differs per style); "cuisle" when absent. */
+  style?: "cuisle" | "jira";
   /** Bumped by `E`: every expand toggles to the same state (true = expanded). undefined = as authored. */
   expandAll?: { open: boolean; token: number };
   /** Live cache state lookup from detail.attachments so media:ready updates inline media nodes immediately. */

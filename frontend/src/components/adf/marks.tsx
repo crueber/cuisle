@@ -43,7 +43,7 @@ function wrapMark(m: AdfMark, kids: ComponentChildren, ctx: AdfContext): Compone
       );
     }
     case "color": {
-      const color = clampTextColor(m.v ?? "", ctx.theme);
+      const color = clampTextColor(m.v ?? "", ctx.theme, ctx.style);
       return color ? <span style={{ color }}>{kids}</span> : kids;
     }
     default:

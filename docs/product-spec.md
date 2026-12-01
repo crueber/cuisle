@@ -266,7 +266,8 @@ IDs are referenced from the roadmap and tests.
     budget; no network, no `StandupView` change.
 
 ### F9. Display and accessibility
-- **Theme:** Light / Dark / System (default System). **Text size:** Standard / Large (TV), which scales the whole UI.
+- **Theme:** Light / Dark / System (default System). **Style:** Cuisle / Jira (default Cuisle). Jira matches Jira
+  Cloud's colours and type in either theme. **Text size:** Standard / Large (TV), which scales the whole UI.
 - Full keyboard operation.
   - `⌘K`/`Ctrl+K` or `T` opens the command palette (F14),
     ←/→ speakers, `B` whole board, `G` group the board by Assignee or Status, `+` `-` `0` zoom (F15), `1`–`9` standups, `R` resync, `?` key legend, `/` focus the standup switcher, `,` opens

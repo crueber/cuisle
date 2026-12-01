@@ -1,11 +1,11 @@
 // Configure > Display section (app-wide; ux-spec §9.4 Display, §13; architecture §6.4 app_setting keys).
 // Every control saves at once through state/app.setAppSetting (string values). The only network call is the explicit
 // Check now button (ADR 0016); the Updates row shows the version and the last check from state/update.
-import type { Theme, TextSize } from "../../../api/types";
+import type { Style, Theme, TextSize } from "../../../api/types";
 import { Segmented } from "../../../components/Segmented";
 import { Stepper } from "../../../components/Stepper";
 import { Switch } from "../../../components/Switch";
-import { setAppSetting, settings } from "../../../state/app";
+import { setAppSetting, settings, styleOf } from "../../../state/app";
 import { checkError, checkNow, checkingNow, updateStatus } from "../../../state/update";
 import { ageText } from "../../standup/headerText";
 import type { AppSectionProps } from "../props";
@@ -17,6 +17,10 @@ const THEMES: { value: Theme; label: string }[] = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
   { value: "system", label: "System" },
+];
+const STYLES: { value: Style; label: string }[] = [
+  { value: "cuisle", label: "Cuisle" },
+  { value: "jira", label: "Jira" },
 ];
 const TEXT_SIZES: { value: TextSize; label: string }[] = [
   { value: "standard", label: "Standard" },
@@ -95,6 +99,7 @@ export function DisplaySection(props: AppSectionProps) {
   void props;
   const s = settings.value;
   const theme: Theme = s.theme === "light" || s.theme === "dark" ? s.theme : "system";
+  const style = styleOf(s);
   const textSize: TextSize = s.text_size === "large" ? "large" : "standard";
   const policy: SyncPolicy = s.sync_on_open === "always" || s.sync_on_open === "never" ? s.sync_on_open : "stale";
 
@@ -111,6 +116,13 @@ export function DisplaySection(props: AppSectionProps) {
         <span class="cfg-field-label">Theme</span>
         <div class="cfg-field-control">
           <Segmented<Theme> id="disp-theme" label="Theme" value={theme} options={THEMES} onChange={(v) => setAppSetting("theme", v)} />
+        </div>
+      </div>
+
+      <div class="cfg-field">
+        <span class="cfg-field-label">Style</span>
+        <div class="cfg-field-control">
+          <Segmented<Style> id="disp-style" label="Style" value={style} options={STYLES} onChange={(v) => setAppSetting("style", v)} />
         </div>
       </div>
 

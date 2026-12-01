@@ -267,14 +267,14 @@ func run() int {
 	wapp.Menu.SetApplicationMenu(appMenu()) // the default menu minus the webview's own zoom items (F15)
 
 	var saved *app.WindowState
-	theme := settings.AppDefaults[settings.KeyTheme]
+	theme, style := settings.AppDefaults[settings.KeyTheme], ""
 	if ui, err := deps.Settings.UIState(startup); err == nil {
 		saved = ui.Window
 	}
 	if prefs, err := deps.Settings.AppSettings(startup); err == nil {
-		theme = prefs[settings.KeyTheme]
+		theme, style = prefs[settings.KeyTheme], prefs[settings.KeyStyle]
 	}
-	wopts := windowOptions(saved, backgroundFor(theme, wapp.Env.IsDarkMode), dev)
+	wopts := windowOptions(saved, backgroundFor(theme, style, wapp.Env.IsDarkMode), dev)
 	win := wapp.Window.NewWithOptions(wopts)
 	tracker = trackWindow(win, saved, wopts.Width, wopts.Height)
 	if probe == nil {

@@ -38,6 +38,7 @@ export function buildCtx(extras: CtxExtras = {}): Ctx {
     sync,
     syncText: syncLabel(sync, view?.lastSyncedAt ?? 0, Date.now()).text,
     theme,
+    style: s.style === "jira" ? "jira" : "cuisle",
     textSize: s.text_size === "large" ? "large" : "standard",
     resolvedTheme: (document.documentElement.dataset.theme ?? theme) === "dark" ? "dark" : "light",
     update: updateStatus.value,

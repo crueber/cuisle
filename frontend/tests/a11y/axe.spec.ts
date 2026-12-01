@@ -6,12 +6,19 @@ import { waitForStandupScreen } from "../perf/measure";
 const BOOT_FIXTURE = fileURLToPath(new URL("../../src/api/fixtures/app.json", import.meta.url));
 
 // testing §5 and ux-spec §10: zero axe violations on the person view, the whole board, Configure (all sections
-// expanded) and Connect, in both themes. Rules are not disabled or filtered: axe runs with its defaults.
+// expanded) and Connect, in both themes and both styles. Rules are not disabled or filtered: axe runs with its defaults.
 
 const AXE_PATH = fileURLToPath(new URL("../../node_modules/axe-core/axe.min.js", import.meta.url));
 
 type Theme = "light" | "dark";
-const THEMES: readonly Theme[] = ["light", "dark"];
+type Style = "cuisle" | "jira";
+// Every theme in both styles (ux-spec §9.4 Style): the label carries the style only for Jira, so Cuisle names stay put.
+const THEMES: readonly (readonly [Theme, Style, string])[] = [
+  ["light", "cuisle", "light"],
+  ["dark", "cuisle", "dark"],
+  ["light", "jira", "Jira light"],
+  ["dark", "jira", "Jira dark"],
+];
 
 interface AxeNode {
   target: string[];
@@ -26,10 +33,12 @@ interface AxeWindow {
   axe: { run: (context?: unknown, options?: unknown) => Promise<{ violations: AxeViolation[] }> };
 }
 
-async function setTheme(page: Page, theme: Theme): Promise<void> {
-  await page.evaluate((t) => {
+async function setTheme(page: Page, [theme, style]: readonly [Theme, Style, string]): Promise<void> {
+  await page.evaluate(([t, st]) => {
     document.documentElement.dataset.theme = t;
-  }, theme);
+    document.documentElement.dataset.style = st;
+  }, [theme, style] as const);
+  if (style === "jira") await page.evaluate(() => document.fonts.ready);
   // Let the theme apply and the layout settle before scanning.
   await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
 }
@@ -52,11 +61,11 @@ async function scanAndExpect(page: Page, label: string): Promise<void> {
 }
 
 for (const theme of THEMES) {
-  test.describe(`axe, ${theme} theme`, () => {
+  test.describe(`axe, ${theme[2]} theme`, () => {
     test("person view", async ({ page }) => {
       await waitForStandupScreen(page);
       await setTheme(page, theme);
-      await scanAndExpect(page, `person view (${theme})`);
+      await scanAndExpect(page, `person view (${theme[2]})`);
     });
 
     test("whole board", async ({ page }) => {
@@ -64,7 +73,7 @@ for (const theme of THEMES) {
       await page.keyboard.press("b");
       await expect(page.locator(".sf-screen").first()).toBeVisible();
       await setTheme(page, theme);
-      await scanAndExpect(page, `whole board (${theme})`);
+      await scanAndExpect(page, `whole board (${theme[2]})`);
     });
 
     test("whole board grouped by status", async ({ page }) => {
@@ -73,7 +82,7 @@ for (const theme of THEMES) {
       await page.keyboard.press("g");
       await expect(page.locator(".board-sec").first()).toBeVisible();
       await setTheme(page, theme);
-      await scanAndExpect(page, `whole board by status (${theme})`);
+      await scanAndExpect(page, `whole board by status (${theme[2]})`);
     });
 
     // F15: zoomed screens (ux-spec §16) with the toast showing, the control ink-filled and the layout reflowed.
@@ -84,7 +93,7 @@ for (const theme of THEMES) {
         for (const k of z) await page.keyboard.press(k === "+" ? "=" : "-");
         await expect(page.locator(".zoom-toast")).toBeVisible();
         await setTheme(page, theme);
-        await scanAndExpect(page, `person view ${label} (${theme})`);
+        await scanAndExpect(page, `person view ${label} (${theme[2]})`);
       });
 
       test(`whole board, ${label}`, async ({ page }) => {
@@ -93,7 +102,7 @@ for (const theme of THEMES) {
         for (const k of z) await page.keyboard.press(k === "+" ? "=" : "-");
         await expect(page.locator(".zoom-toast")).toBeVisible();
         await setTheme(page, theme);
-        await scanAndExpect(page, `whole board ${label} (${theme})`);
+        await scanAndExpect(page, `whole board ${label} (${theme[2]})`);
       });
     }
 
@@ -116,7 +125,7 @@ for (const theme of THEMES) {
         await anchors.nth(i).scrollIntoViewIfNeeded();
       }
       await setTheme(page, theme);
-      await scanAndExpect(page, `configure (${theme}), ${count} sections`);
+      await scanAndExpect(page, `configure (${theme[2]}), ${count} sections`);
     });
 
     test("connect", async ({ page }) => {
@@ -135,7 +144,7 @@ for (const theme of THEMES) {
       await page.goto("/");
       await expect(page.locator(".connect-wordmark")).toBeVisible();
       await setTheme(page, theme);
-      await scanAndExpect(page, `connect (${theme})`);
+      await scanAndExpect(page, `connect (${theme[2]})`);
     });
   });
 }

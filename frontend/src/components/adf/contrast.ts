@@ -1,14 +1,17 @@
 // textColor clamp (ux-spec §14.4, architecture §4.9): keep the authored hue, move lightness until the text meets
-// 4.5:1 against the theme's page background. Pure functions, no DOM. The backgrounds mirror design/tokens.json
-// color.light.bg and color.dark.bg (CSS tokens cannot be read from here).
+// 4.5:1 against the page background of the theme and style. Pure functions, no DOM. The backgrounds mirror
+// design/tokens.json color.{light,dark}.bg and style.jira.color.{light,dark}.bg (CSS tokens cannot be read from here).
 
 export type Theme = "light" | "dark";
+export type Style = "cuisle" | "jira";
 type RGB = [number, number, number];
 
 const MIN_CONTRAST = 4.5;
-const PAGE_BG: Record<Theme, RGB> = {
-  light: [0xf6, 0xf4, 0xee],
-  dark: [0x12, 0x14, 0x18],
+const PAGE_BG: Record<`${Style}-${Theme}`, RGB> = {
+  "cuisle-light": [0xf6, 0xf4, 0xee],
+  "cuisle-dark": [0x12, 0x14, 0x18],
+  "jira-light": [0xff, 0xff, 0xff],
+  "jira-dark": [0x1d, 0x1d, 0x1e],
 };
 
 const cache = new Map<string, string | null>();
@@ -73,10 +76,10 @@ function css([r, g, b]: RGB): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
-function clamp(authored: string, theme: Theme): string | null {
+function clamp(authored: string, theme: Theme, style: Style): string | null {
   const rgb = parseHex(authored);
   if (!rgb) return null;
-  const bg = PAGE_BG[theme];
+  const bg = PAGE_BG[`${style}-${theme}`];
   if (contrast(rgb, bg) >= MIN_CONTRAST) return css(rgb);
   const [h, s, l0] = toHsl(rgb);
   // On a light page darken, on a dark page lighten; stop at the first step that passes (smallest change).
@@ -92,14 +95,14 @@ function clamp(authored: string, theme: Theme): string | null {
 }
 
 /**
- * The CSS colour to paint authored text with on this theme: the authored colour when it already meets 4.5:1, otherwise
+ * The CSS colour to paint authored text with on this theme and style: the authored colour when it already meets 4.5:1, otherwise
  * the same hue at the nearest lightness that does. Null when the authored value is not "#rrggbb".
  */
-export function clampTextColor(authored: string, theme: Theme): string | null {
-  const key = `${theme}|${authored}`;
+export function clampTextColor(authored: string, theme: Theme, style: Style = "cuisle"): string | null {
+  const key = `${style}|${theme}|${authored}`;
   const hit = cache.get(key);
   if (hit !== undefined) return hit;
-  const out = clamp(authored, theme);
+  const out = clamp(authored, theme, style);
   cache.set(key, out);
   return out;
 }

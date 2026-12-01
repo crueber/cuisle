@@ -21,6 +21,7 @@ import {
 import { atEnd as isAtEnd, boardBelow, statusBelow, type BoardSection, type StatusBelowSection } from "../../layout/below";
 import { boardLegendMode, legendExtra, railMode } from "../../layout/responsive";
 import { contentScale } from "../../state/app";
+import { dataCh, dataWidth, sansWidth } from "../../state/fontMetrics";
 import { boardGroupOf, buildBoardLanes, setBoardGroup, type BoardLane } from "../../state/standup";
 import { BacklogList } from "./BacklogList";
 import { DoneList } from "./DoneList";
@@ -164,7 +165,7 @@ export function BoardView(props: BoardViewProps) {
 
   const keyCh = (view.tickets ?? []).reduce((m, t) => Math.max(m, t.key.length), 7);
   const colW = (mainW - 40 * (cols - 1)) / cols;
-  const keyPx = keyCh * KEY_CH_PX;
+  const keyPx = keyCh * KEY_CH_PX * dataWidth.value;
   const titleW = boardTitleWidth(mainW, colW, keyPx) * k;
   const counts = view.counts;
   const doneTickets = (view.tickets ?? []).filter((t) => t.lane === "done");
@@ -294,7 +295,7 @@ export function BoardView(props: BoardViewProps) {
     </div>
   );
   const rowProps = { k, rowH, trackW, pulseDays: view.pulseDays, options: view.options };
-  const colsStyle = `--cols:${cols};--key-w:calc(${keyCh}ch * var(--scale));--title-w:${titleW}px;--track-left:${trackLeft}${status ? `;--assignee-w:${ROW_ASSIGNEE_PX * k + ROW_GAP_PX}px` : ""}`;
+  const colsStyle = `--cols:${cols};--key-w:calc(${dataCh(keyCh)}ch * var(--scale));--title-w:${titleW}px;--track-left:${trackLeft}${status ? `;--assignee-w:${ROW_ASSIGNEE_PX * k + ROW_GAP_PX}px` : ""}`;
 
   return (
     <div class="board" ref={rootRef}>
@@ -322,7 +323,7 @@ export function BoardView(props: BoardViewProps) {
           </div>
           <ZoomControl note={cols === 1 ? "1 column" : `${cols} columns`} />
           {/* Board lane tracks draw no marks (§6.2), so the board never lists the commit / PR / comment keys: the short legend. */}
-          <Legend mode={boardLegendMode(mainW, legendExtra(view.lanes ?? []), ZOOM_CONTROL_PX)} options={view.options} lanes={view.lanes ?? []} />
+          <Legend mode={boardLegendMode(mainW, legendExtra(view.lanes ?? [], sansWidth.value), ZOOM_CONTROL_PX)} options={view.options} lanes={view.lanes ?? []} />
         </div>
       </header>
 

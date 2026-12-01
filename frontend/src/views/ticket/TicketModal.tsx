@@ -7,7 +7,7 @@ import { api, toAppError } from "../../api";
 import type { AttachmentView, CommentOrder, TicketDetail } from "../../api/types";
 import type { AdfContext } from "../../components/adf/props";
 import { trapTab, useDialogFocus } from "../../components/modal";
-import { connection, setAppSetting, settings } from "../../state/app";
+import { connection, setAppSetting, settings, styleOf } from "../../state/app";
 import { paletteOpen } from "../../state/palette";
 import { updateDialogOpen } from "../../state/update";
 import {
@@ -122,6 +122,7 @@ export function TicketModal(props: TicketModalProps) {
   const order: CommentOrder = settings.value["ticket.comment_order"] === "oldest" ? "oldest" : "newest";
   const wantedTheme = settings.value.theme; // read for the dependency: the resolved theme is on <html>
   const theme: "light" | "dark" = (document.documentElement.dataset.theme ?? wantedTheme) === "dark" ? "dark" : "light";
+  const style = styleOf(settings.value);
   const images: AttachmentView[] = detail ? detail.attachments.filter((a) => a.image) : [];
 
   // Load whenever the issue changes (a local read; the only call opening makes) and reset per-ticket UI overlays.
@@ -255,6 +256,7 @@ export function TicketModal(props: TicketModalProps) {
     },
     issueUrl: detail.url,
     theme,
+    style,
     expandAll,
     mediaCached: (id) => attachmentCache.get(id),
   };

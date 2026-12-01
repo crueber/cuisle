@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/wailsapp/wails/v3/pkg/application"
+
 	"github.com/crueber/cuisle/internal/app"
 )
 
@@ -71,7 +73,7 @@ func TestParseOptions(t *testing.T) {
 }
 
 func TestWindowOptions_RestoresASaneSavedWindowAndFallsBackOtherwise(t *testing.T) {
-	bg := backgroundFor("light", nil)
+	bg := backgroundFor("light", "", nil)
 	def := windowOptions(nil, bg, false)
 	if def.Width != defaultWidth || def.Height != defaultHeight || def.MinWidth != minWidth || def.MinHeight != minHeight {
 		t.Errorf("default window = %dx%d (min %dx%d)", def.Width, def.Height, def.MinWidth, def.MinHeight)
@@ -90,19 +92,23 @@ func TestWindowOptions_RestoresASaneSavedWindowAndFallsBackOtherwise(t *testing.
 	}
 }
 
-func TestBackgroundFor_FollowsTheThemeAndAsksTheOSForSystem(t *testing.T) {
+func TestBackgroundFor_FollowsTheThemeStyleAndAsksTheOSForSystem(t *testing.T) {
 	dark, light := func() bool { return true }, func() bool { return false }
 	tests := []struct {
-		theme string
-		sys   func() bool
-		want  bool // dark
+		theme, style string
+		sys          func() bool
+		want         application.RGBA
 	}{
-		{"dark", light, true}, {"light", dark, false}, {"system", dark, true}, {"system", light, false}, {"system", nil, false},
-		{"", nil, false},
+		{"dark", "", light, darkBackground}, {"light", "", dark, lightBackground}, {"system", "", dark, darkBackground},
+		{"system", "", light, lightBackground}, {"system", "", nil, lightBackground}, {"", "", nil, lightBackground},
+		{"dark", "cuisle", nil, darkBackground},
+		{"dark", "jira", light, jiraDarkBackground}, {"light", "jira", dark, jiraLightBackground},
+		{"system", "jira", dark, jiraDarkBackground}, {"system", "jira", light, jiraLightBackground},
+		{"system", "jira", nil, jiraLightBackground}, {"light", "bogus", nil, lightBackground},
 	}
 	for _, tc := range tests {
-		if got := backgroundFor(tc.theme, tc.sys) == darkBackground; got != tc.want {
-			t.Errorf("backgroundFor(%q) dark = %v, want %v", tc.theme, got, tc.want)
+		if got := backgroundFor(tc.theme, tc.style, tc.sys); got != tc.want {
+			t.Errorf("backgroundFor(%q, %q) = %v, want %v", tc.theme, tc.style, got, tc.want)
 		}
 	}
 }

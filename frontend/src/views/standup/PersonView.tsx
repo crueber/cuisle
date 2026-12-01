@@ -6,6 +6,7 @@ import { chooseDensity, type DensitySpec, type GroupCount } from "../../layout/d
 import { legendExtra, legendMode, mainPadding, personTrackWidth, titleSizes } from "../../layout/responsive";
 import { axisLabelMode } from "../../layout/track";
 import { contentScale } from "../../state/app";
+import { sansWidth } from "../../state/fontMetrics";
 import { openTicketFromRow } from "../../state/ticketSteps";
 import "../../styles/person.css";
 import { Legend } from "./Legend";
@@ -100,7 +101,7 @@ export function PersonView({ view, person, groups: allGroups, mainW, vh }: Perso
         </div>
         <div class="person-title-end">
           <ZoomControl note={densityName(density)} />
-          <Legend mode={legendMode(mainW, legendExtra(view.lanes), ZOOM_CONTROL_PX)} options={view.options} lanes={view.lanes} />
+          <Legend mode={legendMode(mainW, legendExtra(view.lanes, sansWidth.value), ZOOM_CONTROL_PX)} options={view.options} lanes={view.lanes} />
         </div>
       </div>
 

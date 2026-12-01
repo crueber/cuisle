@@ -21,5 +21,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && go install -tags gtk3 "github.com/wailsapp/wails/v3/cmd/wails3@${WAILS_VERSION}" \
     && rm -rf /var/lib/apt/lists/*
 
+# linuxdeploy for `wails3 generate appimage`. Wails downloads it from GitHub on every package unless the file is already
+# in its build dir, so the image carries it and build/linux/Taskfile.yml (create:appimage) copies it in: packaging then
+# needs no network (a runner DNS blip on that download once failed CI). Same "continuous" build Wails fetches.
+RUN mkdir -p /opt/linuxdeploy \
+    && curl -fsSL --retry 5 --retry-all-errors -o /opt/linuxdeploy/linuxdeploy-x86_64.AppImage \
+       https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage \
+    && chmod 0755 /opt/linuxdeploy/linuxdeploy-x86_64.AppImage
+
 # Playwright's Chromium for the mock-mode perf/a11y suite (installed lazily by the suite if missing).
 WORKDIR /src

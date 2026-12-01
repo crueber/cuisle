@@ -145,6 +145,8 @@ export type DoneWindow = "sprint" | "14d" | "yesterday";
 export type UnassignedPosition = "first" | "last" | "skip";
 export type SyncMode = "incremental" | "full";
 export type Theme = "light" | "dark" | "system";
+/** App setting `style`: the look (colours and type). Theme still picks light, dark or the OS (ux-spec §9.4). */
+export type Style = "cuisle" | "jira";
 export type TextSize = "standard" | "large";
 export type SpeakerSort = "shuffle" | "az" | "active";
 export type CommentOrder = "newest" | "oldest"; // app setting ticket.comment_order

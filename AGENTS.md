@@ -235,6 +235,12 @@ Follow [docs/agent-plan.md](docs/agent-plan.md):
 - **Escalate** a WP to Sonnet after two failed Haiku attempts.
 
 ## 10. Open items and decisions log
+- **Decided 2026-11-30:** a **Jira style** (Configure → Display → Style: Cuisle / Jira; the palette's Style ›). It is a
+  second axis beside Theme (light / dark / system), so Jira light, Jira dark and "Jira, follow the OS" all work. Colours
+  come from Jira Cloud screenshots (2025 neutral palette). Type is Inter, the OFL face Atlassian Sans is built on,
+  subsetted to about 36 KB and loaded only by this style. Keys use Inter too, as on Jira cards, and code stays monospace.
+  Corners are rounder. Tokens: `style.jira` in `design/tokens.json` (colour, font family/weight/tracking and radius
+  only); app setting `style`; `<html data-style>`. Width estimates scale via `state/fontMetrics.ts`. No new dependency.
 - **Decided 2026-11-25 (F15):** **zoom** for the standup screen (ux-spec §16, docs/features/zoom/). Steps 70-200 %, one level
   per standup in `standup_ui_state.zoom` (migration `0007_zoom`; 0006 was custom lanes), shared by the person view and the
   Whole board, `+` `-` `0` and `⌘`/`Ctrl` with them. Zoom is a CSS scale on everything below the header

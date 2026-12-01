@@ -28,6 +28,7 @@ export function makeCtx(over: Partial<Ctx> = {}): Ctx {
     sync: undefined,
     syncText: "synced 1 min ago",
     theme: "system",
+    style: "cuisle",
     textSize: "standard",
     resolvedTheme: "light",
     update: NO_UPDATE,

@@ -1,6 +1,7 @@
 // Header of one status section on the whole board (ux-spec §6.5): lane swatch, NAME, "7 tickets", the alert counts,
 // and (right) the lane limit. Not interactive. The swatch takes its colour from data-lane like every lane colour.
 import type { StatusSection } from "../../layout/board";
+import { dataWidth } from "../../state/fontMetrics";
 import { hueOf } from "../../state/lanes";
 
 export interface StatusHeadText {
@@ -33,9 +34,12 @@ const CH_MONO_13 = 7.8;
 const CH_MONO_12 = 7.3;
 const CH_NAME = 12;
 
+/** The style's face can be wider than IBM Plex (state/fontMetrics), so the data characters scale with dataWidth. */
 function estimate(s: HeadCounts, t: StatusHeadText): number {
-  const alerts = t.alerts.reduce((w, a) => w + (a.length + 2) * CH_MONO_13 + 10, 0);
-  return 14 + 10 + s.label.length * CH_NAME + 10 + t.count.length * CH_MONO_13 + alerts + (t.limit ? 10 + t.limit.length * CH_MONO_12 : 0);
+  const f = dataWidth.value;
+  const m13 = CH_MONO_13 * f;
+  const alerts = t.alerts.reduce((w, a) => w + (a.length + 2) * m13 + 10, 0);
+  return 14 + 10 + s.label.length * CH_NAME + 10 + t.count.length * m13 + alerts + (t.limit ? 10 + t.limit.length * CH_MONO_12 * f : 0);
 }
 
 /**

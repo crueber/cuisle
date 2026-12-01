@@ -38,6 +38,19 @@ function themeChoices(): Command[] {
   ];
 }
 
+function styleChoices(): Command[] {
+  const mk = (value: "cuisle" | "jira", title: string, detail: string): Command => ({
+    id: `display.style.${value}`,
+    title,
+    category: "Display",
+    icon: "sun",
+    detail: () => detail,
+    checked: (c) => c.style === value,
+    run: () => setAppSetting("style", value),
+  });
+  return [mk("cuisle", "Cuisle", "paper, ink and IBM Plex"), mk("jira", "Jira", "Jira's colours and type")];
+}
+
 function sizeChoices(): Command[] {
   const mk = (value: "standard" | "large", title: string, keywords: string[]): Command => ({
     id: `display.text_size.${value}`,
@@ -238,6 +251,16 @@ export const BUILTIN: Command[] = [
     detail: (c) => `now: ${c.theme}`,
     placeholder: "Choose a theme",
     children: themeChoices,
+  },
+  {
+    id: "display.style",
+    title: "Style",
+    category: "Display",
+    icon: "sun",
+    keywords: ["jira", "cuisle", "look", "font", "appearance", "theme"],
+    detail: (c) => `now: ${c.style === "jira" ? "Jira" : "Cuisle"}`,
+    placeholder: "Choose a style",
+    children: styleChoices,
   },
   {
     id: "display.text_size",

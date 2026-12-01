@@ -98,6 +98,7 @@ beforeEach(async () => {
   installMatchMedia();
   html().removeAttribute("data-theme");
   html().removeAttribute("data-text");
+  html().removeAttribute("data-style");
   T = await boot();
 });
 afterEach(() => {
@@ -155,6 +156,14 @@ describe("initFromBoot", () => {
     T.A.initFromBoot(bootstrap({ settings: { theme: "dark", text_size: "large" } }));
     expect(html().dataset.theme).toBe("dark");
     expect(html().dataset.text).toBe("large");
+  });
+
+  it("applies_the_saved_style_and_defaults_to_cuisle", () => {
+    T.A.initFromBoot(bootstrap({ settings: { style: "jira", theme: "dark" } }));
+    expect(html().dataset.style).toBe("jira");
+    expect(html().dataset.theme).toBe("dark");
+    T.A.initFromBoot(bootstrap({ settings: { style: "bogus" } }));
+    expect(html().dataset.style).toBe("cuisle");
   });
 
   it("defaults_to_system_theme_and_standard_text_when_settings_are_empty", () => {
@@ -221,6 +230,21 @@ describe("setAppSetting", () => {
     T.A.setAppSetting("theme", "dark");
     expect(html().dataset.theme).toBe("dark");
     expect(T.A.settings.value.theme).toBe("dark");
+  });
+
+  it("applies_the_style_at_once_and_keeps_the_theme", () => {
+    T.A.settings.value = { theme: "dark" };
+    T.A.setAppSetting("style", "jira");
+    expect(html().dataset.style).toBe("jira");
+    expect(html().dataset.theme).toBe("dark");
+    T.A.setAppSetting("style", "cuisle");
+    expect(html().dataset.style).toBe("cuisle");
+  });
+
+  it("styleOf_reads_jira_and_falls_back_to_cuisle", () => {
+    expect(T.A.styleOf({ style: "jira" })).toBe("jira");
+    expect(T.A.styleOf({ style: "cuisle" })).toBe("cuisle");
+    expect(T.A.styleOf({})).toBe("cuisle");
   });
 
   it("applies_the_text_size_at_once", () => {

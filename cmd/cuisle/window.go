@@ -8,6 +8,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"github.com/crueber/cuisle/internal/app"
+	"github.com/crueber/cuisle/internal/settings"
 )
 
 const (
@@ -17,21 +18,23 @@ const (
 )
 
 // Window background before the webview paints (no white flash): the page background of design/tokens.json,
-// color.light.bg and color.dark.bg.
+// color.{light,dark}.bg for the Cuisle style and style.jira.color.{light,dark}.bg for the Jira style.
 var (
-	lightBackground = application.NewRGBA(246, 244, 238, 255)
-	darkBackground  = application.NewRGBA(18, 20, 24, 255)
+	lightBackground     = application.NewRGBA(246, 244, 238, 255)
+	darkBackground      = application.NewRGBA(18, 20, 24, 255)
+	jiraLightBackground = application.NewRGBA(255, 255, 255, 255)
+	jiraDarkBackground  = application.NewRGBA(29, 29, 30, 255)
 )
 
-// backgroundFor maps the theme setting to the window background. "system" asks the OS.
-func backgroundFor(theme string, systemIsDark func() bool) application.RGBA {
-	switch theme {
-	case "dark":
-		return darkBackground
-	case "light":
-		return lightBackground
-	}
-	if systemIsDark != nil && systemIsDark() {
+// backgroundFor maps the theme and style settings to the window background. Theme "system" asks the OS.
+func backgroundFor(theme, style string, systemIsDark func() bool) application.RGBA {
+	dark := theme == "dark" || (theme != "light" && systemIsDark != nil && systemIsDark())
+	switch {
+	case style == settings.StyleJira && dark:
+		return jiraDarkBackground
+	case style == settings.StyleJira:
+		return jiraLightBackground
+	case dark:
 		return darkBackground
 	}
 	return lightBackground

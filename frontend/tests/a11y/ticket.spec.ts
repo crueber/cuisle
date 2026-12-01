@@ -1,15 +1,21 @@
 import { test, expect, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
-import { NOW_1421, NOW_1429, TIMEZONE, jumpTo, openApp, openTicket, seed, stubMedia } from "../ticketHelpers";
+import { JIRA_STYLE, NOW_1421, NOW_1429, TIMEZONE, jumpTo, openApp, openTicket, seed, stubMedia, type MockHooks } from "../ticketHelpers";
 
-// testing §5: zero axe violations on the ticket modal, its Status combobox and the lightbox, in both themes. Axe runs with
+// testing §5: zero axe violations on the ticket modal, its Status combobox and the lightbox, in both themes of both styles. Axe runs with
 // its defaults (no rule is disabled or filtered), over the whole page: the modal sits over the standup screen, so the
 // screen behind is scanned too.
 
 const AXE_PATH = fileURLToPath(new URL("../../node_modules/axe-core/axe.min.js", import.meta.url));
 
 type Theme = "light" | "dark";
-const THEMES: readonly Theme[] = ["light", "dark"];
+// [theme, boot hooks, label]: the Jira style boots through settings, because the textColor clamp reads it at render.
+const THEMES: readonly (readonly [Theme, MockHooks, string])[] = [
+  ["light", {}, "light"],
+  ["dark", {}, "dark"],
+  ["light", JIRA_STYLE, "Jira light"],
+  ["dark", JIRA_STYLE, "Jira dark"],
+];
 
 interface AxeViolation {
   id: string;
@@ -40,19 +46,19 @@ async function scanAndExpect(page: Page, label: string): Promise<void> {
 
 test.use({ timezoneId: TIMEZONE, viewport: { width: 1920, height: 1080 } });
 
-for (const theme of THEMES) {
-  test.describe(`axe, ticket modal, ${theme} theme`, () => {
+for (const [theme, styleHooks, name] of THEMES) {
+  test.describe(`axe, ticket modal, ${name} theme`, () => {
     test("MOB-1421 (every ADF node, every field kind)", async ({ page }) => {
-      await seed(page, NOW_1421);
+      await seed(page, NOW_1421, styleHooks);
       await stubMedia(page);
       await openApp(page);
       await setTheme(page, theme); // before opening: the textColor clamp reads the theme when the modal renders
       await openTicket(page, "MOB-1421");
-      await scanAndExpect(page, `ticket modal (${theme})`);
+      await scanAndExpect(page, `ticket modal (${name})`);
     });
 
     test("MOB-1429: comments, failed comment, open status combobox", async ({ page }) => {
-      await seed(page, NOW_1429, { failures: { "ticket.addComment": { code: "offline", message: "couldn't reach Jira (offline)", times: 1 } } });
+      await seed(page, NOW_1429, { ...styleHooks, failures: { "ticket.addComment": { code: "offline", message: "couldn't reach Jira (offline)", times: 1 } } });
       await stubMedia(page);
       await openApp(page);
       await setTheme(page, theme); // before opening: the textColor clamp reads the theme when the modal renders
@@ -66,11 +72,11 @@ for (const theme of THEMES) {
       await composer.press("Escape");
       await page.keyboard.press("s");
       await expect(page.getByRole("listbox")).toBeVisible();
-      await scanAndExpect(page, `ticket modal with combobox and failed comment (${theme})`);
+      await scanAndExpect(page, `ticket modal with combobox and failed comment (${name})`);
     });
 
     test("lightbox", async ({ page }) => {
-      await seed(page, NOW_1421);
+      await seed(page, NOW_1421, styleHooks);
       await stubMedia(page);
       await openApp(page);
       await setTheme(page, theme); // before opening: the textColor clamp reads the theme when the modal renders
@@ -78,7 +84,7 @@ for (const theme of THEMES) {
       await page.getByRole("dialog", { name: "Ticket MOB-1421" }).locator(".att-tile").first().click();
       await expect(page.getByRole("dialog", { name: "Image viewer" })).toBeVisible();
       await page.waitForFunction(() => Array.from(document.images).every((i) => i.complete));
-      await scanAndExpect(page, `lightbox (${theme})`);
+      await scanAndExpect(page, `lightbox (${name})`);
     });
   });
 }

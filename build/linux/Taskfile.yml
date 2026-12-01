@@ -118,6 +118,9 @@ tasks:
     cmds:
       - cp "{{.APP_BINARY}}" "{{.APP_NAME}}"
       - cp ../../appicon.png "{{.APP_NAME}}.png"
+      # The CI image carries linuxdeploy (build/ci/linux.Dockerfile); with it in the build dir Wails skips its download.
+      - mkdir -p "{{.ROOT_DIR}}/build/linux/appimage/build"
+      - for f in /opt/linuxdeploy/linuxdeploy-*.AppImage; do if [ -f "$f" ]; then cp "$f" "{{.ROOT_DIR}}/build/linux/appimage/build/"; fi; done
       - wails3 generate appimage -binary "{{.APP_NAME}}" -icon {{.ICON}} -desktopfile {{.DESKTOP_FILE}} -outputdir {{.OUTPUT_DIR}} -builddir {{.ROOT_DIR}}/build/linux/appimage/build
     vars:
       APP_NAME: '{{.APP_NAME}}'

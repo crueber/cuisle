@@ -24,12 +24,15 @@ export function legendMode(mainW: number, extra = 0, controlRoom = 0): LegendMod
 
 /**
  * Extra width (px) the header legend needs beyond the four built-in lanes: lanes the user named and longer names
- * (≈8px a character, 45px a swatch). Lanes are the view's lanes; Done is not in the legend.
+ * (≈8px a character, 45px a swatch). Lanes are the view's lanes; Done is not in the legend. `fontWidth` is the style's
+ * sans width factor (state/fontMetrics; 1 for the Cuisle style): a wider face widens the lane names and the rest of the
+ * full legend (≈600px of text), so the thresholds rise by that much too.
  */
-export function legendExtra(lanes: readonly { lane: string; label: string }[]): number {
+export function legendExtra(lanes: readonly { lane: string; label: string }[], fontWidth = 1): number {
   const walk = lanes.filter((l) => l.lane !== "done");
   const chars = walk.reduce((n, l) => n + l.label.length, 0);
-  return Math.max(0, (chars - 27) * 8 + (walk.length - 4) * 45);
+  const rest = Math.ceil((fontWidth - 1) * 600);
+  return Math.max(0, Math.ceil(chars * 8 * fontWidth) - 27 * 8 + (walk.length - 4) * 45) + rest;
 }
 
 /**

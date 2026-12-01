@@ -49,6 +49,27 @@
   font-display: block;
 }
 
+/* Inter (OFL), the Jira style's face (Atlassian Sans is built on it): one variable file per subset, weights 400-700,
+   subsetted by scripts/fonts/subset-inter.py. Fetched only when the Jira style puts it in --font-family-sans. */
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-latin-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0100-017F;
+}
+
 *,
 *::before,
 *::after {

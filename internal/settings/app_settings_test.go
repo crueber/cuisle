@@ -69,6 +69,7 @@ func TestAppSettings_ReturnsAMapTheCallerMayMutate(t *testing.T) {
 func TestSetAppSetting_AcceptsEveryValidValue(t *testing.T) {
 	cases := []struct{ key, value string }{
 		{KeyTheme, "light"}, {KeyTheme, "dark"}, {KeyTheme, "system"},
+		{KeyStyle, "cuisle"}, {KeyStyle, "jira"},
 		{KeyTextSize, "standard"}, {KeyTextSize, "large"},
 		{KeySyncOnOpen, "stale"}, {KeySyncOnOpen, "always"}, {KeySyncOnOpen, "never"},
 		{KeySyncStaleHours, "1"}, {KeySyncStaleHours, "6"}, {KeySyncStaleHours, "24"}, {KeySyncStaleHours, "48"},
@@ -101,6 +102,8 @@ func TestSetAppSetting_RejectsInvalidValues(t *testing.T) {
 	cases := []struct{ key, value, field string }{
 		{KeyTheme, "blue", KeyTheme},
 		{KeyTheme, "", KeyTheme},
+		{KeyStyle, "atlassian", KeyStyle},
+		{KeyStyle, "", KeyStyle},
 		{KeyTextSize, "huge", KeyTextSize},
 		{KeyTextSize, "", KeyTextSize},
 		{KeySyncOnOpen, "sometimes", KeySyncOnOpen},

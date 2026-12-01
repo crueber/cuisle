@@ -1,7 +1,7 @@
 // FROZEN SIGNATURES (architecture §4.3). Implementation: WP-15. Module-level signals; no providers.
 import { batch, computed, signal } from "@preact/signals";
 import { api } from "../api/index";
-import type { Bootstrap, BuildInfo, Connection, StandupTab, Theme, TextSize } from "../api/types";
+import type { Bootstrap, BuildInfo, Connection, StandupTab, Style, Theme, TextSize } from "../api/types";
 import { enqueue } from "./save";
 import { initialRoute, route } from "./route";
 import { syncStatus } from "./sync";
@@ -32,7 +32,7 @@ export function initFromBoot(boot: Bootstrap): void {
     syncStatus.value = new Map(boot.sync.map((st) => [st.standupId, st]));
     seedBoardGroups(boot.ui?.boardGroup);
     seedZooms(boot.ui?.zoom);
-    applyAppearance(themeOf(s), textSizeOf(s));
+    applyAppearance(themeOf(s), textSizeOf(s), styleOf(s));
     route.value = initialRoute(boot);
   });
 }
@@ -47,6 +47,11 @@ export function tabStandups(): StandupTab[] {
 function themeOf(s: Record<string, string>): Theme {
   const t = s.theme;
   return t === "light" || t === "dark" ? t : "system";
+}
+
+/** The look: "jira" or, for anything else (unset included), "cuisle". */
+export function styleOf(s: Record<string, string>): Style {
+  return s.style === "jira" ? "jira" : "cuisle";
 }
 
 function textSizeOf(s: Record<string, string>): TextSize {
@@ -75,18 +80,20 @@ function watchSystemTheme(): void {
   });
 }
 
-/** Sets <html data-theme> (system → matchMedia, kept in sync with OS changes) and <html data-text>. */
-export function applyAppearance(theme: Theme, textSize: TextSize): void {
+/** Sets <html data-theme> (system → matchMedia, kept in sync with OS changes), <html data-text> and <html data-style>. */
+export function applyAppearance(theme: Theme, textSize: TextSize, style: Style = "cuisle"): void {
   wantedTheme = theme;
   if (theme === "system") watchSystemTheme();
   document.documentElement.dataset.text = textSize;
+  document.documentElement.dataset.style = style;
   paintTheme();
 }
 
-/** Autosaves an app setting (key app:<key>, immediate) and applies theme/text size to <html> at once. */
+/** Autosaves an app setting (key app:<key>, immediate) and applies theme/text size/style to <html> at once. */
 export function setAppSetting(key: string, value: string): void {
   settings.value = { ...settings.value, [key]: value };
-  if (key === "theme" || key === "text_size") applyAppearance(themeOf(settings.value), textSizeOf(settings.value));
+  if (key === "theme" || key === "text_size" || key === "style")
+    applyAppearance(themeOf(settings.value), textSizeOf(settings.value), styleOf(settings.value));
   enqueue({ key: `app:${key}`, run: () => api().app.setAppSetting(key, value) });
 }
 

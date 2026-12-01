@@ -29,6 +29,8 @@ export interface Ctx {
   /** "synced 1 min ago" and friends. */
   syncText: string;
   theme: "light" | "dark" | "system";
+  /** The look (app setting style). */
+  style: "cuisle" | "jira";
   textSize: "standard" | "large";
   /** The theme in effect right now (system resolved). */
   resolvedTheme: "light" | "dark";

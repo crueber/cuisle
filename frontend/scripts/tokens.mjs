@@ -58,14 +58,64 @@ function numeric(node) {
 
 const decls = (pairs) => pairs.map(([name, value]) => `  ${name}: ${value};`).join("\n");
 
+/** What a style may override (tokens.json style.$comment): never size, space, breakpoint or font size. */
+const STYLE_GROUPS = new Set(["color", "font", "radius"]);
+const STYLE_FONT_GROUPS = new Set(["family", "weight", "tracking"]);
+
+/** Throws unless every leaf of `over` names an existing leaf of `base` (a style can't invent tokens). */
+function assertKnownLeaves(over, base, path) {
+  for (const [k, v] of Object.entries(over)) {
+    if (k.startsWith("$")) continue;
+    const name = [...path, k].join(".");
+    if (base === undefined || !(k in base)) throw new Error(`tokens: "${name}" is not a base token`);
+    if (isGroup(v) !== isGroup(base[k])) throw new Error(`tokens: "${name}" is a value in one place and a group in the other`);
+    if (isGroup(v)) assertKnownLeaves(v, base[k], [...path, k]);
+  }
+}
+
+/**
+ * The CSS blocks for each entry of json.style: `:root[data-style=NAME]` (font, radius, light colours) and
+ * `:root[data-style=NAME][data-theme="dark"]` (dark colours). Each style's light and dark trees must carry the base's
+ * full colour key set, so no Cuisle colour shows through a style.
+ */
+function styleBlocks(styles, base, color) {
+  const out = [];
+  for (const [name, s] of Object.entries(styles ?? {})) {
+    if (name.startsWith("$")) continue;
+    if (!/^[a-z][a-z0-9-]*$/.test(name)) throw new Error(`tokens: style name "${name}" must be lower-case kebab`);
+    for (const g of Object.keys(s)) {
+      if (g.startsWith("$")) continue;
+      if (!STYLE_GROUPS.has(g)) throw new Error(`tokens: style.${name}.${g} can't be overridden (colour, font and radius only)`);
+    }
+    for (const g of Object.keys(s.font ?? {})) {
+      if (g.startsWith("$")) continue;
+      if (!STYLE_FONT_GROUPS.has(g)) throw new Error(`tokens: style.${name}.font.${g} can't be overridden (family, weight, tracking only)`);
+    }
+    if (!s.color || !s.color.light || !s.color.dark) throw new Error(`tokens: style.${name}.color.light and .dark are required`);
+    assertSameKeys(color.light, s.color.light, ["style", name, "color", "light"]);
+    assertSameKeys(color.light, s.color.dark, ["style", name, "color", "dark"]);
+    const own = [];
+    for (const g of ["font", "radius"]) {
+      if (!s[g]) continue;
+      assertKnownLeaves(s[g], base[g], ["style", name, g]);
+      flatten(s[g], [g], own);
+    }
+    flatten(s.color.light, ["color"], own);
+    out.push(`:root[data-style="${name}"] {`, decls(own), "}");
+    out.push(`:root[data-style="${name}"][data-theme="dark"] {`, decls(flatten(s.color.dark, ["color"], [])), "}");
+  }
+  return out;
+}
+
 /**
  * Builds the CSS and TS outputs from a parsed tokens.json. Does not mutate its input.
  * @returns {{ css: string, ts: string }}
  */
 export function buildTokens(json) {
-  const { color, ...rest } = json;
+  const { color, style, ...rest } = json;
   if (!color || !color.light || !color.dark) throw new Error("tokens: color.light and color.dark are required");
   assertSameKeys(color.light, color.dark, ["color"]);
+  const styles = styleBlocks(style, rest, color);
 
   const root = [];
   for (const [k, v] of Object.entries(rest)) {
@@ -84,6 +134,7 @@ export function buildTokens(json) {
     ':root[data-theme="dark"] {',
     decls(dark),
     "}",
+    ...styles,
     ':root[data-text="large"] {',
     `  --text-scale: ${LARGE_SCALE};`,
     "}",

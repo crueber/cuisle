@@ -2,14 +2,25 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-// ux-spec §10: text >= 4.5:1, UI glyphs and lane segments >= 3:1, in both themes. axe only checks rendered text, so the
+// ux-spec §10: text >= 4.5:1, UI glyphs and lane segments >= 3:1, in both themes of every style. axe only checks rendered text, so the
 // token pairs that are drawn together are checked here straight from design/tokens.json (no browser needed).
 // Not enforced (decorative, never carry meaning alone): rule-mid, chip-border, lane-done-history (a deliberately
 // recessive history colour on finished tickets).
 
 const TOKENS = fileURLToPath(new URL("../../../design/tokens.json", import.meta.url));
 type Tree = { [k: string]: string | Tree };
-const colors = (JSON.parse(readFileSync(TOKENS, "utf8")) as { color: Record<"light" | "dark", Tree> }).color;
+const json = JSON.parse(readFileSync(TOKENS, "utf8")) as {
+  color: Record<"light" | "dark", Tree>;
+  style: Record<string, { color: Record<"light" | "dark", Tree> }>;
+};
+// The Cuisle palettes keep their test names; each style's palettes (ux-spec §9.4 Style) are checked the same way.
+const PALETTES: ReadonlyArray<readonly [string, Tree]> = [
+  ["light", json.color.light],
+  ["dark", json.color.dark],
+  ...Object.entries(json.style)
+    .filter(([name]) => !name.startsWith("$"))
+    .flatMap(([name, st]) => [[`${name} light`, st.color.light], [`${name} dark`, st.color.dark]] as const),
+];
 
 function flat(tree: Tree): Record<string, string> {
   const out: Record<string, string> = {};
@@ -65,9 +76,9 @@ const PAIRS: ReadonlyArray<readonly [string, string, number]> = [
   ...HUES.map((h) => ["lane-x-ink", `lane-${h}`, TEXT] as const),
 ];
 
-for (const theme of ["light", "dark"] as const) {
+for (const [theme, tree] of PALETTES) {
   test.describe(`token contrast, ${theme} theme`, () => {
-    const c = flat(colors[theme]);
+    const c = flat(tree);
     for (const [fg, bg, min] of PAIRS) {
       test(`${fg} on ${bg} >= ${min}`, () => {
         const r = ratio(c[fg]!, c[bg]!);

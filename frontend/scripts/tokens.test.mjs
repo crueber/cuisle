@@ -298,7 +298,7 @@ describe("buildTokens: real design/tokens.json", () => {
     const expectedDark = leaves(REAL.color.dark, ["color"], []);
     const expectedRoot = [
       ...leaves(REAL.color.light, ["color"], []),
-      ...leaves(Object.fromEntries(Object.entries(REAL).filter(([k]) => k !== "color")), [], []),
+      ...leaves(Object.fromEntries(Object.entries(REAL).filter(([k]) => k !== "color" && k !== "style")), [], []),
     ];
     expect(dark.size).toBe(expectedDark.length);
     for (const [name, value] of expectedDark) expect(dark.get(name)).toBe(value);
@@ -332,5 +332,61 @@ describe("buildTokens: real design/tokens.json", () => {
     expect(t.size["lane-row"]).toEqual({ normal: 23, compact: 20 });
     expect(t.size["more-bar"]).toBe(36);
     expect(Object.keys(t.breakpoint)).not.toContain("$comment");
+  });
+});
+
+describe("buildTokens: styles (style.<name>, ux-spec §9.4 Style)", () => {
+  const JIRA = ':root[data-style="jira"]';
+  const JIRA_DARK = ':root[data-style="jira"][data-theme="dark"]';
+  const withStyle = (over) => {
+    const j = clone(SMALL);
+    j.radius = { control: "4px" };
+    j.style = { jira: { font: { family: { sans: "Inter, sans-serif" } }, radius: { control: "6px" }, color: { light: clone(j.color.light), dark: clone(j.color.dark) }, ...over } };
+    j.style.jira.color.light.bg = "#FFFFFF";
+    j.style.jira.color.dark.bg = "#1D1D1E";
+    return j;
+  };
+
+  it("emits the style block (font, radius, light colours) and its dark block after the base dark block", () => {
+    const { css } = buildTokens(withStyle({}));
+    const blocks = parseCss(css);
+    expect(blocks.get(JIRA)?.get("--font-family-sans")).toBe("Inter, sans-serif");
+    expect(blocks.get(JIRA)?.get("--radius-control")).toBe("6px");
+    expect(blocks.get(JIRA)?.get("--color-bg")).toBe("#FFFFFF");
+    expect(blocks.get(JIRA_DARK)?.get("--color-bg")).toBe("#1D1D1E");
+    expect(blocks.get(JIRA_DARK)?.has("--font-family-sans")).toBe(false);
+    expect(css.indexOf('[data-style="jira"]')).toBeGreaterThan(css.indexOf('[data-theme="dark"]'));
+    expect(blocks.get(ROOT)?.get("--radius-control")).toBe("4px");
+  });
+
+  it("throws when a style's colours miss a base key, in either mode", () => {
+    const a = withStyle({});
+    delete a.style.jira.color.dark.bg;
+    expect(() => buildTokens(a)).toThrow(/bg/);
+    const b = withStyle({});
+    b.style.jira.color.light.extra = "#000000";
+    expect(() => buildTokens(b)).toThrow(/extra/);
+  });
+
+  it("refuses size, space, breakpoint and font-size overrides, and unknown tokens", () => {
+    expect(() => buildTokens(withStyle({ size: { header: "80px" } }))).toThrow(/size/);
+    expect(() => buildTokens(withStyle({ font: { size: { h1: "40px" } } }))).toThrow(/font\.size/);
+    expect(() => buildTokens(withStyle({ radius: { bogus: "1px" } }))).toThrow(/bogus/);
+  });
+
+  it("the real Jira style overrides every colour in both modes and switches the faces", () => {
+    const blocks = parseCss(buildTokens(clone(REAL)).css);
+    const light = blocks.get(JIRA);
+    const dark = blocks.get(JIRA_DARK);
+    const colours = leaves(REAL.color.light, ["color"], []).map(([n]) => n);
+    for (const n of colours) {
+      expect(light?.has(n), n).toBe(true);
+      expect(dark?.has(n), n).toBe(true);
+    }
+    expect(light?.get("--font-family-sans")).toMatch(/^'Inter'/);
+    expect(light?.get("--font-family-code")).toMatch(/monospace$/);
+    expect(light?.get("--color-bg")).toBe("#FFFFFF");
+    expect(dark?.get("--color-bg")).toBe("#1D1D1E");
+    expect(blocks.get(ROOT)?.get("--font-family-code")).toBe("'IBM Plex Mono', ui-monospace, monospace");
   });
 });
