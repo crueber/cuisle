@@ -249,6 +249,8 @@ Also cover:
 - **The window never scrolls:** `no-sideways-scroll.spec.ts` also fails when the page itself is taller than the
   window on any screen (each screen is a fixed frame whose panels scroll). Configure once grew a second, empty page
   scrollbar because its visually hidden labels (`position: absolute`) had no positioning context inside `.cfg-main`.
+  The `?` key legend is checked the same way at every size, both styles and Large text: it floats under the header
+  inside the window and scrolls itself when the window is short (it once sat in the page flow below the screen).
 - **Ticket screenshots:** `ticket-1920x1080`, `ticket-1440x900`, `ticket-1280x720`, `ticket-1024x640`,
   `ticket-edit-states-1920x1080` and `ticket-lightbox-1920x1080` against `design/mockups/ticket-*.png`, same threshold
   and rules as above (the `ticket-alt-*` mockups are rejected alternatives and are not tested).

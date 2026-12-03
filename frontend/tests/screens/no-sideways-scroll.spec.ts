@@ -106,8 +106,48 @@ for (const [w, h] of SIZES) for (const [styleLabel, styleHooks] of STYLES) {
       await openTicket(page, "MOB-1421");
       expect(await sidewaysScrollers(page)).toEqual([]);
     });
+
+    test("key legend opens over the screen, inside the window, without scrolling it", async ({ page }) => {
+      await expectKeyLegendInPlace(page);
+    });
   });
 }
+
+/** The "?" key legend floats over the screen under the header (it once sat in the page flow, so opening it scrolled the
+ *  window down to it): the window never scrolls, the popover stays inside it and scrolls itself when the window is short. */
+async function expectKeyLegendInPlace(page: Page): Promise<void> {
+  await page.keyboard.press("?");
+  const legend = page.getByRole("dialog", { name: "Keys and pulse legend" });
+  await legend.waitFor();
+  expect(await sidewaysScrollers(page)).toEqual([]);
+  const box = await legend.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, st: document.scrollingElement!.scrollTop, vw: innerWidth, vh: innerHeight };
+  });
+  expect(box.st).toBe(0);
+  expect(box.top).toBeGreaterThan(0);
+  expect(box.left).toBeGreaterThanOrEqual(0);
+  expect(box.bottom).toBeLessThanOrEqual(box.vh);
+  expect(box.right).toBeLessThanOrEqual(box.vw);
+  // its last row is reachable inside the popover
+  const last = legend.locator(".keylegend-row").last();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport();
+  expect(await page.evaluate(() => document.scrollingElement!.scrollTop)).toBe(0);
+  await page.keyboard.press("Escape");
+  await expect(legend).toHaveCount(0);
+}
+
+// Large text is the tallest legend: at the smallest size it has to scroll inside itself.
+test.describe("1024x640 large text", () => {
+  test.use({ viewport: { width: 1024, height: 640 } });
+  test("key legend opens over the screen, inside the window, without scrolling it", async ({ page }) => {
+    await seed(page, NOW_1421, { settings: { text_size: "large" } });
+    await stubMedia(page);
+    await openApp(page);
+    await expectKeyLegendInPlace(page);
+  });
+});
 
 // The same rule with the header's Update button showing (ADR 0016): it takes room from the tabs, never from the page.
 for (const [w, h] of SIZES) for (const [styleLabel, styleHooks] of STYLES) {

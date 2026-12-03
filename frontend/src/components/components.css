@@ -325,6 +325,17 @@ textarea.tf-control {
 
 /* KeyLegend */
 .keylegend {
+  /* A popover over the screen, under the header at the right where the "? Key" button sits. It used to sit in the page
+     flow after the full-height screen, so opening it scrolled the whole window down to it. A short window scrolls the
+     popover itself, never the page. */
+  position: fixed;
+  top: calc(var(--scale) * var(--size-header) + var(--space-3));
+  right: var(--space-5);
+  z-index: 40; /* below comboboxes and the ticket modal (50) */
+  max-width: calc(100vw - 2 * var(--space-5));
+  max-height: calc(100vh - var(--scale) * var(--size-header) - 2 * var(--space-3));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: calc(var(--scale) * 0.75rem);
@@ -335,6 +346,9 @@ textarea.tf-control {
   background: var(--color-surface);
   color: var(--color-fg);
   box-shadow: 0 calc(var(--scale) * 0.5rem) calc(var(--scale) * 1.5rem) var(--color-rule-soft);
+}
+.keylegend > * {
+  flex: none; /* scroll when the window is short rather than squash the lists */
 }
 .keylegend-head {
   display: flex;

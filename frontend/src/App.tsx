@@ -1,6 +1,6 @@
 // App shell (orchestrator-owned): renders by route. The standup screen stays mounted (display:none) while Configure is
 // open so Done returns instantly with scroll intact (architecture §4.5).
-import { useEffect } from "preact/hooks";
+import { useEffect, useLayoutEffect } from "preact/hooks";
 import { standups } from "./state/app";
 import { closePalette, paletteOpen } from "./state/palette";
 import { route } from "./state/route";
@@ -116,8 +116,9 @@ export function App() {
   const r = route.value;
   const wantSwitcher = switcherOpen.value;
 
-  // Popovers never outlive the screen they were opened on.
-  useEffect(() => {
+  // Popovers never outlive the screen they were opened on. A layout effect, in the same commit as the new screen: a
+  // passive one runs after paint, so a popover opened right after navigating (? straight after ↓) was shut by it.
+  useLayoutEffect(() => {
     keyLegendOpen.value = false;
     switcherOpen.value = false;
   }, [r]);
