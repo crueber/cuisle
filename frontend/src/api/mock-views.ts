@@ -26,6 +26,11 @@ export function viewOptions(cfg: T.StandupConfig): T.ViewOptions {
   };
 }
 
+/** Like view.Build's shownActive: own active tickets plus every active ticket in a lane seen in full, each once. */
+function shownActive(tickets: T.TicketView[], accountId: string, lanes: string[]): number {
+  return tickets.filter((t) => t.lane !== "done" && (t.assignee === accountId || lanes.includes(t.lane))).length;
+}
+
 /** Included speakers in config order, then excluded ones; the Unassigned entry is placed by unassignedPosition. */
 export function speakersFor(view: T.StandupView, cfg: T.StandupConfig): T.SpeakerView[] {
   const prior = new Map(view.speakers.map((s): [string, T.SpeakerView] => [s.id, s]));
@@ -42,6 +47,8 @@ export function speakersFor(view: T.StandupView, cfg: T.StandupConfig): T.Speake
         included: s.included,
         active: p?.active ?? s.active,
         done: p?.done ?? 0,
+        lanes: [...(s.lanes ?? [])],
+        shown: shownActive(view.tickets, s.accountId, s.lanes ?? []),
       };
     });
   const included = people.filter((s) => s.included);

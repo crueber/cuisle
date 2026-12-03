@@ -222,7 +222,8 @@
         "included": true,
         "manual": false,
         "active": 14,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "silas",
@@ -232,7 +233,8 @@
         "included": true,
         "manual": false,
         "active": 4,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "noor",
@@ -242,7 +244,8 @@
         "included": true,
         "manual": false,
         "active": 4,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "otto",
@@ -252,7 +255,8 @@
         "included": true,
         "manual": false,
         "active": 3,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "amara",
@@ -262,7 +266,8 @@
         "included": true,
         "manual": false,
         "active": 4,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "jonas",
@@ -272,7 +277,8 @@
         "included": true,
         "manual": false,
         "active": 3,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "wren",
@@ -282,7 +288,8 @@
         "included": true,
         "manual": false,
         "active": 4,
-        "note": ""
+        "note": "",
+        "lanes": []
       }
     ],
     "unassignedPosition": "last",
@@ -520,7 +527,8 @@
         "included": true,
         "manual": false,
         "active": 5,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "kenji",
@@ -530,7 +538,8 @@
         "included": true,
         "manual": false,
         "active": 4,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "hugo",
@@ -540,7 +549,8 @@
         "included": true,
         "manual": false,
         "active": 4,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "zara",
@@ -550,7 +560,8 @@
         "included": true,
         "manual": false,
         "active": 3,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "idris",
@@ -560,7 +571,8 @@
         "included": true,
         "manual": false,
         "active": 4,
-        "note": ""
+        "note": "",
+        "lanes": []
       }
     ],
     "unassignedPosition": "last",
@@ -798,7 +810,8 @@
         "included": true,
         "manual": false,
         "active": 4,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "arjun",
@@ -808,7 +821,8 @@
         "included": true,
         "manual": false,
         "active": 3,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "clara",
@@ -818,7 +832,8 @@
         "included": true,
         "manual": false,
         "active": 3,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "mateo",
@@ -828,7 +843,8 @@
         "included": true,
         "manual": false,
         "active": 3,
-        "note": ""
+        "note": "",
+        "lanes": []
       }
     ],
     "unassignedPosition": "last",
@@ -1066,7 +1082,8 @@
         "included": true,
         "manual": false,
         "active": 4,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "luca",
@@ -1076,7 +1093,8 @@
         "included": true,
         "manual": false,
         "active": 3,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "yuki",
@@ -1086,7 +1104,8 @@
         "included": true,
         "manual": false,
         "active": 3,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "diego",
@@ -1096,7 +1115,8 @@
         "included": true,
         "manual": false,
         "active": 2,
-        "note": ""
+        "note": "",
+        "lanes": []
       }
     ],
     "unassignedPosition": "last",
@@ -1334,7 +1354,8 @@
         "included": true,
         "manual": false,
         "active": 3,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "malik",
@@ -1344,7 +1365,8 @@
         "included": true,
         "manual": false,
         "active": 2,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "sofia",
@@ -1354,7 +1376,8 @@
         "included": true,
         "manual": false,
         "active": 3,
-        "note": ""
+        "note": "",
+        "lanes": []
       },
       {
         "accountId": "ezra",
@@ -1364,7 +1387,8 @@
         "included": true,
         "manual": false,
         "active": 2,
-        "note": ""
+        "note": "",
+        "lanes": []
       }
     ],
     "unassignedPosition": "last",

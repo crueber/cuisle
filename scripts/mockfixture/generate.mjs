@@ -159,6 +159,7 @@ sample.standups.forEach((s, si) => {
   boards.push({ spaceKey: s.key, id: boardId, name: boardName, type: kind, columns: boardColumns });
 
   // Tickets: sample order is board rank order.
+  const personOf = new Map(s.people.map((p) => [p.id, p]));
   const built = s.tickets.map((t, ti) => {
     const segs = segmentsOf(t.hist);
     const pulse = buildPulse(t, segs);
@@ -176,6 +177,8 @@ sample.standups.forEach((s, si) => {
         url: `https://example.atlassian.net/browse/${t.k}`,
         type: t.ty,
         assignee: t.a ?? "",
+        assigneeName: personOf.get(t.a)?.name ?? "",
+        assigneeInitials: personOf.get(t.a)?.ini ?? "",
         lane: t.s,
         statusName: LANE_STATUS[t.s],
         daysInLane: t.days,
@@ -195,15 +198,15 @@ sample.standups.forEach((s, si) => {
     const a = active.filter((b) => b.sample.a === p.id).length;
     const d = done.filter((b) => b.sample.a === p.id).length;
     return {
-      view: { id: p.id, name: p.name, first: p.name.split(" ")[0], initials: p.ini, unassigned: false, included: true, active: a, done: d },
-      config: { accountId: p.id, name: p.name, initials: p.ini, position: pi, included: true, manual: false, active: a, note: a === 0 ? "no tickets right now" : "" },
+      view: { id: p.id, name: p.name, first: p.name.split(" ")[0], initials: p.ini, unassigned: false, included: true, active: a, done: d, lanes: [], shown: a },
+      config: { accountId: p.id, name: p.name, initials: p.ini, position: pi, included: true, manual: false, active: a, note: a === 0 ? "no tickets right now" : "", lanes: [] },
     };
   });
   const unassignedActive = active.filter((b) => b.sample.a === null).length;
   const unassignedDone = done.filter((b) => b.sample.a === null).length;
   if (unassignedActive + unassignedDone > 0) {
     speakers.push({
-      view: { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: true, active: unassignedActive, done: unassignedDone },
+      view: { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: true, active: unassignedActive, done: unassignedDone, lanes: [], shown: unassignedActive },
       config: null,
     });
   }

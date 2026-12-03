@@ -35,6 +35,8 @@ type configSpeaker struct {
 	Name      string `json:"name"`
 	Position  int    `json:"position"`
 	Included  bool   `json:"included"`
+	// Lanes a speaker sees in full (walk order). Omitted when empty, so a standup that uses none keeps its fingerprint.
+	Lanes []string `json:"lanes,omitempty"`
 }
 
 // configDoc is the config_json of data-model.md §2.6: everything the view builder reads from config. Field order is
@@ -94,7 +96,8 @@ func ConfigJSON(cfg model.EffectiveConfig) ([]byte, string) {
 
 	sp := make([]configSpeaker, 0, len(cfg.Speakers))
 	for _, s := range cfg.Speakers {
-		sp = append(sp, configSpeaker{AccountID: s.AccountID, Name: s.Name, Position: s.Position, Included: s.Included})
+		sp = append(sp, configSpeaker{AccountID: s.AccountID, Name: s.Name, Position: s.Position, Included: s.Included,
+			Lanes: append([]string(nil), s.Lanes...)})
 	}
 	sort.SliceStable(sp, func(i, j int) bool { return sp[i].Position < sp[j].Position })
 

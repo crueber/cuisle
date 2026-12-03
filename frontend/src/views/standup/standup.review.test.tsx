@@ -14,13 +14,13 @@ const AXIS = (n: number): AxisDay[] =>
     return { date: d.toISOString().slice(0, 10), label: String(d.getUTCDate()), weekend: d.getUTCDay() % 6 === 0, monday: d.getUTCDay() === 1 };
   });
 const PROG: LaneInfo = { lane: "prog", label: "In Progress", defaultLabel: "In Progress", kind: "working", custom: false, hue: 0, limitDays: 5, columns: ["In Progress"] };
-const sp = (id: string, name: string): SpeakerView => ({ id, name, first: name, initials: name.slice(0, 2), unassigned: false, included: true, active: 1, done: 0 });
+const sp = (id: string, name: string): SpeakerView => ({ id, name, first: name, initials: name.slice(0, 2), unassigned: false, included: true, active: 1, done: 0, lanes: [], shown: 1 });
 const P1 = sp("p1", "Iris");
 const P2 = sp("p2", "Silas");
 
 function ticket(n: number, assignee: string): TicketView {
   return {
-    id: n, sourceId: String(n), key: `MOB-${n}`, summary: `Summary ${n}`, url: "", type: "story", assignee, lane: "prog", statusName: "prog",
+    id: n, sourceId: String(n), key: `MOB-${n}`, summary: `Summary ${n}`, url: "", type: "story", assignee, assigneeName: "", assigneeInitials: "", lane: "prog", statusName: "prog",
     daysInLane: 2, overLimit: false, blocked: false, doneAt: 0, pulse: { segs: [{ lane: "prog", from: 0, to: 5 }], marks: [], blocked: [], label: `p${n}` },
   };
 }

@@ -70,6 +70,7 @@ func BuildConfig(cfg model.EffectiveConfig, in ConfigInput) StandupConfig {
 			Manual:    s.Manual,
 			Active:    active,
 			Note:      note,
+			Lanes:     append([]string{}, s.Lanes...),
 		})
 	}
 	return out

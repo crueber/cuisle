@@ -9,7 +9,8 @@ import { Combobox } from "../../../components/Combobox";
 import { Icon } from "../../../components/Icon";
 import { Segmented } from "../../../components/Segmented";
 import { Switch } from "../../../components/Switch";
-import { addSpeaker, moveSpeaker, removeSpeaker, saveField, setSpeakerIncluded, sortSpeakers } from "../../../state/config";
+import { addSpeaker, moveSpeaker, removeSpeaker, saveField, setSpeakerIncluded, setSpeakerLanes, sortSpeakers } from "../../../state/config";
+import { hueOf } from "../../../state/lanes";
 import type { SectionProps } from "../props";
 import "./Speakers.css";
 
@@ -54,6 +55,8 @@ export function SpeakersSection({ config }: SectionProps) {
   }
 
   const speakers = config.speakers;
+  // Lanes a speaker can see in full: the working lanes, walk order (never Done; ux-spec §5.3).
+  const working = config.lanes.filter((l) => l.kind === "working");
   let rank = 0;
   const numbers = speakers.map((s) => (s.included ? ++rank : null));
 
@@ -136,6 +139,26 @@ export function SpeakersSection({ config }: SectionProps) {
             <span class="speakers-person">
               <span class="speakers-name">{s.name}</span>
               {s.note !== "" && <span class="speakers-note-text">{s.note}</span>}
+              <span class="speakers-lanes" role="group" aria-label={`Lanes ${s.name} sees in full`}>
+                <span class="speakers-lanes-label" aria-hidden="true">Sees all of</span>
+                {working.map((l) => {
+                  const on = (s.lanes ?? []).includes(l.lane);
+                  const next = on ? s.lanes.filter((x) => x !== l.lane) : [...(s.lanes ?? []), l.lane];
+                  return (
+                    <button
+                      key={l.lane}
+                      type="button"
+                      class="speakers-lane"
+                      aria-pressed={on}
+                      title={on ? `${s.name} sees every ticket in ${l.label}` : `Show ${s.name} every ticket in ${l.label}`}
+                      onClick={() => setSpeakerLanes(s.accountId, next)}
+                    >
+                      <span class="cfg-swatch" data-lane={l.lane} data-hue={hueOf(l.lane)} aria-hidden="true" />
+                      {l.label}
+                    </button>
+                  );
+                })}
+              </span>
             </span>
             <button type="button" class="speakers-remove" aria-label={`Remove ${s.name}`} onClick={() => removeSpeaker(s.accountId)}>
               Remove

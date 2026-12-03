@@ -56,6 +56,8 @@ export interface Api {
     renameLane(standupId: number, lane: string, label: string): Promise<T.SaveAck>;
     deleteLane(standupId: number, lane: string, moveTo: string): Promise<T.StandupConfig>;
     setSpeakerIncluded(standupId: number, accountId: string, included: boolean): Promise<T.SaveAck>;
+    /** The working lanes a speaker also sees in full (ux-spec §5.3); [] turns it off. Display only: no sync. */
+    setSpeakerLanes(standupId: number, accountId: string, lanes: string[]): Promise<T.SaveAck>;
     moveSpeaker(standupId: number, accountId: string, toPosition: number): Promise<T.SaveAck>;
     sortSpeakers(standupId: number, mode: T.SpeakerSort): Promise<T.SpeakerConfig[]>;
     addSpeaker(standupId: number, accountId: string): Promise<T.SpeakerConfig[]>;
@@ -169,6 +171,7 @@ export const wailsApi: Api = {
     renameLane: (id, l, n) => as(ConfigSvc.RenameLane(id, l, n)),
     deleteLane: (id, l, m) => as(ConfigSvc.DeleteLane(id, l, m)),
     setSpeakerIncluded: (id, a, inc) => as(ConfigSvc.SetSpeakerIncluded(id, a, inc)),
+    setSpeakerLanes: (id, a, l) => as(ConfigSvc.SetSpeakerLanes(id, a, l)),
     moveSpeaker: (id, a, to) => as(ConfigSvc.MoveSpeaker(id, a, to)),
     sortSpeakers: (id, m) => as(arr(ConfigSvc.SortSpeakers(id, m))),
     addSpeaker: (id, a) => as(arr(ConfigSvc.AddSpeaker(id, a))),

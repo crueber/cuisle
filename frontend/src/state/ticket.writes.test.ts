@@ -182,6 +182,11 @@ describe("applyAssign: optimistic assignee", () => {
     expect(detail().row.assignee).toBe("silas");
     expect(railRow(detail(), "assignee").users.map((u) => u.accountId)).toEqual(["silas"]);
     expect(viewRow().assignee).toBe("silas");
+    // the person view's tag (ux-spec §5.4) moves with the assignee, in the detail and the rows behind it
+    const who = railRow(detail(), "assignee").users[0]!;
+    expect(who.name).not.toBe("");
+    expect([viewRow().assigneeName, viewRow().assigneeInitials]).toEqual([who.name, who.initials]);
+    expect([detail().row.assigneeName, detail().row.assigneeInitials]).toEqual([who.name, who.initials]);
     expect(S.ticketWrites.value.assignee.phase).toBe("saving");
   });
 
@@ -193,6 +198,7 @@ describe("applyAssign: optimistic assignee", () => {
     expect(detail().row.assignee).toBe("");
     expect(railRow(detail(), "assignee").users).toEqual([]);
     expect(viewRow().assignee).toBe("");
+    expect([viewRow().assigneeName, viewRow().assigneeInitials]).toEqual(["", ""]);
   });
 
   it("applyAssign_Failure_RevertsBoth_ShowsTheReason_AndMakesOneCall", async () => {

@@ -51,12 +51,12 @@ const tk = (lane: string, assignee: string, over: Partial<TicketView> = {}): Tic
   counter += 1;
   const key = `MOB-${1000 + counter}`;
   return {
-    id: counter, sourceId: String(counter), key, summary: `Summary of ${key}`, url: "", type: "story", assignee, lane, statusName: lane, daysInLane: 2,
+    id: counter, sourceId: String(counter), key, summary: `Summary of ${key}`, url: "", type: "story", assignee, assigneeName: "", assigneeInitials: "", lane, statusName: lane, daysInLane: 2,
     overLimit: false, blocked: false, doneAt: lane === "done" ? 1_763_800_000_000 : 0, pulse: { segs: [], marks: [], blocked: [], label: `pulse of ${key}` }, ...over,
   };
 };
 const sp = (id: string, name: string, over: Partial<SpeakerView> = {}): SpeakerView => ({
-  id, name, first: name.split(" ")[0]!, initials: name.split(" ").map((w) => w[0]).join(""), unassigned: false, included: true, active: 1, done: 0, ...over,
+  id, name, first: name.split(" ")[0]!, initials: name.split(" ").map((w) => w[0]).join(""), unassigned: false, included: true, active: 1, done: 0, lanes: [], shown: 1, ...over,
 });
 const SPEAKERS = [sp("p1", "Iris Calloway"), sp("p2", "Silas Marchetti"), sp("unassigned", "Unassigned", { unassigned: true, initials: "··" })];
 

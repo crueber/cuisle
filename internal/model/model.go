@@ -401,6 +401,9 @@ type SpeakerConfig struct {
 	Position  int
 	Included  bool
 	Manual    bool // added via "Add someone from this space"
+	// Lanes are working lanes this speaker also sees in full: their person view adds every ticket in these lanes,
+	// whoever it's assigned to (ux-spec §5.3). Walk order; never nil once loaded (EffectiveTx).
+	Lanes []string
 }
 
 type EffectiveConfig struct {

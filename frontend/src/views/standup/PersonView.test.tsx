@@ -88,6 +88,8 @@ function ticket(key: string, lane: string, assignee: string, over: Partial<Ticke
     url: `https://example.atlassian.net/browse/${key}`,
     type: "story",
     assignee,
+    assigneeName: "",
+    assigneeInitials: "",
     lane,
     statusName: lane,
     daysInLane: 2,
@@ -106,9 +108,9 @@ const PROG_KEYS = keys(1420, 5);
 const TODO_KEYS = keys(1430, 3);
 const DONE_KEYS = keys(1440, 6);
 
-const PRIYA: SpeakerView = { id: "p1", name: "Iris Calloway", first: "Iris", initials: "IC", unassigned: false, included: true, active: 14, done: 6 };
-const MARCUS: SpeakerView = { id: "p2", name: "Silas Marchetti", first: "Silas", initials: "SM", unassigned: false, included: true, active: 1, done: 0 };
-const UNASSIGNED: SpeakerView = { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: true, active: 4, done: 0 };
+const PRIYA: SpeakerView = { id: "p1", name: "Iris Calloway", first: "Iris", initials: "IC", unassigned: false, included: true, active: 14, done: 6, lanes: [], shown: 14 };
+const MARCUS: SpeakerView = { id: "p2", name: "Silas Marchetti", first: "Silas", initials: "SM", unassigned: false, included: true, active: 1, done: 0, lanes: [], shown: 1 };
+const UNASSIGNED: SpeakerView = { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: true, active: 4, done: 0, lanes: [], shown: 4 };
 
 function group(lane: LaneInfo, laneKeys: string[], assignee = "p1", over: (k: string, i: number) => Partial<TicketView> = () => ({})): TicketGroup {
   return { lane, tickets: laneKeys.map((k, i) => ticket(k, lane.lane, assignee, over(k, i))) };
@@ -249,6 +251,64 @@ describe("PersonView title row", () => {
   });
 });
 
+// Lanes a person sees in full (ux-spec §5.1, §5.4): other people's rows carry an assignee tag, and the title counts
+// every active row shown and names the lanes.
+describe("PersonView with lanes seen in full", () => {
+  const QA_SEEN: SpeakerView = { ...PRIYA, active: 1, done: 0, lanes: ["qa"], shown: 3 };
+  const seenGroups = (): TicketGroup[] => [
+    {
+      lane: LANE_QA,
+      tickets: [
+        ticket("MOB-1601", "qa", "p1"),
+        ticket("MOB-1602", "qa", "p2", { assigneeName: "Silas Marchetti", assigneeInitials: "SM" }),
+        ticket("MOB-1603", "qa", ""),
+      ],
+    },
+  ];
+
+  it("tags only rows that aren't the person's own, with initials (·· when unassigned) and the full name", () => {
+    scrollFor(1080, 900, false);
+    render(<PersonView {...props({ groups: seenGroups(), person: QA_SEEN })} />);
+    expect(rowFor("MOB-1601").querySelector(".ticket-owner")).toBeNull();
+    const sm = rowFor("MOB-1602").querySelector(".ticket-owner")!;
+    expect(sm.textContent).toContain("SM");
+    expect(sm.getAttribute("title")).toBe("Silas Marchetti");
+    const none = rowFor("MOB-1603").querySelector(".ticket-owner")!;
+    expect(none.textContent).toContain("··");
+    expect(none.getAttribute("title")).toBe("Unassigned");
+  });
+
+  it("never calls an assigned ticket with an unknown name 'Unassigned'", () => {
+    scrollFor(1080, 900, false);
+    const groups: TicketGroup[] = [{ lane: LANE_QA, tickets: [ticket("MOB-1611", "qa", "p1"), ticket("MOB-1612", "qa", "acc-gone")] }];
+    render(<PersonView {...props({ groups, person: QA_SEEN })} />);
+    const tag = rowFor("MOB-1612").querySelector(".ticket-owner")!;
+    expect(tag.textContent).toContain("?");
+    expect(tag.getAttribute("title")).toBe("acc-gone");
+  });
+
+  it("counts every active row shown and names the lanes in the title", () => {
+    scrollFor(1080, 900, false);
+    render(<PersonView {...props({ groups: seenGroups(), person: QA_SEEN })} />);
+    expect(screen.getByText("3 active · 0 done · all of QA")).toBeTruthy();
+  });
+
+  it("shortens a long lane list to a count, keeping the names in the tooltip", () => {
+    scrollFor(1080, 900, false);
+    const many: SpeakerView = { ...QA_SEEN, lanes: ["qa", "review", "prog", "todo"] };
+    render(<PersonView {...props({ groups: seenGroups(), person: many })} />);
+    const counts = screen.getByText("3 active · 0 done · all of 4 lanes");
+    expect(counts.getAttribute("title")).toBe(`3 active · 0 done · all of ${["qa", "review", "prog", "todo"].map((l) => props().view.lanes.find((x) => x.lane === l)!.label).join(", ")}`);
+  });
+
+  it("leaves rows untagged and the title plain for someone who sees no lane in full", () => {
+    scrollFor(1080, 900, false);
+    render(<PersonView {...props()} />);
+    expect(document.querySelector(".ticket-owner")).toBeNull();
+    expect(screen.getByText("14 active · 6 done")).toBeTruthy();
+  });
+});
+
 describe("PersonView groups", () => {
   it("renders groups in the order given: walk order, Done last, with lane labels unchanged", () => {
     scrollFor(1080, 900, false);
@@ -293,7 +353,7 @@ describe("PersonView groups", () => {
 
   it("shows the empty state when the person has no tickets", () => {
     scrollFor(1080, 900, false);
-    const none: SpeakerView = { ...MARCUS, active: 0, done: 0 };
+    const none: SpeakerView = { ...MARCUS, active: 0, done: 0, lanes: [], shown: 0 };
     render(<PersonView {...props({ groups: [], person: none })} />);
     expect(screen.getByRole("heading", { level: 1, name: "Silas Marchetti" })).toBeTruthy();
     expect(screen.getByText("Nothing on the board for this person.")).toBeTruthy();

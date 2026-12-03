@@ -140,10 +140,10 @@ function mkConfig(over: Partial<StandupConfig> = {}): StandupConfig {
     unmappedStatuses: [],
     rowsMode: "fit",
     speakers: [
-      { accountId: "u-dana", name: "Dana Whitaker", initials: "DW", position: 0, included: true, manual: false, active: 3, note: "" },
-      { accountId: "u-iris", name: "Iris Calloway", initials: "IC", position: 1, included: true, manual: false, active: 2, note: "" },
-      { accountId: "u-amara", name: "Amara Osei", initials: "AO", position: 2, included: false, manual: false, active: 0, note: "no tickets right now" },
-      { accountId: "u-lee", name: "Lee Tran", initials: "LT", position: 3, included: true, manual: true, active: 1, note: "" },
+      { accountId: "u-dana", name: "Dana Whitaker", initials: "DW", position: 0, included: true, manual: false, active: 3, note: "", lanes: [] },
+      { accountId: "u-iris", name: "Iris Calloway", initials: "IC", position: 1, included: true, manual: false, active: 2, note: "", lanes: [] },
+      { accountId: "u-amara", name: "Amara Osei", initials: "AO", position: 2, included: false, manual: false, active: 0, note: "no tickets right now", lanes: [] },
+      { accountId: "u-lee", name: "Lee Tran", initials: "LT", position: 3, included: true, manual: true, active: 1, note: "", lanes: [] },
     ],
     unassignedPosition: "last", reshuffleDaily: false,
     pulseDays: 14, showCommits: true, showPRs: true, showComments: false, shadeWeekends: true,
@@ -156,7 +156,7 @@ const SYNCED: Pulse = { segs: [{ lane: "prog", from: 0, to: 5 }] as any, marks: 
 const OTHER: Pulse = { segs: [], marks: [], blocked: [], label: "DEV-99 in review for 1 day" };
 
 function ticket(key: string, pulse: Pulse): TicketView {
-  return { id: 1, sourceId: "10", key, summary: "x", url: "", type: "story", assignee: "u-dana", lane: "prog", statusName: "In Progress", daysInLane: 6, overLimit: false, blocked: false, doneAt: 0, pulse };
+  return { id: 1, sourceId: "10", key, summary: "x", url: "", type: "story", assignee: "u-dana", assigneeName: "", assigneeInitials: "", lane: "prog", statusName: "In Progress", daysInLane: 6, overLimit: false, blocked: false, doneAt: 0, pulse };
 }
 function mkView(over: Partial<StandupView> = {}): StandupView {
   return {

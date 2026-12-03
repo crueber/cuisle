@@ -246,6 +246,9 @@ Also cover:
 - **axe:** zero violations on the person view, board, Configure (all sections expanded), Connect, the ticket modal and
   the lightbox, in both themes of both styles (Cuisle and Jira). Token contrast (`tests/a11y/contrast.spec.ts`) covers
   every style's palettes, and `no-sideways-scroll` and `style-switch` run every screen in the Jira style too.
+- **The window never scrolls:** `no-sideways-scroll.spec.ts` also fails when the page itself is taller than the
+  window on any screen (each screen is a fixed frame whose panels scroll). Configure once grew a second, empty page
+  scrollbar because its visually hidden labels (`position: absolute`) had no positioning context inside `.cfg-main`.
 - **Ticket screenshots:** `ticket-1920x1080`, `ticket-1440x900`, `ticket-1280x720`, `ticket-1024x640`,
   `ticket-edit-states-1920x1080` and `ticket-lightbox-1920x1080` against `design/mockups/ticket-*.png`, same threshold
   and rules as above (the `ticket-alt-*` mockups are rejected alternatives and are not tested).
@@ -257,6 +260,14 @@ Also cover:
   the Display row (`display-updates-1920x1080`), and no button in the default (no channel) mock build.
   `no-sideways-scroll.spec.ts` repeats the person and board checks at every size with the button showing (Chromium and
   `--browser=webkit`).
+- **Lanes seen in full (ux-spec §5.3):** `tests/screens/speaker-lanes.spec.ts` — Configure › Speakers toggles QA for Iris
+  (one `config.setSpeakerLanes`, no sync), her QA group then lists her own rows untagged and everyone else's tagged, the
+  title reads "all of QA", the rail count grows by exactly those rows, and `J` from her last own QA row opens the first
+  tagged one (screenshots `configure-speaker-lanes`, `person-speaker-lanes`). Every working lane on plus two 40-character
+  lane names never scrolls sideways at 1920×1080, 1280×720 and 1024×640 in both styles (Chromium and `--browser=webkit`).
+  Unit level: `personGroupsOf` and `personSteps` (state), the Speakers toggles, the tag and title (PersonView), the
+  rail count, the mock; Go: `SetSpeakerLanes` validation, cascades, Duplicate, the effective walk order, `Shown`, the
+  config fingerprint (unchanged when empty) and the no-network table.
 
 ## 6. Manual test script (each milestone / release, each OS)
 1. Fresh install, then Connect to a real site with a classic API token. Check the keychain prompt and that the token is

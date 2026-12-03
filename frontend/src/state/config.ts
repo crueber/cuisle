@@ -253,6 +253,16 @@ export function setSpeakerIncluded(accountId: string, included: boolean): void {
   saveAck(c.id, `included:${accountId}`, () => api().config.setSpeakerIncluded(c.id, accountId, included));
 }
 
+/** The working lanes a speaker also sees in full (ux-spec §5.3). Autosaves at once; the view refreshes (rail counts). */
+export function setSpeakerLanes(accountId: string, lanes: string[]): void {
+  const c = config.value;
+  if (!c) return;
+  const walk = c.lanes.map((l) => l.lane);
+  const ordered = walk.filter((l) => lanes.includes(l));
+  patchConfig(c.id, (cur) => ({ ...cur, speakers: cur.speakers.map((s) => (s.accountId === accountId ? { ...s, lanes: ordered } : s)) }));
+  saveAck(c.id, `lanes:${accountId}`, () => api().config.setSpeakerLanes(c.id, accountId, ordered));
+}
+
 /** The list with one speaker moved to index `to` (after removal, as the server does) and positions dense again. */
 function reorder(list: SpeakerConfig[], accountId: string, to: number): SpeakerConfig[] {
   const from = list.findIndex((s) => s.accountId === accountId);
@@ -328,6 +338,18 @@ export function removeSpeaker(accountId: string): void {
       run: () => {
         addSpeakerById(id, accountId, at);
         sendMove(id, accountId, at);
+        // Removing a speaker drops the lanes they saw in full; Undo puts them back.
+        // Queued on the speaker list after the re-add, so the server knows the speaker again.
+        if (removed.lanes.length > 0) {
+          listOp<SaveAck>(`${id}:speakers`, () => api().config.setSpeakerLanes(id, accountId, removed.lanes), (ack) => {
+            patchConfig(id, (cur) => ({
+              ...cur,
+              speakers: cur.speakers.map((s) => (s.accountId === accountId ? { ...s, lanes: removed.lanes } : s)),
+            }));
+            applyAck(id, ack);
+            refreshViewQuietly(id);
+          });
+        }
       },
     },
     timeoutMs: 10_000,

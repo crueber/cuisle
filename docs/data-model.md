@@ -180,6 +180,18 @@ CREATE TABLE standup_speaker (
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX standup_speaker_order ON standup_speaker(standup_id, position);
 
+-- migration 0010: working lanes a speaker also sees in full (ux-spec §5.3). Both parents cascade, so removing the
+-- speaker or deleting a custom lane removes the rows, and only a live working lane of the same standup can be named.
+CREATE TABLE standup_speaker_lane (
+  standup_id INTEGER NOT NULL,
+  account_id TEXT    NOT NULL,
+  lane       TEXT    NOT NULL,
+  PRIMARY KEY (standup_id, account_id, lane),
+  FOREIGN KEY (standup_id, account_id) REFERENCES standup_speaker(standup_id, account_id) ON DELETE CASCADE,
+  FOREIGN KEY (standup_id, lane) REFERENCES standup_lane(standup_id, lane) ON DELETE CASCADE
+) STRICT, WITHOUT ROWID;
+CREATE INDEX standup_speaker_lane_lane ON standup_speaker_lane(standup_id, lane);
+
 CREATE TABLE ui_state (
   id              INTEGER PRIMARY KEY CHECK (id = 1),          -- single row
   last_standup_id INTEGER REFERENCES standup(id) ON DELETE SET NULL,
@@ -223,6 +235,11 @@ Speaker rules (implemented in `settings` + `sync` apply step):
   rewrites `position`; with reshuffle on it sets a new random `shuffle_seed` for today. Unassigned is inserted first/last
   per `unassigned_position` and only if it has tickets; with `skip` it stays in the view model with `Included=false`
   (no rail entry, but the whole board still pins its lane first). Excluded speakers who have tickets follow, `Included=false`.
+- **Lanes seen in full** (`standup_speaker_lane`, 0010): `ConfigService.SetSpeakerLanes` replaces a speaker's rows with
+  working lanes only (built-in or custom; never Done, Backlog or Hidden), bumps `rev`, sets `user_touched=1` (so a
+  person kept for their lanes is never auto-pruned) and needs no sync. The effective config lists them in walk order
+  (`SpeakerConfig.Lanes`). Deleting a custom lane or removing the speaker cascades the rows away; Configure's Undo of a
+  removal sets them again. `Duplicate` copies them; `CopySettingsFrom` does not (speakers depend on the board).
 
 ### 2.4 Reference data
 
@@ -601,10 +618,11 @@ Maintenance (same transaction as the membership rewrite, `T` = the run's `starte
 - `issue.removed_at = T` when an issue's last open span closes; `NULL` again when one opens.
 - `config_json` = `{scope, extraFilter, doneWindow, backlogRows, pulseDays, shadeWeekends, show:{commits,prs,comments},
   rowsMode, walkOrder:[…], limits:{lane:days}, statusLanes:[{statusId,statusName,columnName,lane}],
-  speakers:[{accountId,name,position,included}], unassignedPosition, activeSprintIds:[…], lanes?:[{lane,label,kind,hue?}]}`
+  speakers:[{accountId,name,position,included,lanes?}], unassignedPosition, activeSprintIds:[…], lanes?:[{lane,label,kind,hue?}]}`
   — everything the view builder reads from config, so a past board uses the mapping, limits and speaking order of its
   day. `lanes` (0006) defines custom lanes and renamed built-in lanes/Done so a lane deleted or renamed later still
-  resolves; it is omitted when nothing is customised, so an untouched standup keeps its fingerprint.
+  resolves; it is omitted when nothing is customised, so an untouched standup keeps its fingerprint. A speaker's `lanes`
+  (0010, walk order) is likewise omitted when empty.
 
 **Fidelity of "as of T"** (what `internal/history` can reconstruct):
 
@@ -762,6 +780,9 @@ CREATE TABLE IF NOT EXISTS schema_migration (
     when it differs. No record row is changed.
   - `0009_perf_indexes`: additive indexes `issue_space(connection_id, space_id)`, `issue_field_value_field(field_id, issue_id)`
     and `flag_change_time(issue_id, changed_at)` for ticket-modal field-in-use lookups and flag history ordering. No rows changed.
+  - `0010_speaker_lanes` (2026-12-02): new config table `standup_speaker_lane (standup_id, account_id, lane)`, the
+    working lanes a speaker also sees in full (§2.3 speaker rules, ux-spec §5.3). Additive: no row of another table is
+    touched, and every speaker starts with none, which is exactly today's person view.
   - `0006_custom_lanes` (2026-11-25, `-- cuisle:fk-off`): rebuilds `standup_lane`, `standup_column_map` and
     `standup_status_lane` only to widen their lane CHECKs to custom ids `c<N>` (every row copied unchanged, `lane_order`
     kept, the status-lane foreign key still cascades), adds `standup_lane.label`/`.hue`, and

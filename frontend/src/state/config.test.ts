@@ -66,7 +66,7 @@ async function boot() {
 }
 
 function speaker(accountId: string, position: number, over: Partial<SpeakerConfig> = {}): SpeakerConfig {
-  return { accountId, name: accountId.toUpperCase(), initials: accountId.slice(0, 2).toUpperCase(), position, included: true, manual: false, active: 1, note: "", ...over };
+  return { accountId, name: accountId.toUpperCase(), initials: accountId.slice(0, 2).toUpperCase(), position, included: true, manual: false, active: 1, note: "", lanes: [], ...over };
 }
 function cfg(id = 3, over: Partial<StandupConfig> = {}): StandupConfig {
   return {
@@ -349,6 +349,18 @@ describe("column, lane and speaker settings", () => {
     expect(T.fake.config!.setSpeakerIncluded).toHaveBeenCalledWith(3, "b", false);
   });
 
+  it("setSpeakerLanes_stores_the_lanes_in_walk_order_and_saves_them", async () => {
+    open();
+    T.fake.config!.setSpeakerLanes!.mockResolvedValue(ack(7));
+    T.C.setSpeakerLanes("b", ["todo", "qa"]);
+    const s = T.C.config.value!.speakers;
+    expect(s.find((x) => x.accountId === "b")?.lanes).toEqual(["qa", "todo"]); // walk: qa review prog todo
+    expect(s.find((x) => x.accountId === "a")?.lanes).toEqual([]);
+    await settle();
+    expect(T.fake.config!.setSpeakerLanes).toHaveBeenCalledWith(3, "b", ["qa", "todo"]);
+    expect(T.fake.standup!.view).toHaveBeenCalledWith(3); // rail counts change: the view is re-requested
+  });
+
   it("moveSpeaker_calls_MoveSpeaker_with_the_target_position", async () => {
     open();
     T.fake.config!.moveSpeaker!.mockResolvedValue(ack(7));
@@ -385,6 +397,23 @@ describe("removeSpeaker with Undo", () => {
     expect(T.fake.config!.moveSpeaker).toHaveBeenCalledWith(3, "b", 1);
     const order = [T.fake.config!.addSpeaker!.mock.invocationCallOrder[0]!, T.fake.config!.moveSpeaker!.mock.invocationCallOrder[0]!];
     expect(order[0]).toBeLessThan(order[1]!);
+    expect(T.fake.config!.setSpeakerLanes).not.toHaveBeenCalled(); // b saw no lanes in full
+  });
+
+  it("undo_also_restores_the_lanes_the_speaker_saw_in_full_after_the_re_add", async () => {
+    open(cfg(3, { speakers: [speaker("a", 0), speaker("b", 1, { lanes: ["qa"] }), speaker("c", 2)] }));
+    T.fake.config!.removeSpeaker!.mockResolvedValue(ack(7));
+    T.fake.config!.addSpeaker!.mockResolvedValue(cfg().speakers); // the server's list: lanes [] again
+    T.fake.config!.moveSpeaker!.mockResolvedValue(ack(8));
+    T.fake.config!.setSpeakerLanes!.mockResolvedValue(ack(9));
+    T.C.removeSpeaker("b");
+    await settle();
+    T.U.toasts.value[0]!.action!.run();
+    await settle();
+    await settle();
+    expect(T.fake.config!.setSpeakerLanes).toHaveBeenCalledWith(3, "b", ["qa"]);
+    expect(T.fake.config!.addSpeaker!.mock.invocationCallOrder[0]!).toBeLessThan(T.fake.config!.setSpeakerLanes!.mock.invocationCallOrder[0]!);
+    expect(T.C.config.value!.speakers.find((x) => x.accountId === "b")?.lanes).toEqual(["qa"]);
   });
 });
 

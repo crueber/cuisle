@@ -166,7 +166,7 @@ export function createMockApi(given?: MockOptions): MockApi {
   const addRef = (issueId: number | undefined, key: string | undefined, summary: string, type: string, statusName: string, lane: string): void => {
     if (!issueId || !key || refRows.has(issueId) || [...views.values()].some((v) => v.tickets.some((x) => x.id === issueId))) return;
     refRows.set(issueId, {
-      id: issueId, sourceId: "", key, summary, url: `${connection.baseUrl}/browse/${key}`, type, assignee: "", lane, statusName,
+      id: issueId, sourceId: "", key, summary, url: `${connection.baseUrl}/browse/${key}`, type, assignee: "", assigneeName: "", assigneeInitials: "", lane, statusName,
       daysInLane: 0, overLimit: false, blocked: false, doneAt: 0, pulse: { segs: [], marks: [], blocked: [], label: "" },
     });
   };
@@ -436,7 +436,7 @@ export function createMockApi(given?: MockOptions): MockApi {
     const id = nextFetchedId++;
     refRows.set(id, {
       id, sourceId: String(id), key, summary: `${key} fetched from Jira`, url: `${connection.baseUrl}/browse/${key}`, type: "task",
-      assignee: "", lane: "todo", statusName: lanesMock.BUILTIN_LABEL.todo!, daysInLane: 1, overLimit: false, blocked: false, doneAt: 0,
+      assignee: "", assigneeName: "", assigneeInitials: "", lane: "todo", statusName: lanesMock.BUILTIN_LABEL.todo!, daysInLane: 1, overLimit: false, blocked: false, doneAt: 0,
       pulse: { segs: [], marks: [], blocked: [], label: "" },
     });
     return findTicket(standupId, id);
@@ -761,6 +761,19 @@ export function createMockApi(given?: MockOptions): MockApi {
           changed(cfg);
           return ack(cfg);
         }),
+      setSpeakerLanes: (id, accountId, lanes) =>
+        run<T.SaveAck>("config.setSpeakerLanes", [id, accountId, lanes], () => {
+          const cfg = findCfg(id);
+          const s = cfg.speakers.find((x) => x.accountId === accountId);
+          if (!s) throw notFound("Speaker");
+          const walk = cfg.lanes.map((l) => l.lane);
+          if (new Set(lanes).size !== lanes.length || !lanes.every((l) => walk.includes(l))) {
+            throw invalid("Choose working lanes, each once.", "lanes");
+          }
+          s.lanes = walk.filter((l) => lanes.includes(l));
+          changed(cfg);
+          return ack(cfg);
+        }),
       moveSpeaker: (id, accountId, toPosition) =>
         run<T.SaveAck>("config.moveSpeaker", [id, accountId, toPosition], () => {
           const cfg = findCfg(id);
@@ -800,6 +813,7 @@ export function createMockApi(given?: MockOptions): MockApi {
             manual: true,
             active: 0,
             note: "no tickets right now",
+            lanes: [],
           });
           changed(cfg);
           return cfg.speakers;
@@ -972,7 +986,8 @@ export function createMockApi(given?: MockOptions): MockApi {
       assign: (standupId, issueId, accountId) =>
         run<T.TicketDetail>("ticket.assign", [standupId, issueId, accountId], () => {
           const t = findTicket(standupId, issueId);
-          patchRows(issueId, (r) => (r.assignee = accountId));
+          const who = accountId ? userRef(accountId) : null;
+          patchRows(issueId, (r) => Object.assign(r, { assignee: accountId, assigneeName: who?.name ?? "", assigneeInitials: who?.initials ?? "" }));
           const assignee = stateRow(t, "assignee");
           if (assignee) assignee.users = accountId ? [userRef(accountId)] : [];
           emitUpdated(t, ["assignee"]);

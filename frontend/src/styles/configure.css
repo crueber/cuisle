@@ -227,6 +227,9 @@
   min-width: 0;
   padding: var(--cfg-pad-top) var(--cfg-pad-x) var(--space-10);
   overflow-y: auto;
+  /* The positioning context for the visually hidden labels (position: absolute) inside: without it they are placed
+     against the page, escape this scroller's clip and stretch the window into a second, empty scroll area. */
+  position: relative;
 }
 @media (min-width: 1600px) {
   .cfg-main {

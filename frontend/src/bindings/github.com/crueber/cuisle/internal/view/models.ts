@@ -407,6 +407,11 @@ export interface SpeakerConfig {
      * e.g. "no tickets right now"
      */
     "note": string;
+
+    /**
+     * Lanes are the working lanes this person also sees in full (walk order; never nil). ConfigService.SetSpeakerLanes.
+     */
+    "lanes": string[] | null;
 }
 
 export interface SpeakerView {
@@ -419,8 +424,23 @@ export interface SpeakerView {
     "initials": string;
     "unassigned": boolean;
     "included": boolean;
+
+    /**
+     * their own active tickets
+     */
     "active": number;
     "done": number;
+
+    /**
+     * Lanes are the working lanes this person also sees in full (walk order; empty for most people and Unassigned).
+     */
+    "lanes": string[] | null;
+
+    /**
+     * Shown counts the active rows of their person view: their own active tickets plus everyone's in Lanes, each once.
+     * The rail and the person title show it (ux-spec §2.2, §5.1); exports and the palette keep Active.
+     */
+    "shown": number;
 }
 
 export interface SprintInfo {
@@ -812,6 +832,13 @@ export interface TicketView {
      * accountId, "" = unassigned
      */
     "assignee": string;
+
+    /**
+     * AssigneeName and AssigneeInitials name the assignee ("" when unassigned or unknown): the person view tags a row
+     * that isn't the speaker's own (a lane they see in full, ux-spec §5.4).
+     */
+    "assigneeName": string;
+    "assigneeInitials": string;
 
     /**
      * todo|prog|review|qa|done

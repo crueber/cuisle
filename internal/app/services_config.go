@@ -219,6 +219,16 @@ func (s *ConfigService) SetSpeakerIncluded(ctx context.Context, standupID int64,
 	return ackResult(s.d.Settings.SetSpeakerIncluded(ctx, standupID, accountID, included))
 }
 
+// SetSpeakerLanes sets the working lanes a speaker also sees in full (ux-spec §5.3, §9.4 Speakers); [] turns it off.
+// Display only: no sync and no network.
+func (s *ConfigService) SetSpeakerLanes(ctx context.Context, standupID int64, accountID string, lanes []string) (ack SaveAck, err error) {
+	defer s.d.guard("SetSpeakerLanes", &err)
+	if lanes == nil {
+		lanes = []string{}
+	}
+	return ackResult(s.d.Settings.SetSpeakerLanes(ctx, standupID, accountID, lanes))
+}
+
 func (s *ConfigService) MoveSpeaker(ctx context.Context, standupID int64, accountID string, toPosition int) (ack SaveAck, err error) {
 	defer s.d.guard("MoveSpeaker", &err)
 	return ackResult(s.d.Settings.MoveSpeaker(ctx, standupID, accountID, toPosition))

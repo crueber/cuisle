@@ -41,7 +41,7 @@ export function Rail(props: RailProps) {
               onClick={() => onSelect(s.id)}
             >
               <span class="sf-rail__first">{(firsts.get(s.first) ?? 0) > 1 ? s.name : s.first}</span>{" "}
-              <span class="sf-rail__count">{s.active}</span>
+              <span class="sf-rail__count">{s.shown}</span>
             </button>
           );
         }
@@ -51,12 +51,12 @@ export function Rail(props: RailProps) {
             type="button"
             class={cls}
             aria-pressed={pressed}
-            aria-label={`${s.unassigned ? "Unas." : s.initials} ${s.active} — ${s.name}`}
+            aria-label={`${s.unassigned ? "Unas." : s.initials} ${s.shown} — ${s.name}`}
             title={s.name}
             onClick={() => onSelect(s.id)}
           >
             <span class="sf-rail__initials">{s.unassigned ? "Unas." : s.initials}</span>{" "}
-            <span class="sf-rail__count">{s.active}</span>
+            <span class="sf-rail__count">{s.shown}</span>
           </button>
         );
       })}

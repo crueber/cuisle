@@ -2,6 +2,7 @@ package view
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -73,7 +74,7 @@ func endsLabel(n int) string {
 }
 
 // speakerViews turns the effective speaking order into the view, with per-speaker counts.
-func speakerViews(cfg model.EffectiveConfig, slots []pulse.SpeakerSlot, activeBy, doneBy map[string]int) []SpeakerView {
+func speakerViews(cfg model.EffectiveConfig, slots []pulse.SpeakerSlot, activeBy, doneBy map[string]int, tickets []TicketView) []SpeakerView {
 	byID := make(map[string]model.SpeakerConfig, len(cfg.Speakers))
 	for _, s := range cfg.Speakers {
 		byID[s.AccountID] = s
@@ -84,6 +85,7 @@ func speakerViews(cfg model.EffectiveConfig, slots []pulse.SpeakerSlot, activeBy
 			out = append(out, SpeakerView{
 				ID: model.UnassignedID, Name: "Unassigned", First: "Unassigned", Initials: unassignedDots,
 				Unassigned: true, Included: sl.Included, Active: activeBy[""], Done: doneBy[""],
+				Lanes: []string{}, Shown: activeBy[""],
 			})
 			continue
 		}
@@ -91,12 +93,30 @@ func speakerViews(cfg model.EffectiveConfig, slots []pulse.SpeakerSlot, activeBy
 		if name == "" {
 			name = sl.ID
 		}
+		lanes := append([]string{}, byID[sl.ID].Lanes...)
 		out = append(out, SpeakerView{
 			ID: sl.ID, Name: name, First: firstWord(name), Initials: Initials(name),
 			Included: sl.Included, Active: activeBy[sl.ID], Done: doneBy[sl.ID],
+			Lanes: lanes, Shown: shownActive(sl.ID, lanes, tickets),
 		})
 	}
 	return out
+}
+
+// shownActive counts the active rows of a person view (ux-spec §5.3): the person's own active tickets plus every
+// ticket in a lane they see in full, each ticket once. Done is never a "sees in full" lane, so it never counts.
+func shownActive(accountID string, lanes []string, tickets []TicketView) int {
+	n := 0
+	for i := range tickets {
+		t := &tickets[i]
+		if t.Lane == model.LaneDone {
+			continue
+		}
+		if t.Assignee == accountID || slices.Contains(lanes, t.Lane) {
+			n++
+		}
+	}
+	return n
 }
 
 // statusNamesFor lists the status names of one board column, in StatusLanes order; never nil.

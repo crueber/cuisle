@@ -45,6 +45,8 @@ export interface TicketRowProps {
   days: number;
   options: ViewOptions;
   onOpen: (key: string) => void;
+  /** Tag the row with its assignee: a row in a lane the person sees in full that isn't theirs (ux-spec §5.4). */
+  other?: boolean;
 }
 
 export interface PulseTrackProps {

@@ -160,6 +160,7 @@ func TestNoTrigger_ViewOnlyConfigureEditsMakeNoRequestsAndNoDeliveries(t *testin
 		{"lane limit", func() (app.SaveAck, error) { return q.Svc.Config.SetLaneLimit(ctx, id, "review", 4) }},
 		{"speaker included", func() (app.SaveAck, error) { return q.Svc.Config.SetSpeakerIncluded(ctx, id, first, false) }},
 		{"move speaker", func() (app.SaveAck, error) { return q.Svc.Config.MoveSpeaker(ctx, id, first, 1) }},
+		{"speaker lanes", func() (app.SaveAck, error) { return q.Svc.Config.SetSpeakerLanes(ctx, id, first, []string{"qa", "review"}) }},
 		{"move standup", func() (app.SaveAck, error) { return q.Svc.Config.Move(ctx, id, 1) }},
 	}
 	for _, s := range steps {

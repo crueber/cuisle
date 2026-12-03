@@ -19,11 +19,12 @@
 .is-tall .person-title {
   height: calc(var(--scale) * 56px);
 }
+/* One line, always: the row has a fixed height, so a wrapped tag would overlap the axis row. When space runs out the
+   density tag gives way first, then the counts line (each ellipsizes from its end; the counts' title has the full line). */
 .person-title-text {
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
-  flex-wrap: wrap;
   min-width: 0;
 }
 .person-name {
@@ -37,6 +38,9 @@
   font-size: calc(var(--scale) * var(--font-size-h1));
 }
 .person-counts {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   margin: 0;
   font-family: var(--font-family-mono);
   font-size: calc(var(--scale) * var(--font-size-lane-title));
@@ -45,6 +49,10 @@
   color: var(--color-muted);
 }
 .person-density-tag {
+  flex: 0 3 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   border: var(--size-rule-row) solid var(--color-rule-mid);
   border-radius: var(--radius-rail-item);
   padding: 0 6px;
@@ -233,7 +241,8 @@
   white-space: nowrap;
   font-weight: var(--font-weight-semibold);
 }
-.ticket-blocked {
+.ticket-blocked,
+.ticket-owner {
   flex: none;
   padding: 0 var(--space-1);
   border-radius: var(--radius-chip);
@@ -244,6 +253,12 @@
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--font-tracking-tag);
   line-height: 16px;
+}
+/* someone else's row in a lane this person sees in full (ux-spec §5.4): an outlined initials tag */
+.ticket-owner {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--color-rule-mid);
+  color: var(--color-muted);
 }
 .ticket-row > .pulse-track {
   margin-left: auto;

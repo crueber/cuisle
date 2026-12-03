@@ -33,6 +33,8 @@ const sp = (id: string, name: string, initials: string, active: number, over: Pa
   included: true,
   active,
   done: 0,
+  lanes: [],
+  shown: active,
   ...over,
 });
 
@@ -40,7 +42,7 @@ const PRIYA = sp("p1", "Iris Calloway", "IC", 14);
 const MARCUS = sp("p2", "Silas Marchetti", "SM", 4);
 const JONAH = sp("p3", "Noor Abadi", "NA", 5);
 const EXCLUDED = sp("p4", "Otto Diaz", "OD", 2, { included: false });
-const UNASSIGNED: SpeakerView = { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: true, active: 4, done: 0 };
+const UNASSIGNED: SpeakerView = { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: true, active: 4, done: 0, lanes: [], shown: 4 };
 
 function renderRail(over: Partial<RailProps> = {}) {
   const onSelect = vi.fn();
@@ -92,6 +94,15 @@ describe("Rail (full)", () => {
     expect(within(iris).getByText("14")).toBeTruthy();
     const un = screen.getByRole("button", { name: /Unassigned/ });
     expect(within(un).getByText("4")).toBeTruthy();
+  });
+
+  it("counts every active row the person view shows (own tickets plus lanes seen in full), in both rail modes", () => {
+    const tester = sp("p9", "Dana Whitaker", "DW", 2, { lanes: ["qa"], shown: 7 });
+    const { unmount } = renderRail({ speakers: [tester] });
+    expect(railButtons()[1]!.textContent).toBe("Dana 7");
+    unmount();
+    renderRail({ mode: "compact", speakers: [tester] });
+    expect(railButtons()[1]!.getAttribute("aria-label")).toBe("DW 7 — Dana Whitaker");
   });
 
   it("shows full names for people who share a first name", () => {

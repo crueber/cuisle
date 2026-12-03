@@ -79,25 +79,34 @@ type SpeakerView struct {
 	Initials   string `json:"initials"`
 	Unassigned bool   `json:"unassigned"`
 	Included   bool   `json:"included"`
-	Active     int    `json:"active"`
+	Active     int    `json:"active"` // their own active tickets
 	Done       int    `json:"done"`
+	// Lanes are the working lanes this person also sees in full (walk order; empty for most people and Unassigned).
+	Lanes []string `json:"lanes"`
+	// Shown counts the active rows of their person view: their own active tickets plus everyone's in Lanes, each once.
+	// The rail and the person title show it (ux-spec §2.2, §5.1); exports and the palette keep Active.
+	Shown int `json:"shown"`
 }
 
 type TicketView struct {
-	ID         int64  `json:"id"`
-	SourceID   string `json:"sourceId"`
-	Key        string `json:"key"`
-	Summary    string `json:"summary"`
-	URL        string `json:"url"`
-	Type       string `json:"type"`     // story|bug|task|spike|subtask|epic|other
-	Assignee   string `json:"assignee"` // accountId, "" = unassigned
-	Lane       string `json:"lane"`     // todo|prog|review|qa|done
-	StatusName string `json:"statusName"`
-	DaysInLane int    `json:"daysInLane"`
-	OverLimit  bool   `json:"overLimit"`
-	Blocked    bool   `json:"blocked"`
-	DoneAt     int64  `json:"doneAt"`
-	Pulse      Pulse  `json:"pulse"`
+	ID       int64  `json:"id"`
+	SourceID string `json:"sourceId"`
+	Key      string `json:"key"`
+	Summary  string `json:"summary"`
+	URL      string `json:"url"`
+	Type     string `json:"type"`     // story|bug|task|spike|subtask|epic|other
+	Assignee string `json:"assignee"` // accountId, "" = unassigned
+	// AssigneeName and AssigneeInitials name the assignee ("" when unassigned or unknown): the person view tags a row
+	// that isn't the speaker's own (a lane they see in full, ux-spec §5.4).
+	AssigneeName     string `json:"assigneeName"`
+	AssigneeInitials string `json:"assigneeInitials"`
+	Lane             string `json:"lane"` // todo|prog|review|qa|done
+	StatusName       string `json:"statusName"`
+	DaysInLane       int    `json:"daysInLane"`
+	OverLimit        bool   `json:"overLimit"`
+	Blocked          bool   `json:"blocked"`
+	DoneAt           int64  `json:"doneAt"`
+	Pulse            Pulse  `json:"pulse"`
 }
 
 type Pulse struct {
@@ -210,6 +219,8 @@ type SpeakerConfig struct {
 	Manual    bool   `json:"manual"`
 	Active    int    `json:"active"`
 	Note      string `json:"note"` // e.g. "no tickets right now"
+	// Lanes are the working lanes this person also sees in full (walk order; never nil). ConfigService.SetSpeakerLanes.
+	Lanes []string `json:"lanes"`
 }
 
 type SpaceOption struct {

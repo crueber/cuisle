@@ -71,3 +71,20 @@ func TestConfigJSON_RecordsLaneDefinitionsAndFingerprintsThem(t *testing.T) {
 		t.Errorf("fingerprints must differ: base %s, custom %s, renamed %s", base, fp, fpRenamed)
 	}
 }
+
+// A speaker who sees no lanes in full serialises exactly as before 0010 (no "lanes" key), so upgrading opens no new
+// config-history row; setting lanes changes the fingerprint (it changes what the person view shows).
+func TestConfigJSON_SpeakerLanes_OmittedWhenEmptyAndFingerprinted(t *testing.T) {
+	cfg := cfgWithLanes(builtinLanes...)
+	cfg.Speakers = []model.SpeakerConfig{{AccountID: "a1", Name: "Ada", Position: 0, Included: true, Lanes: []string{}}}
+	doc, base := ConfigJSON(cfg)
+	if !strings.Contains(string(doc), `"accountId":"a1","name":"Ada","position":0,"included":true}`) {
+		t.Errorf("an empty speaker lane list is serialised: %s", doc)
+	}
+	withLanes := cfg
+	withLanes.Speakers = []model.SpeakerConfig{{AccountID: "a1", Name: "Ada", Position: 0, Included: true, Lanes: []string{"qa"}}}
+	doc2, fp := ConfigJSON(withLanes)
+	if !strings.Contains(string(doc2), `"included":true,"lanes":["qa"]`) || fp == base {
+		t.Errorf("speaker lanes not fingerprinted: %s (fp %s, base %s)", doc2, fp, base)
+	}
+}

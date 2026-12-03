@@ -464,6 +464,7 @@ func (s *ConfigService) CreateLane(ctx context.Context, standupID int64, label, 
 func (s *ConfigService) RenameLane(ctx context.Context, standupID int64, lane, label string) (SaveAck, error)  // custom, built-in working or done; "" restores a built-in label
 func (s *ConfigService) DeleteLane(ctx context.Context, standupID int64, lane, moveTo string) (StandupConfig, error) // custom lanes only; its columns move to moveTo
 func (s *ConfigService) SetSpeakerIncluded(ctx context.Context, standupID int64, accountID string, included bool) (SaveAck, error)
+func (s *ConfigService) SetSpeakerLanes(ctx context.Context, standupID int64, accountID string, lanes []string) (SaveAck, error) // working lanes they also see in full; [] = off; display only, no sync
 func (s *ConfigService) MoveSpeaker(ctx context.Context, standupID int64, accountID string, toPosition int) (SaveAck, error)
 func (s *ConfigService) SortSpeakers(ctx context.Context, standupID int64, mode string) ([]SpeakerConfig, error) // "shuffle"|"az"|"active"
 func (s *ConfigService) AddSpeaker(ctx context.Context, standupID int64, accountID string) ([]SpeakerConfig, error)
@@ -658,12 +659,15 @@ type StandupView struct {
     PreviewKey string        // ticket key Configure › Pulse uses for its live preview (most marks, blocked preferred); "" if none
 }
 type SpeakerView struct { ID string /* accountId or "unassigned" */; Name, First, Initials string; Unassigned bool
-                          Included bool /* false: excluded speaker, or Unassigned with position "skip" */; Active, Done int }
+                          Included bool /* false: excluded speaker, or Unassigned with position "skip" */; Active, Done int
+                          Lanes []string /* working lanes they also see in full, walk order (ux-spec §5.3) */
+                          Shown int /* active rows of their person view: own + everyone's in Lanes, each once; the rail and title show it, exports and the palette keep Active */ }
 // The "unassigned" entry is present whenever unassigned tickets exist (the board always pins that lane first).
 type TicketView struct {
     ID int64; Key, Summary, URL string
     Type       string  // "story"|"bug"|"task"|"spike"|"subtask"|"epic"|"other" (subtask/epic use the "other" icon, ux-spec §5.4)
     Assignee   string  // accountId, "" = unassigned
+    AssigneeName, AssigneeInitials string // "" when unassigned/unknown; the person view's tag on someone else's row (ux-spec §5.4)
     Lane       string  // todo|prog|review|qa|done
     StatusName string
     DaysInLane int; OverLimit bool; Blocked bool
@@ -686,7 +690,7 @@ type StandupConfig struct {   // everything the Configure form shows for one sta
     WalkLeftToRight []string  // working lanes by first board column ("Left to right" preset; reversed = "Right to left")
     UnmappedStatuses []string // names of statuses in the board filter's columns mapped to no lane (warning line)
     RowsMode string
-    Speakers []SpeakerConfig  // {AccountID, Name, Initials string, Position int, Included, Manual bool, Active int, Note string}
+    Speakers []SpeakerConfig  // {AccountID, Name, Initials string, Position int, Included, Manual bool, Active int, Note string, Lanes []string}
     UnassignedPosition string // "first"|"last"|"skip"
     ReshuffleDaily bool
     PulseDays int; ShowCommits, ShowPRs, ShowComments, ShadeWeekends bool

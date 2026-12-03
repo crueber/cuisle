@@ -89,7 +89,7 @@ func Build(snap model.BoardSnapshot, asOf time.Time) StandupView {
 		PulseDays:    cfg.PulseDays,
 		Axis:         win.Axis(),
 		Lanes:        laneInfos(cfg, true),
-		Speakers:     speakerViews(cfg, slots, activeBy, doneBy),
+		Speakers:     speakerViews(cfg, slots, activeBy, doneBy, views),
 		Tickets:      views,
 		Backlog:      backlog,
 		BacklogTotal: snap.BacklogTotal,
@@ -120,6 +120,7 @@ type rowContext struct {
 	blocked     map[string]bool
 	limits      map[string]int
 	people      map[string]model.Person
+	assignees   map[string][2]string // memo of assigneeOf: account → {name, initials}
 }
 
 type rowItem struct {
@@ -129,6 +130,35 @@ type rowItem struct {
 	statusName string
 	lane       string
 	history    model.IssueHistory
+}
+
+// assigneeOf is an assignee's display name (the person cache, else the speaker list's snapshot, else "") and its
+// Initials; both "" when unassigned. Memoised per build: many tickets share an assignee.
+func (rc *rowContext) assigneeOf(accountID string) (name, initials string) {
+	if accountID == "" {
+		return "", ""
+	}
+	if v, ok := rc.assignees[accountID]; ok {
+		return v[0], v[1]
+	}
+	if p, ok := rc.people[accountID]; ok && p.DisplayName != "" {
+		name = p.DisplayName
+	} else {
+		for _, s := range rc.cfg.Speakers {
+			if s.AccountID == accountID {
+				name = s.Name
+				break
+			}
+		}
+	}
+	if name != "" {
+		initials = Initials(name)
+	}
+	if rc.assignees == nil {
+		rc.assignees = map[string][2]string{}
+	}
+	rc.assignees[accountID] = [2]string{name, initials}
+	return name, initials
 }
 
 // buildRow computes one TicketView plus its total mark count and blocked days over rc.win. When filterDone is true,
@@ -185,24 +215,27 @@ func (rc *rowContext) buildRow(it rowItem, filterDone bool) (tv TicketView, mark
 		Done:          it.lane == model.LaneDone,
 	})
 
+	assignee, assigneeIni := rc.assigneeOf(is.AssigneeID)
 	var doneAt int64
 	if it.lane == model.LaneDone {
 		doneAt = entered.UnixMilli()
 	}
 	tv = TicketView{
-		ID:         it.localID,
-		SourceID:   is.SourceID,
-		Key:        is.Key,
-		Summary:    is.Summary,
-		URL:        rc.urlPrefix + is.Key,
-		Type:       it.typeKind,
-		Assignee:   is.AssigneeID,
-		Lane:       it.lane,
-		StatusName: it.statusName,
-		DaysInLane: days,
-		OverLimit:  pulse.OverLimit(it.lane, days, rc.limits[it.lane]),
-		Blocked:    pulse.BlockedNow(is.Flagged, rc.blocked[is.StatusID]),
-		DoneAt:     doneAt,
+		ID:               it.localID,
+		SourceID:         is.SourceID,
+		Key:              is.Key,
+		Summary:          is.Summary,
+		URL:              rc.urlPrefix + is.Key,
+		Type:             it.typeKind,
+		Assignee:         is.AssigneeID,
+		Lane:             it.lane,
+		AssigneeName:     assignee,
+		AssigneeInitials: assigneeIni,
+		StatusName:       it.statusName,
+		DaysInLane:       days,
+		OverLimit:        pulse.OverLimit(it.lane, days, rc.limits[it.lane]),
+		Blocked:          pulse.BlockedNow(is.Flagged, rc.blocked[is.StatusID]),
+		DoneAt:           doneAt,
 		Pulse: Pulse{
 			Segs:    segs,
 			Marks:   marks,

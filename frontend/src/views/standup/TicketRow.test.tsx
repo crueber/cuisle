@@ -72,6 +72,8 @@ function ticket(over: Partial<TicketView> = {}): TicketView {
     url: "https://example.atlassian.net/browse/MOB-1390",
     type: "story",
     assignee: "acc-iris",
+    assigneeName: "",
+    assigneeInitials: "",
     lane: "qa",
     statusName: "QA",
     daysInLane: 3,

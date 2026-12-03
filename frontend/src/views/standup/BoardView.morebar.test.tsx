@@ -39,13 +39,13 @@ const tk = (lane: string, assignee: string): TicketView => {
   counter += 1;
   const key = `MOB-${2000 + counter}`;
   return {
-    id: counter, sourceId: String(counter), key, summary: `Summary of ${key}`, url: "", type: "story", assignee, lane, statusName: lane, daysInLane: 2,
+    id: counter, sourceId: String(counter), key, summary: `Summary of ${key}`, url: "", type: "story", assignee, assigneeName: "", assigneeInitials: "", lane, statusName: lane, daysInLane: 2,
     overLimit: false, blocked: false, doneAt: lane === "done" ? 1_763_800_000_000 : 0,
     pulse: { segs: [], marks: [], blocked: [], label: `pulse of ${key}` },
   };
 };
 const sp = (id: string, name: string, active: number): SpeakerView => ({
-  id, name, first: name, initials: name[0] ?? "", unassigned: false, included: true, active, done: 0,
+  id, name, first: name, initials: name[0] ?? "", unassigned: false, included: true, active, done: 0, lanes: [], shown: active,
 });
 const SPEAKERS = [sp("p1", "Iris", 6), sp("p2", "Silas", 6), sp("p3", "Noor", 6)];
 

@@ -108,6 +108,14 @@ export function SetSpeakerIncluded(standupID: number, accountID: string, include
     return $Call.ByID(789533706, standupID, accountID, included);
 }
 
+/**
+ * SetSpeakerLanes sets the working lanes a speaker also sees in full (ux-spec §5.3, §9.4 Speakers); [] turns it off.
+ * Display only: no sync and no network.
+ */
+export function SetSpeakerLanes(standupID: number, accountID: string, lanes: string[] | null): $CancellablePromise<$models.SaveAck> {
+    return $Call.ByID(2855104265, standupID, accountID, lanes);
+}
+
 export function SetWalkOrder(standupID: number, lanes: string[] | null): $CancellablePromise<$models.SaveAck> {
     return $Call.ByID(2351160560, standupID, lanes);
 }

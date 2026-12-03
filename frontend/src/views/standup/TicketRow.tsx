@@ -11,7 +11,7 @@ export function TypeIcon({ type, done }: { type: string; done?: boolean }) {
   return <Icon name={kind} class={`ticket-icon type-${kind}${done ? " is-done-icon" : ""}`} />;
 }
 
-export function TicketRow({ ticket, density, trackW, keyCh, days, options, onOpen }: TicketRowProps) {
+export function TicketRow({ ticket, density, trackW, keyCh, days, options, onOpen, other }: TicketRowProps) {
   const k = contentScale.value; // Large/TV multiplies the design px emitted inline
   const done = ticket.lane === "done";
   const alert = ticket.overLimit || ticket.blocked;
@@ -23,6 +23,12 @@ export function TicketRow({ ticket, density, trackW, keyCh, days, options, onOpe
       <span class="ticket-key" style={`width:calc(${dataCh(keyCh)}ch + ${6 * k}px)`}>
         {ticket.key}
       </span>
+      {other ? (
+        <span class="ticket-owner" title={ticket.assignee === "" ? "Unassigned" : ticket.assigneeName || ticket.assignee}>
+          {ticket.assignee === "" ? "··" : ticket.assigneeInitials || "?"}
+          <span class="sr-only">{`, ${ticket.assignee === "" ? "unassigned" : ticket.assigneeName || ticket.assignee}:`}</span>
+        </span>
+      ) : null}
       {ticket.blocked ? <span class="ticket-blocked">BLOCKED</span> : null}
       <span class="ticket-title" title={ticket.summary}>
         {ticket.summary}

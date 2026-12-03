@@ -110,8 +110,8 @@ function mkConfig(over: Partial<StandupConfig> = {}): StandupConfig {
     laneOptions: [], walkLeftToRight: [],
     unmappedStatuses: [], rowsMode: "fit",
     speakers: [
-      { accountId: "u-dana", name: "Dana Whitaker", initials: "DW", position: 0, included: true, manual: false, active: 3, note: "" },
-      { accountId: "u-lee", name: "Lee Tran", initials: "LT", position: 1, included: true, manual: true, active: 1, note: "" },
+      { accountId: "u-dana", name: "Dana Whitaker", initials: "DW", position: 0, included: true, manual: false, active: 3, note: "", lanes: [] },
+      { accountId: "u-lee", name: "Lee Tran", initials: "LT", position: 1, included: true, manual: true, active: 1, note: "", lanes: [] },
     ],
     unassignedPosition: "last", reshuffleDaily: false, pulseDays: 14, showCommits: true, showPRs: true, showComments: false,
     shadeWeekends: true, doneWindow: "sprint", backlogRows: 8, needsSync: false, draft: false,

@@ -177,7 +177,9 @@
       "unassigned": false,
       "included": true,
       "active": 2,
-      "done": 0
+      "done": 0,
+      "lanes": [],
+      "shown": 2
     },
     {
       "id": "a2",
@@ -187,7 +189,9 @@
       "unassigned": false,
       "included": true,
       "active": 1,
-      "done": 1
+      "done": 1,
+      "lanes": [],
+      "shown": 1
     },
     {
       "id": "a4",
@@ -197,7 +201,9 @@
       "unassigned": false,
       "included": true,
       "active": 0,
-      "done": 0
+      "done": 0,
+      "lanes": [],
+      "shown": 0
     },
     {
       "id": "unassigned",
@@ -207,7 +213,9 @@
       "unassigned": true,
       "included": true,
       "active": 2,
-      "done": 0
+      "done": 0,
+      "lanes": [],
+      "shown": 2
     },
     {
       "id": "a3",
@@ -217,7 +225,9 @@
       "unassigned": false,
       "included": false,
       "active": 1,
-      "done": 1
+      "done": 1,
+      "lanes": [],
+      "shown": 1
     }
   ],
   "tickets": [
@@ -229,6 +239,8 @@
       "url": "https://acme.atlassian.net/browse/MOB-2",
       "type": "bug",
       "assignee": "a2",
+      "assigneeName": "Silas Webb",
+      "assigneeInitials": "SW",
       "lane": "review",
       "statusName": "In Review",
       "daysInLane": 1,
@@ -274,6 +286,8 @@
       "url": "https://acme.atlassian.net/browse/MOB-5",
       "type": "story",
       "assignee": "a2",
+      "assigneeName": "Silas Webb",
+      "assigneeInitials": "SW",
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 2,
@@ -306,6 +320,8 @@
       "url": "https://acme.atlassian.net/browse/MOB-1",
       "type": "story",
       "assignee": "a1",
+      "assigneeName": "Iris Calloway",
+      "assigneeInitials": "IC",
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 7,
@@ -338,6 +354,8 @@
       "url": "https://acme.atlassian.net/browse/MOB-10",
       "type": "subtask",
       "assignee": "",
+      "assigneeName": "",
+      "assigneeInitials": "",
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 1,
@@ -365,6 +383,8 @@
       "url": "https://acme.atlassian.net/browse/MOB-3",
       "type": "task",
       "assignee": "",
+      "assigneeName": "",
+      "assigneeInitials": "",
       "lane": "qa",
       "statusName": "QA",
       "daysInLane": 5,
@@ -438,6 +458,8 @@
       "url": "https://acme.atlassian.net/browse/MOB-9",
       "type": "task",
       "assignee": "a3",
+      "assigneeName": "Amara Osei",
+      "assigneeInitials": "AO",
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 16,
@@ -465,6 +487,8 @@
       "url": "https://acme.atlassian.net/browse/MOB-4",
       "type": "spike",
       "assignee": "a1",
+      "assigneeName": "Iris Calloway",
+      "assigneeInitials": "IC",
       "lane": "prog",
       "statusName": "Blocked",
       "daysInLane": 1,
@@ -497,6 +521,8 @@
       "url": "https://acme.atlassian.net/browse/MOB-11",
       "type": "epic",
       "assignee": "a3",
+      "assigneeName": "Amara Osei",
+      "assigneeInitials": "AO",
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 5,

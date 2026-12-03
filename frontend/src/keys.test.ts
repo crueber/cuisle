@@ -58,7 +58,7 @@ function callsOtherThan(fake: Fake, allowed: string[] = []): string[] {
 }
 
 function sp(id: string, over: Partial<SpeakerView> = {}): SpeakerView {
-  return { id, name: id.toUpperCase(), first: id, initials: id.slice(0, 2).toUpperCase(), unassigned: false, included: true, active: 0, done: 0, ...over };
+  return { id, name: id.toUpperCase(), first: id, initials: id.slice(0, 2).toUpperCase(), unassigned: false, included: true, active: 0, done: 0, lanes: [], shown: 0, ...over };
 }
 function view(standupId: number, speakers: SpeakerView[]): StandupView {
   return { standupId, rev: 1, name: `S${standupId}`, speakers, tickets: [], lanes: [], axis: [], backlog: [], warnings: [] } as unknown as StandupView;

@@ -50,6 +50,11 @@ describe("personSteps", () => {
   it("a person with nothing has no steps", () => {
     expect(personSteps(VIEW, "nobody")).toEqual([]);
   });
+  it("follows the screen when the person sees lanes in full: own tickets first in a lane, then everyone else's", () => {
+    const seeing = { ...VIEW, speakers: [speaker("unassigned"), speaker("ana"), speaker("bo", { lanes: ["prog", "todo"] })] } as StandupView;
+    // prog: bo's 3, then ana's 4; todo: ana's 1, nobody's 6; done: only bo's own 7
+    expect(personSteps(seeing, "bo")).toEqual([3, 4, 1, 6, 7]);
+  });
   it("follows a custom walk order", () => {
     const flipped = { ...VIEW, lanes: [LANES[3]!, LANES[2]!, LANES[1]!, LANES[0]!, LANES[4]!] } as StandupView;
     expect(personSteps(flipped, "ana")).toEqual([1, 4, 8, 2, 5]);

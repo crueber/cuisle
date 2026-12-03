@@ -401,6 +401,9 @@ type wantTicket struct {
 	doneAt                                                       int64
 }
 
+// fixtureNames are mainWorld's assignee display names (the speaker list); "" = unassigned.
+var fixtureNames = map[string]string{"a1": "Iris Calloway", "a2": "Silas Webb", "a3": "Amara Osei"}
+
 func mainWantTickets() []wantTicket {
 	return []wantTicket{
 		{key: "MOB-2", id: 2, sourceID: "102", typ: "bug", assignee: "a2", lane: "review", statusName: "In Review", days: 1},
@@ -430,8 +433,11 @@ func TestBuild_Tickets_FieldsPerTicket(t *testing.T) {
 			got.Pulse = Pulse{}
 			want := TicketView{
 				ID: w.id, SourceID: w.sourceID, Key: w.key, Summary: "Summary of " + w.key, URL: urlPrefix + w.key,
-				Type: w.typ, Assignee: w.assignee, Lane: w.lane, StatusName: w.statusName,
+				Type: w.typ, Assignee: w.assignee, AssigneeName: fixtureNames[w.assignee], Lane: w.lane, StatusName: w.statusName,
 				DaysInLane: w.days, OverLimit: w.over, Blocked: w.blocked, DoneAt: w.doneAt,
+			}
+			if w.assignee != "" {
+				want.AssigneeInitials = Initials(fixtureNames[w.assignee])
 			}
 			if !reflect.DeepEqual(got, want) {
 				t.Errorf("ticket =\n %+v\nwant\n %+v", got, want)
@@ -832,14 +838,45 @@ func TestBuild_PreviewKey_Rule(t *testing.T) {
 func TestBuild_Speakers_EffectiveOrderAndFields(t *testing.T) {
 	v := build(t, mainWorld().snap, mainAsOf)
 	want := []SpeakerView{
-		{ID: "a1", Name: "Iris Calloway", First: "Iris", Initials: "IC", Included: true, Active: 2, Done: 0},
-		{ID: "a2", Name: "Silas Webb", First: "Silas", Initials: "SW", Included: true, Active: 1, Done: 1},
-		{ID: "a4", Name: "Cher", First: "Cher", Initials: "C", Included: true},
-		{ID: "unassigned", Name: "Unassigned", First: "Unassigned", Initials: "··", Unassigned: true, Included: true, Active: 2, Done: 0},
-		{ID: "a3", Name: "Amara Osei", First: "Amara", Initials: "AO", Included: false, Active: 1, Done: 1},
+		{ID: "a1", Name: "Iris Calloway", First: "Iris", Initials: "IC", Included: true, Active: 2, Done: 0, Lanes: []string{}, Shown: 2},
+		{ID: "a2", Name: "Silas Webb", First: "Silas", Initials: "SW", Included: true, Active: 1, Done: 1, Lanes: []string{}, Shown: 1},
+		{ID: "a4", Name: "Cher", First: "Cher", Initials: "C", Included: true, Lanes: []string{}},
+		{ID: "unassigned", Name: "Unassigned", First: "Unassigned", Initials: "··", Unassigned: true, Included: true, Active: 2, Done: 0, Lanes: []string{}, Shown: 2},
+		{ID: "a3", Name: "Amara Osei", First: "Amara", Initials: "AO", Included: false, Active: 1, Done: 1, Lanes: []string{}, Shown: 1},
 	}
 	if !reflect.DeepEqual(v.Speakers, want) {
 		t.Errorf("Speakers =\n %+v\nwant\n %+v\n(a5 is excluded and only has a hidden-lane ticket, so it is not listed)", v.Speakers, want)
+	}
+}
+
+// A speaker who sees lanes in full (ux-spec §5.3): Lanes is passed through in walk order, Active stays their own
+// tickets, and Shown adds every active ticket in those lanes, each once (their own QA ticket is not counted twice).
+// mainWorld's active tickets: MOB-2 review a2, MOB-1 prog a1, MOB-10 todo "", MOB-3 qa "", MOB-9 todo a3, MOB-4 prog a1.
+func TestBuild_Speakers_LanesSeenInFull(t *testing.T) {
+	w := mainWorld()
+	for i := range w.snap.Config.Speakers {
+		switch w.snap.Config.Speakers[i].AccountID {
+		case "a2":
+			w.snap.Config.Speakers[i].Lanes = []string{"todo", "review", "qa"}
+		case "a1":
+			w.snap.Config.Speakers[i].Lanes = []string{"prog"}
+		}
+	}
+	v := build(t, w.snap, mainAsOf)
+	got := map[string]SpeakerView{}
+	for _, s := range v.Speakers {
+		got[s.ID] = s
+	}
+	// a2: own MOB-2 (review) + MOB-10, MOB-9 (todo) + MOB-3 (qa) = 4; their done MOB-5 never counts as active.
+	if s := got["a2"]; s.Active != 1 || s.Shown != 4 || !reflect.DeepEqual(s.Lanes, []string{"todo", "review", "qa"}) {
+		t.Errorf("a2 = %+v, want Active 1, Shown 4, Lanes [todo review qa]", s)
+	}
+	// a1 owns both prog tickets, so seeing prog in full adds nothing.
+	if s := got["a1"]; s.Active != 2 || s.Shown != 2 {
+		t.Errorf("a1 = %+v, want Active 2, Shown 2", s)
+	}
+	if s := got["unassigned"]; len(s.Lanes) != 0 || s.Shown != s.Active {
+		t.Errorf("unassigned = %+v, want no lanes and Shown == Active", s)
 	}
 }
 
@@ -1245,11 +1282,11 @@ func TestBuildConfig_MapsEveryField(t *testing.T) {
 		UnmappedStatuses: []string{"Mystery"},
 		RowsMode:         "roomy",
 		Speakers: []SpeakerConfig{
-			{AccountID: "a1", Name: "Iris Calloway", Initials: "IC", Position: 0, Included: true, Active: 2},
-			{AccountID: "a2", Name: "Silas Webb", Initials: "SW", Position: 1, Included: true, Manual: true, Active: 1},
-			{AccountID: "a4", Name: "Cher", Initials: "C", Position: 2, Included: true, Active: 0, Note: note},
-			{AccountID: "a3", Name: "Amara Osei", Initials: "AO", Position: 3, Included: false, Note: note},
-			{AccountID: "a5", Name: "Lee Park", Initials: "LP", Position: 4, Included: false, Note: note},
+			{AccountID: "a1", Name: "Iris Calloway", Initials: "IC", Position: 0, Included: true, Active: 2, Lanes: []string{}},
+			{AccountID: "a2", Name: "Silas Webb", Initials: "SW", Position: 1, Included: true, Manual: true, Active: 1, Lanes: []string{}},
+			{AccountID: "a4", Name: "Cher", Initials: "C", Position: 2, Included: true, Active: 0, Note: note, Lanes: []string{}},
+			{AccountID: "a3", Name: "Amara Osei", Initials: "AO", Position: 3, Included: false, Note: note, Lanes: []string{}},
+			{AccountID: "a5", Name: "Lee Park", Initials: "LP", Position: 4, Included: false, Note: note, Lanes: []string{}},
 		},
 		UnassignedPosition: "last", ReshuffleDaily: false, PulseDays: 14,
 		ShowCommits: true, ShowPRs: false, ShowComments: true, ShadeWeekends: true,

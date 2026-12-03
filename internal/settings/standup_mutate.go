@@ -86,6 +86,11 @@ func (s *Store) Duplicate(ctx context.Context, id int64) (int64, error) {
 			 FROM standup_speaker WHERE standup_id = ?`, newID, now, id); err != nil {
 			return dbErr(err)
 		}
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO standup_speaker_lane (standup_id, account_id, lane)
+			 SELECT ?, account_id, lane FROM standup_speaker_lane WHERE standup_id = ?`, newID, id); err != nil {
+			return dbErr(err)
+		}
 		if err := SetNeedsSyncTx(ctx, tx, newID); err != nil {
 			return err
 		}

@@ -28,14 +28,14 @@ const AXIS: AxisDay[] = Array.from({ length: 21 }, (_, i) => {
 });
 const L = (lane: string, label: string): LaneInfo => ({ lane, label, defaultLabel: "", kind: lane === "done" ? "done" : "working", custom: false, hue: 0, limitDays: 0, columns: [label] });
 const LANES = [L("qa", "QA"), L("prog", "In Progress"), L("todo", "To Do"), L("done", "Done")];
-const SPEAKERS: SpeakerView[] = [{ id: "p1", name: "Iris", first: "Iris", initials: "I", unassigned: false, included: true, active: 24, done: 15 }];
+const SPEAKERS: SpeakerView[] = [{ id: "p1", name: "Iris", first: "Iris", initials: "I", unassigned: false, included: true, active: 24, done: 15, lanes: [], shown: 24 }];
 const BACKLOG: BacklogItem[] = Array.from({ length: 12 }, (_, i) => ({ issueId: 5000 + i, key: `MOB-${5000 + i}`, summary: `Backlog ${i}`, type: "story", url: "" }));
 
 let n = 0;
 const tk = (lane: string): TicketView => {
   n += 1;
   return {
-    id: n, sourceId: String(n), key: `MOB-${2000 + n}`, summary: `Summary ${n}`, url: "", type: "story", assignee: "p1", lane, statusName: lane, daysInLane: 100 - n,
+    id: n, sourceId: String(n), key: `MOB-${2000 + n}`, summary: `Summary ${n}`, url: "", type: "story", assignee: "p1", assigneeName: "", assigneeInitials: "", lane, statusName: lane, daysInLane: 100 - n,
     overLimit: false, blocked: false, doneAt: lane === "done" ? 1_763_800_000_000 : 0, pulse: { segs: [], marks: [], blocked: [], label: "" },
   };
 };

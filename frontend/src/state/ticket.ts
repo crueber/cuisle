@@ -519,19 +519,23 @@ export function applyAssign(accountId: string): Promise<void> {
   const d = active ? currentDetail(active.issueId) : null;
   if (!active || !d) return Promise.resolve();
   const { standupId, issueId } = active;
-  const prevAssignee = d.row.assignee;
+  const prev = d.row;
   const prevUsers = railOf(d, "assignee")?.users ?? [];
-  const set = (assignee: string, users: PersonRef[]) => (x: TicketDetail): TicketDetail => ({
+  const who = accountId ? personFor(accountId) : null;
+  // The row's name and initials move with the assignee: the person view tags someone else's row with them (ux-spec §5.4).
+  const now = { assignee: accountId, assigneeName: who?.name ?? "", assigneeInitials: who?.initials ?? "" };
+  const was = { assignee: prev.assignee, assigneeName: prev.assigneeName, assigneeInitials: prev.assigneeInitials };
+  const set = (fields: typeof now, users: PersonRef[]) => (x: TicketDetail): TicketDetail => ({
     ...mapStateRail(x, "assignee", (row) => ({ ...row, users })),
-    row: { ...x.row, assignee },
+    row: { ...x.row, ...fields },
   });
   return performWrite({
     field: "assignee",
     standupId,
     issueId,
-    apply: set(accountId, accountId ? [personFor(accountId)] : []),
-    revert: set(prevAssignee, prevUsers),
-    rows: { assignee: accountId },
+    apply: set(now, who ? [who] : []),
+    revert: set(was, prevUsers),
+    rows: now,
     call: () => api().ticket.assign(standupId, issueId, accountId),
   });
 }

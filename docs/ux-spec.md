@@ -81,7 +81,8 @@ content column (window minus rail minus horizontal padding). Tokens are named as
   - "Whole board" button (44px, bold 17px; selected = inverted).
   - "SPEAKING ORDER" caps label.
   - One 44px button per included speaker: first name (18 semibold; the full display name when two speakers share a first
-    name), active count (mono 14, right). No initials here (maintainer, 2026-11-23); the compact rail keeps them.
+    name), active count (mono 14, right). The count is every active row their person view shows (`SpeakerView.shown`), so
+    it includes the lanes they see in full (§5.3). No initials here (maintainer, 2026-11-23); the compact rail keeps them.
   - 8px gap, then **Unassigned** with a 2px dashed `--color-unassigned-border` and its count. It's hidden when
     `unassigned_position = skip`, and sits first in the list when `first`.
   - Footer hint (mono 12 muted): "↑ ↓ speaker · ← → standup · B board ⇄ person · G group by · + − zoom · 1–N jump ·
@@ -139,7 +140,11 @@ its full legend beside the control.
 ## 5. Person view
 
 ### 5.1 Title row (pinned)
-- h1: the person's name (36/28px bold). Then mono 15 muted: "14 active · 6 done".
+- h1: the person's name (36/28px bold). Then mono 15 muted: "14 active · 6 done". The active count is every active row
+  shown (`SpeakerView.shown`). Someone who sees lanes in full gets " · all of QA, In Review" (the lanes' configured
+  names, walk order); past 28 characters it reads " · all of 4 lanes" with the names in the tooltip. The title row never
+  wraps (it has a fixed height): when space runs out the density tag ellipsizes first, then the counts line from its end
+  (so the lanes go before the counts), and the counts' tooltip has the full line.
 - If the density isn't step 1, a small outlined tag names it (§5.5).
 - The legend is right-aligned (§3).
 
@@ -152,6 +157,14 @@ Groups appear in **walk order** (only lanes that have tickets), then **Done** la
 the lanes' configured labels, and lanes you named (§9.4 Status mapping) are groups like any other. The header legend
 lists the same lanes; when their names need more room than the built-in four, it falls back to short and then to the
 **? Key** button sooner (`legendExtra`), and a long name in the side-heading gutter wraps there.
+
+**Lanes a person sees in full** (Configure › Speakers, §9.4; decided 2026-12-02): a speaker can also see every ticket
+in chosen working lanes, whoever it's assigned to, e.g. a tester sees all of QA. The lane's group then lists the
+person's own tickets first, then everyone else's (unassigned included), board rank inside each part; each of those rows
+carries an assignee tag (§5.4). A seen lane shows even when the person has nothing in it. Done is never widened: it stays
+the person's own done tickets. Unassigned has no such setting. The density ladder, the more bar and the never-hide rule
+count these rows like any other; the Whole board doesn't change. The selection is one pure function
+(`state/standup.ts: personGroupsOf`) shared by the person view and the modal's `J`/`K` (§14.1).
 
 - **Stacked headings** (roomy, compact): a heading row of `--size-head-*` height with the lane name (14px bold caps),
   the count (mono 13 muted), and a 3px bottom rule (`--color-rule`; Done uses `--color-rule-mid` and `--color-done-fg`).
@@ -168,6 +181,7 @@ lists the same lanes; when their names need more room than the built-in four, it
 | Icon | 18px issue-type icon, stroke 2.4, colour `--color-type-*` (Done: `--color-done-icon`). Story = bookmark, Bug = bug, Task = check-square, Spike = bolt, other = circle. |
 | Key | Mono, 15 / 14 / 14px semibold (by row height 46 / 38 / 34), width `calc(<maxKeyLen>ch + 6px)` across the view so the columns align, no wrap |
 | Title | Sans 20 / 18 / 17px semibold (by row height), one line, ellipsis. Full title in `title`. |
+| Assignee tag | Only on someone else's row in a lane the person sees in full (§5.3): right after the key, the assignee's initials (`TicketView.assigneeInitials`, "··" when unassigned) in the BLOCKED tag's type, outlined with a 1px `--color-rule-mid` inset and `--color-muted` text. Full name in `title` and in screen-reader text. |
 | BLOCKED tag | Before the title when blocked (maintainer, 2026-11-23): mono 11 bold, tracking .08em, `--color-tag-bg/fg`, 2px radius |
 | Pulse track | Track width × row height (§7) |
 | Days chip | 48px wide, mono 14 bold, centred, "6d" (minimum "1d"). Over limit or blocked: `--color-alert-bg/fg`. Otherwise muted text on no background. Done: `--color-done-fg`. |
@@ -413,7 +427,7 @@ Status mapping · Export · Display · Connection) sits under the title. Section
 | **Source** | Name (TextField, autosaves after 400ms). *Start from* (new only: Defaults / Copy ‹standup›, a Combobox listing standups; copies the Person view, Pulse, Whole board and speaker-behaviour settings, walk order and limits, but not the source, speakers or column mapping, which depend on the board). Space (Combobox, async `SearchSpaces`). Board (Combobox, async `SearchBoards(spaceKey)`, disabled until a space is chosen; placeholder "Pick a space first"). Scope (Segmented: Active sprint / Whole board; Active sprint is disabled on Kanban with a hint). Extra filter (TextField, mono, JQL for Jira, validated with `ConnectionService.ValidateFilter` on blur and shown inline on error). |
 | **Status mapping** | One row per board column in board order: column name → lane Combobox (Backlog / To Do / In Progress / In Review / QA / ‹lanes you named› / Done / Hidden, from `StandupConfig.laneOptions`) with a lane swatch. **Lanes you name:** type a name no lane has and the Combobox's last option is **Create lane “‹name›”** (the shared Combobox's create affordance); it adds a *working* lane (like To Do … QA: active, a days-in-lane limit, in the walk order and on the whole board) and maps that column to it. Names are 1–40 characters, unique ignoring case; up to 12 per standup; Backlog, Done and Hidden keep their meaning and can't be created. Each custom lane gets a stable id (`c1`, `c2`, …, never reused) and the lowest colour of the extended lane palette (`lane-x1…x8`) that no other custom lane of the standup uses (rotating only when all eight are taken). A **Lanes** list follows the columns: one name field per working lane and Done (autosave, 400ms; blank restores a built-in name such as "In Review"; ids never change), headed by the lane's current name, with a hint naming the columns mapped to it, and **Delete** on lanes you named. Deleting a lane with columns first asks "Move its columns to" (Combobox), then **Delete lane**; synced history is untouched. A board change keeps custom lanes; new columns auto-match lane names first (case-insensitive), then the usual rules. There is no "auto" tag (removed 2026-11-24 as noise). If statuses aren't mapped, show a warning line. When two or more columns map to the same working or Done lane, an **Order within sections** block follows: one numbered list per shared lane with ↑/↓ (like the walk order); tickets in that lane are grouped in this order, rank order within a column. It defaults to board order. New standup: an explanatory paragraph until a board is chosen. |
 | **Person view** | Walk order: an ordered list of the working lanes (the four built-in ones plus any you named) (swatch, name, "Jira: ‹columns›" mono 12 muted), presets **Right to left** and **Left to right** (board column order from Go, `StandupConfig.walkLeftToRight`, and its reverse), then a locked Done row ("always last, so it's first below the fold") under Done's configured name. The subtitle shows "Right to left (QA first)", "Left to right (To Do first)" (the lanes' configured names) or "Custom order". Rows: Segmented, *Fit when possible* / *Always roomy*, with the hint "Tighten before scrolling". |
-| **Speakers** | Toolbar: Shuffle, A–Z, Most active, then the *Reshuffle daily* switch. An ordered list with include checkboxes (excluded rows muted, number "—") and a **Remove** button on every row (Undo toast). A removed person is not re-added by sync; adding them again restores them. Choosing a different board starts a fresh list from the next sync. Then *Unassigned as a speaker* (First / Last / Skip) in a dashed box. Then "Add someone from this space…" (Combobox, async `SearchUsers`, clears on select). Footnote: "Listed: anyone with tickets on this board in the last 30 days." After a sort action, a transient note on the right ("Shuffled just now"). New standup: an empty state until a board is chosen. |
+| **Speakers** | Toolbar: Shuffle, A–Z, Most active, then the *Reshuffle daily* switch. An ordered list with include checkboxes (excluded rows muted, number "—") and a **Remove** button on every row (Undo toast). A removed person is not re-added by sync; adding them again restores them. Choosing a different board starts a fresh list from the next sync. Under each speaker's name, a wrapping **Sees all of** line: one toggle per working lane (swatch + name, walk order, `aria-pressed`; never Done), which adds every ticket in that lane to their person view (§5.3); it autosaves at once (`ConfigService.SetSpeakerLanes`, no sync), and Undo of a removal restores it. Then *Unassigned as a speaker* (First / Last / Skip) in a dashed box. Then "Add someone from this space…" (Combobox, async `SearchUsers`, clears on select). Footnote: "Listed: anyone with tickets on this board in the last 30 days." After a sort action, a transient note on the right ("Shuffled just now"). New standup: an empty state until a board is chosen. |
 | **Pulse** | Days shown (Segmented 7 / 14 / 21 / 28). A live **preview track** of a sample ticket from this board (axis + track, updates instantly). Marks: Commits / PRs / Comments switches. Status limits: one stepper per working lane (custom lanes included) in walk order with swatches, 0–99 (0 = none). Weekends: Shade / Plain. If dev-status is unavailable, a one-line warning: "Commit and PR marks unavailable — Jira's development info isn't reachable for this site." |
 | **Whole board** | Done window: Sprint / 14 days / Since yesterday (Sprint is disabled on Kanban). Backlog rows: Stepper 0–50, with the hint "top of the ranked backlog · 0 turns it off". |
 | **Display** *(app-wide)* | Theme: Light / Dark / System. Style: Cuisle / Jira (Jira = Jira Cloud's colours, Inter type, rounder corners; it works with every Theme, so "Jira, follow the OS" is Style Jira + Theme System; architecture §4.7). Text size: Standard / Large (TV). Sync on open: When stale / Always / Never, plus "Stale after" Stepper in hours (1–48, default 6), shown only when *When stale* is selected. **Updates** (only in builds with an update channel, ADR 0016): the *Check for updates daily* Switch (default on; description "Once a day Cuisle asks GitHub/Forgejo whether there's a newer release. Nothing about you or your Jira data is sent."), then "Cuisle v1.2.0 · last checked 3h ago" (or "not checked yet") with a **Check now** button ("Checking…" while it runs), then one result line: "You're up to date.", "Cuisle v1.3.0 is available: use Update in the standup header.", or the failure in alert text. |
@@ -501,7 +515,7 @@ This is the only layout. A side sheet and a three-column variant were explored a
 - **Open:** click a ticket row or lane row, or `Enter` on a focused row, in the person view, whole board, Done list or
   backlog. Rows show a hover/focus affordance (`--color-rail-bg` fill, cursor pointer).
 - **Step:** `J`/`K` and `→`/`←` step through the tickets in the current view's order without closing the modal.
-  - Person view: walk order, then Done.
+  - Person view: its rows top to bottom (walk order, own tickets first in a lane seen in full, §5.3), then Done.
   - Whole board: lane order, then Done, then backlog.
   - Stepping never changes speaker, and it stops at the ends.
   - Stepping is keyboard only: the header has no stepper buttons and no `7 / 20` counter (Chris, 2026-11-24). The footer

@@ -124,7 +124,9 @@ scripts/               layercheck/, agent/check-ownership, publish-to-github.sh,
 16. **Nothing scrolls sideways.** Not the window, a screen, a panel, the modal or a box inside it (code blocks and tables
     wrap). Lay out with grid/flex and `minmax(0, 1fr)`/`min-width: 0`; never CSS multi-column (WebKit fragments it
     sideways). `tests/screens/no-sideways-scroll.spec.ts` checks every screen at five sizes; run `task e2e:webkit` too
-    when touching layout, because the app's webview is WebKit and CI's Playwright is Chromium.
+    when touching layout, because the app's webview is WebKit and CI's Playwright is Chromium. The window doesn't
+    scroll vertically either (panels do): a scroller holding visually hidden labels (`position: absolute`) needs
+    `position: relative`, or the labels escape its clip and stretch the page.
 
 ## 4. Everyday commands
 
@@ -235,6 +237,13 @@ Follow [docs/agent-plan.md](docs/agent-plan.md):
 - **Escalate** a WP to Sonnet after two failed Haiku attempts.
 
 ## 10. Open items and decisions log
+- **Decided 2026-12-02:** **lanes a person sees in full** (ux-spec §5.3, §9.4 Speakers). Per standup and per speaker,
+  Configure › Speakers toggles working lanes (never Done) whose every ticket that person's view also shows, e.g. a tester
+  sees all of QA. Their own tickets come first in the lane's group, then everyone else's, each tagged with the assignee's
+  initials. The rail and the person title count every active row shown (`SpeakerView.shown`); exports and the palette
+  keep the person's own `active`. Migration `0010_speaker_lanes` (`standup_speaker_lane`, cascading on speaker removal
+  and lane deletion), `ConfigService.SetSpeakerLanes` (display only: no sync, no network), `TicketView.assigneeName/
+  assigneeInitials`. No new dependency.
 - **Decided 2026-11-30:** a **Jira style** (Configure → Display → Style: Cuisle / Jira; the palette's Style ›). It is a
   second axis beside Theme (light / dark / system), so Jira light, Jira dark and "Jira, follow the OS" all work. Colours
   come from Jira Cloud screenshots (2025 neutral palette). Type is Inter, the OFL face Atlassian Sans is built on,

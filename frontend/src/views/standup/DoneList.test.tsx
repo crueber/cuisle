@@ -24,12 +24,12 @@ import type { SpeakerView, TicketView } from "../../api/types";
 import { DoneList } from "./DoneList";
 import type { DoneListProps } from "./props";
 
-const sp = (id: string, name: string, initials: string): SpeakerView => ({ id, name, first: name.split(" ")[0]!, initials, unassigned: false, included: true, active: 0, done: 0 });
+const sp = (id: string, name: string, initials: string): SpeakerView => ({ id, name, first: name.split(" ")[0]!, initials, unassigned: false, included: true, active: 0, done: 0, lanes: [], shown: 0 });
 const SPEAKERS = [sp("p1", "Iris Calloway", "IC"), sp("p2", "Silas Marchetti", "SM")];
 
 function done(key: string, assignee: string, over: Partial<TicketView> = {}): TicketView {
   return {
-    id: Number(key.replace(/\D/g, "")), sourceId: key, key, summary: `Summary of ${key}`, url: "", type: "story", assignee, lane: "done", statusName: "Done",
+    id: Number(key.replace(/\D/g, "")), sourceId: key, key, summary: `Summary of ${key}`, url: "", type: "story", assignee, assigneeName: "", assigneeInitials: "", lane: "done", statusName: "Done",
     daysInLane: 1, overLimit: false, blocked: false, doneAt: 1_763_800_000_000, pulse: { segs: [], marks: [], blocked: [], label: `pulse of ${key}` }, ...over,
   };
 }

@@ -128,6 +128,49 @@ func (s *Store) SetSpeakerIncluded(ctx context.Context, id int64, accountID stri
 	})
 }
 
+// SetSpeakerLanes replaces the working lanes a speaker also sees in full (ux-spec §5.3, §9.4 Speakers). Every lane must
+// be a live working lane of the standup (built-in or custom; not Done, Backlog or Hidden), each once (validation
+// "lanes"). An empty list turns it off. Sets user_touched, so a person kept for their lanes is never auto-pruned.
+// Display only: no sync is needed.
+func (s *Store) SetSpeakerLanes(ctx context.Context, id int64, accountID string, lanes []string) (Ack, error) {
+	seen := make(map[string]bool, len(lanes))
+	for _, l := range lanes {
+		if !model.IsWorkingLane(l) || seen[l] {
+			return Ack{}, apperr.Validationf("lanes", "Choose working lanes, each once.")
+		}
+		seen[l] = true
+	}
+	return s.writeStandup(ctx, id, func(tx *sql.Tx) error {
+		if _, err := speakerManualTx(ctx, tx, id, accountID); err != nil {
+			return err
+		}
+		live, err := readLanesTx(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		for _, l := range lanes {
+			if !laneExists(live, l) {
+				return apperr.Validationf("lanes", "That lane no longer exists.")
+			}
+		}
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM standup_speaker_lane WHERE standup_id = ? AND account_id = ?`, id, accountID); err != nil {
+			return dbErr(err)
+		}
+		for _, l := range lanes {
+			if _, err := tx.ExecContext(ctx,
+				`INSERT INTO standup_speaker_lane (standup_id, account_id, lane) VALUES (?, ?, ?)`, id, accountID, l); err != nil {
+				return dbErr(err)
+			}
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE standup_speaker SET user_touched = 1 WHERE standup_id = ? AND account_id = ?`, id, accountID); err != nil {
+			return dbErr(err)
+		}
+		return nil
+	})
+}
+
 // MoveSpeaker moves one speaker to toPosition (clamped), dense positions, user_touched.
 func (s *Store) MoveSpeaker(ctx context.Context, id int64, accountID string, toPosition int) (Ack, error) {
 	return s.writeStandup(ctx, id, func(tx *sql.Tx) error {

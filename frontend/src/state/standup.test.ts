@@ -56,12 +56,12 @@ function callsOtherThan(fake: Fake, allowed: string[] = []): string[] {
 
 // ── builders ────────────────────────────────────────────────────────────────────────────────────
 function sp(id: string, over: Partial<SpeakerView> = {}): SpeakerView {
-  return { id, name: id.toUpperCase(), first: id, initials: id.slice(0, 2).toUpperCase(), unassigned: id === "unassigned", included: true, active: 0, done: 0, ...over };
+  return { id, name: id.toUpperCase(), first: id, initials: id.slice(0, 2).toUpperCase(), unassigned: id === "unassigned", included: true, active: 0, done: 0, lanes: [], shown: 0, ...over };
 }
 let nextTicketId = 1;
 function tk(key: string, assignee: string, lane: string, over: Partial<TicketView> = {}): TicketView {
   return {
-    id: nextTicketId++, sourceId: key, key, summary: `Summary ${key}`, url: "", type: "story", assignee, lane, statusName: lane,
+    id: nextTicketId++, sourceId: key, key, summary: `Summary ${key}`, url: "", type: "story", assignee, assigneeName: "", assigneeInitials: "", lane, statusName: lane,
     daysInLane: 1, overLimit: false, blocked: false, doneAt: 0, pulse: { segs: [], marks: [], blocked: [], label: "" }, ...over,
   };
 }
@@ -184,6 +184,49 @@ describe("personGroups", () => {
     expect(T.S.personGroups.value).toHaveLength(4);
     T.R.route.value = { view: "standup", standupId: 1, person: "amara" };
     expect(T.S.personGroups.value).toHaveLength(1);
+  });
+});
+
+// Lanes a person sees in full (ux-spec §5.3): their own tickets plus everyone's in those lanes, own first in each group.
+describe("personGroupsOf with lanes seen in full", () => {
+  const tickets = [
+    tk("Q-1", "amara", "qa"),
+    tk("Q-2", "iris", "qa"),
+    tk("Q-3", "", "qa"),
+    tk("R-1", "amara", "review"),
+    tk("P-1", "iris", "prog"),
+    tk("D-1", "amara", "done"),
+    tk("D-2", "iris", "done"),
+  ];
+
+  it("adds_everyone_s_tickets_in_a_seen_lane_after_the_person_s_own_in_board_order", () => {
+    const v = mkView(1, [sp("iris", { lanes: ["qa"] }), sp("amara")], tickets);
+    expect(T.S.personGroupsOf(v, "iris").map((g) => [g.lane.lane, g.tickets.map((t) => t.key)])).toEqual([
+      ["qa", ["Q-2", "Q-1", "Q-3"]],
+      ["prog", ["P-1"]],
+      ["done", ["D-2"]],
+    ]);
+  });
+
+  it("shows_a_seen_lane_even_when_the_person_has_nothing_in_it", () => {
+    const v = mkView(1, [sp("amara", { lanes: ["prog"] })], tickets);
+    expect(T.S.personGroupsOf(v, "amara").map((g) => g.lane.lane)).toEqual(["qa", "review", "prog", "done"]);
+  });
+
+  it("never_widens_done_even_if_a_view_lists_it", () => {
+    const v = mkView(1, [sp("iris", { lanes: ["done"] })], tickets);
+    expect(T.S.personGroupsOf(v, "iris").find((g) => g.lane.lane === "done")!.tickets.map((t) => t.key)).toEqual(["D-2"]);
+  });
+
+  it("leaves_other_people_and_unassigned_unchanged", () => {
+    const v = mkView(1, [sp("iris", { lanes: ["qa"] }), sp("amara"), sp("unassigned")], tickets);
+    expect(T.S.personGroupsOf(v, "amara").map((g) => g.tickets.map((t) => t.key))).toEqual([["Q-1"], ["R-1"], ["D-1"]]);
+    expect(T.S.personGroupsOf(v, "unassigned").map((g) => g.tickets.map((t) => t.key))).toEqual([["Q-3"]]);
+  });
+
+  it("feeds_personGroups_for_the_selected_person", () => {
+    seed({ views: [mkView(1, [sp("iris", { lanes: ["qa"] })], tickets)], route: { view: "standup", standupId: 1, person: "iris" } });
+    expect(T.S.personGroups.value[0]!.tickets.map((t) => t.key)).toEqual(["Q-2", "Q-1", "Q-3"]);
   });
 });
 

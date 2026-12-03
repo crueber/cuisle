@@ -78,6 +78,46 @@
   gap: var(--space-1) var(--space-2);
 }
 
+/* Lanes this speaker sees in full (ux-spec §9.4): a wrapping line of toggles under the name. */
+.speakers-lanes {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-bottom: var(--space-1);
+}
+
+.speakers-lanes-label {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.speakers-lane {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-height: var(--space-6);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font: inherit;
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.speakers-lane[aria-pressed="true"] {
+  border-color: var(--color-selected-fg);
+  background: var(--color-selected-bg);
+  color: var(--color-selected-fg);
+  font-weight: var(--font-weight-semibold);
+}
+
 .speakers-name {
   font-size: var(--font-size-rail-name);
   font-weight: var(--font-weight-semibold);

@@ -12,6 +12,8 @@
     "url": "https://example.atlassian.net/browse/MOB-1421",
     "type": "story",
     "assignee": "iris",
+    "assigneeName": "Iris Calloway",
+    "assigneeInitials": "IC",
     "lane": "prog",
     "statusName": "In Progress",
     "daysInLane": 3,

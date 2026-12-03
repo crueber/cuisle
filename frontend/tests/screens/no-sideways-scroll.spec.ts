@@ -22,6 +22,9 @@ async function sidewaysScrollers(page: Page): Promise<string[]> {
     const out: string[] = [];
     const root = document.scrollingElement as HTMLElement;
     if (root.scrollWidth > root.clientWidth + 1) out.push(`page sw=${root.scrollWidth} cw=${root.clientWidth}`);
+    // the window itself never scrolls either way: each screen is a fixed frame whose panels scroll (an absolutely
+    // positioned sr-only label inside a scroller with no positioning context once stretched Configure's page downward)
+    if (root.scrollHeight > root.clientHeight + 1) out.push(`page sh=${root.scrollHeight} ch=${root.clientHeight}`);
     for (const el of Array.from(document.querySelectorAll<HTMLElement>("body *"))) {
       const ox = getComputedStyle(el).overflowX;
       if ((ox === "auto" || ox === "scroll") && el.scrollWidth > el.clientWidth + 1) {

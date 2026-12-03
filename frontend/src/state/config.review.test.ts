@@ -25,7 +25,7 @@ async function boot() {
 }
 
 function speaker(accountId: string, position: number, over: Partial<SpeakerConfig> = {}): SpeakerConfig {
-  return { accountId, name: accountId.toUpperCase(), initials: accountId.toUpperCase(), position, included: true, manual: false, active: 1, note: "", ...over };
+  return { accountId, name: accountId.toUpperCase(), initials: accountId.toUpperCase(), position, included: true, manual: false, active: 1, note: "", lanes: [], ...over };
 }
 function cfg(id = 3, over: Partial<StandupConfig> = {}): StandupConfig {
   return {

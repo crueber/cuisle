@@ -152,7 +152,41 @@ func effectiveSpeakers(ctx context.Context, tx *sql.Tx, id int64) ([]model.Speak
 		}
 		sp.Included = included == 1
 		sp.Manual = manual == 1
+		sp.Lanes = []string{}
 		out = append(out, sp)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, dbErr(err)
+	}
+	byAccount, err := speakerLanesTx(ctx, tx, id)
+	if err != nil {
+		return nil, err
+	}
+	for i := range out {
+		if l := byAccount[out[i].AccountID]; l != nil {
+			out[i].Lanes = l
+		}
+	}
+	return out, nil
+}
+
+// speakerLanesTx returns each speaker's "sees in full" lanes (standup_speaker_lane) in walk order.
+func speakerLanesTx(ctx context.Context, tx *sql.Tx, id int64) (map[string][]string, error) {
+	rows, err := tx.QueryContext(ctx,
+		`SELECT sl.account_id, sl.lane FROM standup_speaker_lane sl
+		 JOIN standup_lane l ON l.standup_id = sl.standup_id AND l.lane = sl.lane
+		 WHERE sl.standup_id = ? ORDER BY sl.account_id, l.walk_position`, id)
+	if err != nil {
+		return nil, dbErr(err)
+	}
+	defer rows.Close()
+	out := map[string][]string{}
+	for rows.Next() {
+		var acc, lane string
+		if err := rows.Scan(&acc, &lane); err != nil {
+			return nil, dbErr(err)
+		}
+		out[acc] = append(out[acc], lane)
 	}
 	return out, dbErr(rows.Err())
 }

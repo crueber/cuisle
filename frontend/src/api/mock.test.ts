@@ -343,6 +343,26 @@ describe("createMockApi: configuration persists within the instance", () => {
     expect(after.speakers.find((s) => s.accountId === target.accountId)!.included).toBe(false);
   });
 
+  it("speaker_lanes_persist_in_walk_order_and_the_view_counts_them", async () => {
+    const mock = createMockApi();
+    const id = (await svcTab(mock)).id;
+    const cfg = await mock.config.get(id);
+    const target = cfg.speakers[0]!;
+    const before = (await mock.standup.view(id)).speakers.find((s) => s.id === target.accountId)!;
+    const walk = cfg.lanes.map((l) => l.lane);
+    const ack = await mock.config.setSpeakerLanes(id, target.accountId, [...walk].reverse());
+    expect(ack.rev).toBe(cfg.rev + 1);
+    expect((await mock.config.get(id)).speakers[0]!.lanes).toEqual(walk);
+    const v = await mock.standup.view(id);
+    const after = v.speakers.find((s) => s.id === target.accountId)!;
+    expect(after.lanes).toEqual(walk);
+    expect(after.active).toBe(before.active);
+    expect(after.shown).toBe(v.tickets.filter((t) => t.lane !== "done").length); // every working lane: every active ticket
+    await mock.config.setSpeakerLanes(id, target.accountId, []);
+    expect((await mock.standup.view(id)).speakers.find((s) => s.id === target.accountId)!.shown).toBe(before.shown);
+    await expect(mock.config.setSpeakerLanes(id, target.accountId, ["done"])).rejects.toMatchObject({ code: "validation" });
+  });
+
   it("lane_limit_and_column_mapping_persist", async () => {
     const mock = createMockApi();
     const id = (await svcTab(mock)).id;

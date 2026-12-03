@@ -38,19 +38,35 @@ export const currentPerson: ReadonlySignal<SpeakerView | null> = /* @__PURE__ */
   return view.speakers?.find((s) => s.id === r.person) ?? null;
 });
 
-/** Selected speaker's tickets grouped by view.lanes (walk order, Done last), empty groups dropped. */
+/** The account id a person view treats as "own": "" for Unassigned. */
+export const ownerOf = (person: string): string => (person === "unassigned" ? "" : person);
+
+/**
+ * A person view's rows (ux-spec §5.3), grouped by view.lanes (walk order, Done last), empty groups dropped: the
+ * person's own tickets plus every ticket in a working lane they see in full (SpeakerView.lanes; never Done). Inside a
+ * group their own tickets come first, then everyone else's, board rank inside each part. Pure; the person view and
+ * the modal's J/K stepping (ticketSteps.personSteps) both use it, so stepping follows the screen.
+ */
+export function personGroupsOf(view: StandupView, person: string): TicketGroup[] {
+  const owner = ownerOf(person);
+  const seen = new Set(person === "unassigned" ? [] : (view.speakers?.find((s) => s.id === person)?.lanes ?? []));
+  const tickets = view.tickets ?? [];
+  const groups: TicketGroup[] = [];
+  for (const lane of view.lanes ?? []) {
+    const inLane = tickets.filter((t) => t.lane === lane.lane);
+    const own = inLane.filter((t) => t.assignee === owner);
+    const others = lane.lane !== "done" && seen.has(lane.lane) ? inLane.filter((t) => t.assignee !== owner) : [];
+    if (own.length + others.length > 0) groups.push({ lane, tickets: [...own, ...others] });
+  }
+  return groups;
+}
+
+/** Selected speaker's rows (personGroupsOf). */
 export const personGroups: ReadonlySignal<TicketGroup[]> = computed(() => {
   const r = route.value;
   const view = currentView.value;
   if (r.view !== "standup" || r.person === null || !view) return [];
-  const person = r.person;
-  const mine = (view.tickets ?? []).filter((t) => (person === "unassigned" ? t.assignee === "" : t.assignee === person));
-  const groups: TicketGroup[] = [];
-  for (const lane of view.lanes ?? []) {
-    const tickets = mine.filter((t) => t.lane === lane.lane);
-    if (tickets.length > 0) groups.push({ lane, tickets });
-  }
-  return groups;
+  return personGroupsOf(view, r.person);
 });
 
 /** Board lanes: Unassigned first (if it has tickets), then speakers in view order. Pure; BoardView calls it with its prop. */
@@ -75,7 +91,7 @@ export function buildBoardLanes(view: StandupView): BoardLane[] {
   const unassignedTickets = ticketsOf("unassigned");
   if (unassignedTickets.length > 0) {
     lanes.push({
-      speaker: unassigned ?? { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: false, active: unassignedTickets.length, done: 0 },
+      speaker: unassigned ?? { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: false, active: unassignedTickets.length, done: 0, lanes: [], shown: unassignedTickets.length },
       tickets: unassignedTickets,
     });
   }

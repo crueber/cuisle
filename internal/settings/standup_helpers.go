@@ -110,17 +110,28 @@ func readLanesTx(ctx context.Context, tx *sql.Tx, id int64) ([]model.LaneConfig,
 	return out, dbErr(rows.Err())
 }
 
-// writeLanesTx replaces the standup's working lanes (positions, limits, labels and hues as given).
+// writeLanesTx replaces the standup's working lanes (positions, limits, labels and hues as given). Lanes that stay are
+// updated in place and only lanes no longer listed are deleted, because rows that reference a lane cascade with it
+// (standup_speaker_lane, 0010): rewriting every row would silently clear what speakers see in full.
 func writeLanesTx(ctx context.Context, tx *sql.Tx, id int64, lanes []model.LaneConfig) error {
-	if _, err := tx.ExecContext(ctx, `DELETE FROM standup_lane WHERE standup_id = ?`, id); err != nil {
-		return dbErr(err)
-	}
+	keep := make([]any, 0, len(lanes)+1)
+	keep = append(keep, id)
 	for _, l := range lanes {
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO standup_lane (standup_id, lane, walk_position, limit_days, label, hue) VALUES (?, ?, ?, ?, ?, ?)`,
+			`INSERT INTO standup_lane (standup_id, lane, walk_position, limit_days, label, hue) VALUES (?, ?, ?, ?, ?, ?)
+			 ON CONFLICT(standup_id, lane) DO UPDATE SET walk_position = excluded.walk_position,
+			   limit_days = excluded.limit_days, label = excluded.label, hue = excluded.hue`,
 			id, l.Lane, l.Position, l.LimitDays, nullStr(l.Label), nullHue(l.Hue)); err != nil {
 			return dbErr(err)
 		}
+		keep = append(keep, l.Lane)
+	}
+	q := `DELETE FROM standup_lane WHERE standup_id = ?`
+	if len(lanes) > 0 {
+		q += ` AND lane NOT IN (?` + strings.Repeat(", ?", len(lanes)-1) + `)`
+	}
+	if _, err := tx.ExecContext(ctx, q, keep...); err != nil {
+		return dbErr(err)
 	}
 	return nil
 }

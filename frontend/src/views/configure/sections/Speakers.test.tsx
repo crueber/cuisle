@@ -52,7 +52,7 @@ const reg = vi.hoisted(() => {
 
 const st = vi.hoisted(() => ({
   loadConfig: vi.fn(async () => {}), saveField: vi.fn(), setSpace: vi.fn(), setBoard: vi.fn(), setColumnLane: vi.fn(),
-  setWalkOrder: vi.fn(), setLaneLimit: vi.fn(), setSpeakerIncluded: vi.fn(), moveSpeaker: vi.fn(), sortSpeakers: vi.fn(),
+  setWalkOrder: vi.fn(), setLaneLimit: vi.fn(), setSpeakerIncluded: vi.fn(), setSpeakerLanes: vi.fn(), moveSpeaker: vi.fn(), sortSpeakers: vi.fn(),
   addSpeaker: vi.fn(), removeSpeaker: vi.fn(), validateFilter: vi.fn(), createStandup: vi.fn(async () => {}), duplicateStandup: vi.fn(async () => {}),
   copySettingsFrom: vi.fn(async () => {}), deleteStandup: vi.fn(async () => {}), moveStandup: vi.fn(async () => {}), leaveConfigure: vi.fn(async () => {}),
 }));
@@ -127,10 +127,10 @@ function mkConfig(over: Partial<StandupConfig> = {}): StandupConfig {
     unmappedStatuses: [],
     rowsMode: "fit",
     speakers: [
-      { accountId: "u-dana", name: "Dana Whitaker", initials: "DW", position: 0, included: true, manual: false, active: 3, note: "" },
-      { accountId: "u-iris", name: "Iris Calloway", initials: "IC", position: 1, included: true, manual: false, active: 2, note: "" },
-      { accountId: "u-amara", name: "Amara Osei", initials: "AO", position: 2, included: false, manual: false, active: 0, note: "no tickets right now" },
-      { accountId: "u-lee", name: "Lee Tran", initials: "LT", position: 3, included: true, manual: true, active: 1, note: "" },
+      { accountId: "u-dana", name: "Dana Whitaker", initials: "DW", position: 0, included: true, manual: false, active: 3, note: "", lanes: [] },
+      { accountId: "u-iris", name: "Iris Calloway", initials: "IC", position: 1, included: true, manual: false, active: 2, note: "", lanes: [] },
+      { accountId: "u-amara", name: "Amara Osei", initials: "AO", position: 2, included: false, manual: false, active: 0, note: "no tickets right now", lanes: [] },
+      { accountId: "u-lee", name: "Lee Tran", initials: "LT", position: 3, included: true, manual: true, active: 1, note: "", lanes: [] },
     ],
     unassignedPosition: "last", reshuffleDaily: false,
     pulseDays: 14, showCommits: true, showPRs: true, showComments: false, shadeWeekends: true,
@@ -206,6 +206,35 @@ describe("SpeakersSection: list", () => {
     render(<SpeakersSection config={mkConfig()} columns={3} />);
     expect(screen.getAllByRole("listitem")).toHaveLength(4);
     expect(calls).toEqual([]);
+  });
+});
+
+describe("SpeakersSection: lanes seen in full (ux-spec §9.4)", () => {
+  const lanesOf = (name: string) => screen.getByRole("group", { name: `Lanes ${name} sees in full` });
+
+  it("offers one toggle per working lane, in walk order, and never Done", () => {
+    render(<SpeakersSection config={mkConfig()} columns={3} />);
+    const toggles = within(lanesOf("Iris Calloway")).getAllByRole("button");
+    expect(toggles.map((b) => b.textContent)).toEqual(["QA", "Review", "In progress", "To do"]);
+    expect(toggles.every((b) => b.getAttribute("aria-pressed") === "false")).toBe(true);
+  });
+
+  it("shows the lanes a speaker already sees as pressed", () => {
+    const c = mkConfig();
+    c.speakers[1] = { ...c.speakers[1]!, lanes: ["qa", "todo"] };
+    render(<SpeakersSection config={c} columns={3} />);
+    const pressed = within(lanesOf("Iris Calloway")).getAllByRole("button").filter((b) => b.getAttribute("aria-pressed") === "true");
+    expect(pressed.map((b) => b.textContent)).toEqual(["QA", "To do"]);
+  });
+
+  it("toggling a lane on or off saves the speaker's new list", () => {
+    const c = mkConfig();
+    c.speakers[1] = { ...c.speakers[1]!, lanes: ["qa"] };
+    render(<SpeakersSection config={c} columns={3} />);
+    act(() => { within(lanesOf("Iris Calloway")).getByRole("button", { name: "Review" }).click(); });
+    expect(st.setSpeakerLanes).toHaveBeenLastCalledWith("u-iris", ["qa", "review"]);
+    act(() => { within(lanesOf("Iris Calloway")).getByRole("button", { name: "QA" }).click(); });
+    expect(st.setSpeakerLanes).toHaveBeenLastCalledWith("u-iris", []);
   });
 });
 

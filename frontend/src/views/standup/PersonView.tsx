@@ -7,7 +7,9 @@ import { legendExtra, legendMode, mainPadding, personTrackWidth, titleSizes } fr
 import { axisLabelMode } from "../../layout/track";
 import { contentScale } from "../../state/app";
 import { sansWidth } from "../../state/fontMetrics";
+import { ownerOf } from "../../state/standup";
 import { openTicketFromRow } from "../../state/ticketSteps";
+import type { LaneInfo } from "../../api/types";
 import "../../styles/person.css";
 import { Legend } from "./Legend";
 import { MoreBar } from "./MoreBar";
@@ -18,6 +20,15 @@ import { TrackBackdrop } from "./TrackBackdrop";
 
 /** The toast's name for a density step (ux-spec §16.2): "side headings" when the headings moved to the side, else the row size. */
 const densityName = (d: DensitySpec) => (d.side ? "side headings" : d.step === "roomy" ? "roomy rows" : "compact rows");
+
+/** Longest "all of …" the title shows before it falls back to "all of N lanes" (ux-spec §5.1). */
+const SEES_MAX = 28;
+
+/** "all of QA, In Review" in walk order from the view's lane labels; "" when the person sees no lane in full. */
+function seesLabel(lanes: LaneInfo[], seen: string[]): string {
+  const names = lanes.filter((l) => seen.includes(l.lane)).map((l) => l.label);
+  return names.length > 0 ? `all of ${names.join(", ")}` : "";
+}
 
 /** The more bar sits over the bottom 36px of the visible list (ux-spec §5.6). */
 const MORE_BAR_H = 36;
@@ -90,13 +101,17 @@ export function PersonView({ view, person, groups: allGroups, mainW, vh }: Perso
   );
 
   const side = density.side;
+  // "all of QA, In Review": the lanes this person sees in full (ux-spec §5.1); a long list shortens to a count.
+  const sees = person.unassigned ? "" : seesLabel(view.lanes, person.lanes ?? []);
+  const seesShort = sees.length > SEES_MAX ? `all of ${person.lanes.length} lanes` : sees;
+  const owner = ownerOf(person.id);
 
   return (
     <div class={`person-view${tall ? " is-tall" : ""}`}>
       <div class="person-title">
         <div class="person-title-text">
           <h1 class="person-name">{person.name}</h1>
-          <p class="person-counts">{`${person.active} active · ${person.done} done`}</p>
+          <p class="person-counts" title={sees ? `${person.shown} active · ${person.done} done · ${sees}` : undefined}>{`${person.shown} active · ${person.done} done${sees ? ` · ${seesShort}` : ""}`}</p>
           {density.step !== "roomy" ? <span class="person-density-tag">{density.label}</span> : null}
         </div>
         <div class="person-title-end">
@@ -155,6 +170,7 @@ export function PersonView({ view, person, groups: allGroups, mainW, vh }: Perso
                       days={days}
                       options={view.options}
                       onOpen={openTicketFromRow}
+                      other={t.assignee !== owner}
                     />
                   ))}
                 </div>

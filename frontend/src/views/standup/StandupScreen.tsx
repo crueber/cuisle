@@ -25,6 +25,8 @@ const UNASSIGNED: SpeakerView = {
   included: true,
   active: 0,
   done: 0,
+  lanes: [],
+  shown: 0,
 };
 
 export function StandupScreen() {

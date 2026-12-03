@@ -1335,9 +1335,9 @@ func TestEffective_AssemblesEverythingInOrder(t *testing.T) {
 			{StatusID: "30", StatusName: "Closed", ColumnName: "Done", Lane: "done"},
 		},
 		Speakers: []model.SpeakerConfig{
-			{AccountID: "acc-a", Name: "Ada First", Position: 0, Included: false, Manual: false},
-			{AccountID: "acc-b", Name: "Ben Second", Position: 1, Included: true, Manual: true},
-			{AccountID: "acc-c", Name: "Cy Third", Position: 2, Included: true, Manual: false},
+			{AccountID: "acc-a", Name: "Ada First", Position: 0, Included: false, Manual: false, Lanes: []string{}},
+			{AccountID: "acc-b", Name: "Ben Second", Position: 1, Included: true, Manual: true, Lanes: []string{}},
+			{AccountID: "acc-c", Name: "Cy Third", Position: 2, Included: true, Manual: false, Lanes: []string{}},
 		},
 		UnassignedPosition: "first", ReshuffleDaily: true, ShuffleSeed: 99, ShuffleDate: "2026-11-23",
 		PulseDays: 14, ShowCommits: true, ShowPRs: false, ShowComments: false, ShadeWeekends: false,

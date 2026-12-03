@@ -88,6 +88,11 @@ IDs are referenced from the roadmap and tests.
 - **AC:** with 20 tickets (14 active + 6 done) at 1920×1080, everything is visible without scrolling, at 38px rows with
   side headings (layout as `design/mockups/person-1920x1080.png`). At 1024×640 nothing is omitted; the more bar names what's below.
 - Clicking a ticket opens the ticket modal (F12). Open in Jira (`OpenIssue`) is in the modal and on `O`.
+- **Lanes seen in full** (2026-12-02): a speaker can be set (F6) to also see every ticket in chosen working lanes, e.g. a
+  tester sees all of QA. Those tickets follow the person's own in the lane's group, each tagged with its assignee's
+  initials; the title adds "· all of QA" and the counts include them (ux-spec §5.3). Done stays the person's own.
+- **AC:** with Iris set to see QA, her QA group lists her QA tickets, then everyone else's QA tickets (unassigned
+  included) with an assignee tag; the rail count and "N active" grow by exactly those rows; nothing scrolls sideways.
 
 ### F4. Whole board
 - Shown when no speaker is selected (rail "Whole board", `B`).
@@ -120,8 +125,9 @@ IDs are referenced from the roadmap and tests.
 - An ordered list with up/down, include checkbox, initials, name and "N active".
 - **Shuffle**, **A–Z**, **Most active**, and a *Reshuffle daily* switch (a stable seed per local date).
 - *Unassigned as a speaker:* First / Last / Skip.
+- Per speaker, **Sees all of**: toggles for the working lanes whose every ticket their person view also shows (F3).
 - "Add someone from this space…" autocomplete (assignable users).
-- The rail lists included speakers in order with active counts, plus Unassigned. ←/→ walks the order; after the last
+- The rail lists included speakers in order with active counts (every active row their person view shows), plus Unassigned. ←/→ walks the order; after the last
   speaker comes the whole board.
 
 ### F7. Configure

@@ -4,24 +4,18 @@
 // no local issue id yet.
 import { api } from "../api/index";
 import { toAppError } from "../api/errors";
-import type { StandupView, TicketView } from "../api/types";
+import type { StandupView } from "../api/types";
 import { openTicket } from "./ticket";
 import { statusSections, type BoardGroup } from "../layout/board";
-import { boardGroupOf, buildBoardLanes, currentView } from "./standup";
+import { boardGroupOf, buildBoardLanes, currentView, personGroupsOf } from "./standup";
 import { route } from "./route";
 import { showToast } from "./ui";
 
-const mineOf = (view: StandupView, person: string): TicketView[] =>
-  (view.tickets ?? []).filter((t) => (person === "unassigned" ? t.assignee === "" : t.assignee === person));
-
 const dedupe = (ids: number[]): number[] => Array.from(new Set(ids));
 
-/** Person view: the person's tickets in walk order (lane by lane, board rank inside a lane), then Done. */
+/** Person view: its rows top to bottom (personGroupsOf: lane by lane in walk order, own tickets first), then Done. */
 export function personSteps(view: StandupView, person: string): number[] {
-  const mine = mineOf(view, person);
-  const out: number[] = [];
-  for (const lane of view.lanes ?? []) for (const t of mine) if (t.lane === lane.lane) out.push(t.id);
-  return dedupe(out);
+  return dedupe(personGroupsOf(view, person).flatMap((g) => g.tickets.map((t) => t.id)));
 }
 
 /**
