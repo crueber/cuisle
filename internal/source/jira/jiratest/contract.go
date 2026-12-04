@@ -118,6 +118,7 @@ type FxBacklog struct {
 
 type Dataset struct {
 	Now      time.Time
+	Loc      *time.Location // the fake's local zone (relative JQL days such as startOfDay(-7d) count in it)
 	Projects []FxProject
 	Boards   []DSBoard
 	Users    []FxUser
@@ -226,6 +227,7 @@ type Options struct {
 	Fail       []FailStatus
 	DevStatus  string // "ok" (default) | "404" | "403" | "garbage"
 	NoDevField bool   // the site has no Development summary field: absent from /field and from issues
+	Archive    bool   // add a year of finished tickets for the MOB and WEB people (History mode; archive.go). Off by default so standup tests see the fixture alone.
 	PageSize   int    // 0 = honour maxResults; >0 caps every page (forces paging)
 	Addr       string // listen address; "" = 127.0.0.1:0 (random port). If it is taken, a random port is used.
 	// F12 faults (jira-sync §6). Handlers: WP-T6.

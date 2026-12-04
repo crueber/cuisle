@@ -98,6 +98,26 @@ type Source interface {
 	AddComment(ctx context.Context, sourceID string, c model.NewComment) (commentID string, err error)
 }
 
+// HistoryPlanner is implemented by a source that can find one person's tickets over a period (History mode,
+// docs/features/history/PLAN.md §2). It is optional: the core checks for it with a type assertion, and a source without
+// it simply has no History. The query it returns is scanned like any other (Scan with Role "history": ids and updated
+// only), so the expression stays opaque to the core.
+type HistoryPlanner interface {
+	PlanHistory(in HistoryPlanInput) (Query, error)
+}
+
+// HistoryPlanInput describes one History search: the person, the local days the period covers counted back from today
+// (FromDays ≥ ToDays ≥ 0; 0 = today), and the scope. The search may return more than the period strictly needs (the
+// core filters exactly); it must not return less.
+type HistoryPlanInput struct {
+	Board       model.BoardConfig // the standup's board; ignored when Site
+	ExtraFilter string            // the standup's extra filter; board scope only
+	Site        bool              // search the whole site, not just the board
+	AccountID   string
+	FromDays    int
+	ToDays      int
+}
+
 type PlanInput struct {
 	Board         model.BoardConfig
 	Scope         string // "sprint"|"board"

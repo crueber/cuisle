@@ -729,6 +729,30 @@ Retry, or the next successful sync when `send_on='after_sync'`) — **no timers*
 only). `delivering` rows found at startup are reset to `failed` (interrupted). `payload` is cleared (`''`) 30 days after
 `delivered_at` to bound size; the row itself is kept for 90 days.
 
+### 2.9 History searches (History mode, ADR 0017; operational)
+
+```sql
+CREATE TABLE history_fetch (                    -- one row per (standup, person, scope, period, days); replaced on each search
+  id INTEGER PRIMARY KEY, standup_id INTEGER NOT NULL REFERENCES standup(id) ON DELETE CASCADE,
+  account_id TEXT NOT NULL, scope TEXT NOT NULL CHECK (scope IN ('board','site')),
+  period TEXT NOT NULL CHECK (period IN ('week','month','quarter','year')),
+  from_day TEXT NOT NULL, to_day TEXT NOT NULL, -- local YYYY-MM-DD, inclusive
+  fetched_at INTEGER NOT NULL, total INTEGER NOT NULL DEFAULT 0, hydrated INTEGER NOT NULL DEFAULT 0,
+  shown INTEGER NOT NULL DEFAULT 0,              -- tickets the History view shows for it (the rail's count)
+  UNIQUE (standup_id, account_id, scope, period, from_day, to_day)
+) STRICT;
+CREATE TABLE history_fetch_issue (fetch_id INTEGER NOT NULL REFERENCES history_fetch(id) ON DELETE CASCADE,
+  issue_id INTEGER NOT NULL REFERENCES issue(id) ON DELETE CASCADE, PRIMARY KEY (fetch_id, issue_id)) STRICT, WITHOUT ROWID;
+```
+
+- A History search stores its issues like any synced issue (§2.5, upserted, never pruned) and never writes
+  `standup_issue` or spans: History issues are never members, and `removed_at` is left alone for them.
+- `history_fetch` says which issues the last search for exactly this view returned. It is replaced on every search and
+  rows older than 60 days are trimmed (the issues and their history stay).
+- The History loader's candidates: every issue of the standup's connection whose current assignee is the person or whose
+  assignee history names them (plus the stored search's issues); in board scope only issues that were ever members of the
+  standup or that a board-scope History search of it returned. The builder applies the exact rule (ux-spec §17).
+
 ## 3. Migrations
 
 - Files: `internal/store/migrations/NNNN_snake_name.sql`, embedded with `//go:embed migrations/*.sql`. Numbering is
@@ -783,6 +807,11 @@ CREATE TABLE IF NOT EXISTS schema_migration (
   - `0010_speaker_lanes` (2026-12-02): new config table `standup_speaker_lane (standup_id, account_id, lane)`, the
     working lanes a speaker also sees in full (§2.3 speaker rules, ux-spec §5.3). Additive: no row of another table is
     touched, and every speaker starts with none, which is exactly today's person view.
+  - `0011_history` (2026-12-03, ADR 0017): History mode. New operational tables `history_fetch` and
+    `history_fetch_issue` (§2.9), four `standup_ui_state` columns (`history_person`, `history_period` default 'month',
+    `history_view` default 'timeline', `history_scope` default 'board'), and indexes `assignee_change_to(to_account_id)`
+    and `assignee_change_from(from_account_id)` for "every ticket this person was ever assigned". Additive: no record row
+    is touched.
   - `0006_custom_lanes` (2026-11-25, `-- cuisle:fk-off`): rebuilds `standup_lane`, `standup_column_map` and
     `standup_status_lane` only to widen their lane CHECKs to custom ids `c<N>` (every row copied unchanged, `lane_order`
     kept, the status-lane foreign key still cascades), adds `standup_lane.label`/`.hue`, and

@@ -1,4 +1,4 @@
-// Standup header (ux-spec §2.1): wordmark, standup tabs, the date standing alone in the middle, then the right cluster
+// Standup header (ux-spec §2.1): the mode dropdown (§17.1), standup tabs, the date standing alone in the middle, then the right cluster
 // (Find, sync status, Resync, Update when a newer release is available (ADR 0016), Configure).
 // What collapses with width comes from layout/responsive headerCollapse. Sync age uses Date.now() at render only.
 import { Icon } from "../../components/Icon";
@@ -10,10 +10,12 @@ import { tabStandups } from "../../state/app";
 import { goConfigure, route } from "../../state/route";
 import { currentView, switchStandup } from "../../state/standup";
 import { cancelSync, startSync, syncStatus } from "../../state/sync";
+import { historyStatus, historyView, refreshHistory } from "../../state/history";
 import { updateAvailable, updateDialogOpen, updateStatus } from "../../state/update";
 import { findKeyLabel, openPalette, paletteOpen } from "../../state/palette";
 import { Tabs } from "./Tabs";
-import { WORDMARK_WIDTH, dateWidth, dayLabel, rightClusterWidth, syncLabel } from "./headerText";
+import { WORDMARK_WIDTH, dateWidth, dayLabel, historyLabel, rightClusterWidth, syncLabel } from "./headerText";
+import { ModeSwitch } from "./ModeSwitch";
 import type { HeaderProps } from "./props";
 
 // Rarely opened overlay: lazy chunk fetched the first time the Update dialog opens (architecture §6.1).
@@ -27,10 +29,12 @@ const UpdateDialog = lazy(
 export function Header(props: HeaderProps) {
   const { vw } = props;
   const r = route.value;
-  const standupId = r.view === "standup" ? r.standupId : null;
+  const standupId = r.view === "standup" || r.view === "history" ? r.standupId : null;
+  const inHistory = r.view === "history";
   const view = currentView.value;
-  const status = standupId === null ? undefined : syncStatus.value.get(standupId);
-  const running = status?.state === "running";
+  const status = standupId === null || inHistory ? undefined : syncStatus.value.get(standupId);
+  const hst = historyStatus.value;
+  const running = inHistory ? hst.state === "fetching" : status?.state === "running";
   // A running sync always shows its progress text, however narrow the window (otherwise only ↻ → × would change).
   const base = headerCollapse(vw);
   const findKey = findKeyLabel();
@@ -38,12 +42,13 @@ export function Header(props: HeaderProps) {
   const update = updateStatus.value;
   const hasUpdate = updateAvailable(update);
   const availW = tabsAvailableWidth(vw, WORDMARK_WIDTH, rightClusterWidth(collapse, hasUpdate) + dateWidth(collapse));
-  const label = syncLabel(status, view?.lastSyncedAt ?? 0, Date.now());
-  const pct = running && status.total > 0 ? Math.min(100, Math.round((status.done / status.total) * 100)) : null;
+  const label = inHistory ? historyLabel(hst, historyView.value, Date.now()) : syncLabel(status, view?.lastSyncedAt ?? 0, Date.now());
+  const prog = inHistory ? hst : status;
+  const pct = running && prog && prog.total > 0 ? Math.min(100, Math.round((prog.done / prog.total) * 100)) : null;
 
   return (
     <header class="sf-header">
-      <span class="sf-header__wordmark">CUISLE</span>
+      <ModeSwitch mode={inHistory ? "history" : "standup"} />
       <span class="sf-header__rule" aria-hidden="true" />
       <Tabs
         tabs={tabStandups()}
@@ -86,14 +91,25 @@ export function Header(props: HeaderProps) {
               </>
             ) : null}
           </button>
-          {running ? (
+          {inHistory ? (
+            <button
+              type="button"
+              class="sf-header__configure"
+              aria-label="Refresh history (R)"
+              title={label.text}
+              onClick={() => refreshHistory()}
+            >
+              <Icon name="resync" size={20} strokeWidth={2.2} />
+              {collapse.configureLabel ? <span>Refresh</span> : null}
+            </button>
+          ) : running ? (
             <button
               type="button"
               class="sf-header__configure"
               aria-label="Cancel sync"
               title={label.text}
               onClick={() => {
-                void cancelSync(standupId);
+                void cancelSync(standupId!);
               }}
             >
               <Icon name="close" size={20} strokeWidth={2.2} />
@@ -106,7 +122,7 @@ export function Header(props: HeaderProps) {
               aria-label="Resync (R)"
               title={label.text}
               onClick={() => {
-                void startSync(standupId, "incremental");
+                void startSync(standupId!, "incremental");
               }}
             >
               <Icon name="resync" size={20} strokeWidth={2.2} />
@@ -137,7 +153,7 @@ export function Header(props: HeaderProps) {
         <div
           class="sf-header__progress"
           role="progressbar"
-          aria-label="Sync progress"
+          aria-label={inHistory ? "History search progress" : "Sync progress"}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={pct ?? undefined}

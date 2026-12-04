@@ -24,6 +24,11 @@ export const DataChanged = "data:changed";
 export const DayRolled = "day:rolled";
 
 /**
+ * Name of the custom event "history:progress".
+ */
+export const HistoryProgress = "history:progress";
+
+/**
  * Name of the custom event "media:ready".
  */
 export const MediaReady = "media:ready";

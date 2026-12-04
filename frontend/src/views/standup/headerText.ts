@@ -1,5 +1,6 @@
 // Pure text and width helpers for the standup header (ux-spec §2.1). No DOM, no timers: callers pass `now`.
-import type { SyncStatus } from "../../api/types";
+import type { PersonHistoryView, SyncStatus } from "../../api/types";
+import type { HistoryStatus } from "../../state/history";
 import { MONTHS } from "../../format";
 import type { HeaderCollapse } from "../../layout/responsive";
 
@@ -28,6 +29,22 @@ export function syncLabel(status: SyncStatus | undefined, lastSyncedAt: number, 
   if (lastSyncedAt <= 0) return { text: "not synced yet", alert: false };
   const partial = status?.lastStatus === "partial" ? " · partial" : "";
   return { text: `synced ${ageText(now, lastSyncedAt)} ago${partial}`, alert: false };
+}
+
+/** History mode's status text (ux-spec §17.1): the search running, failed, or where the shown tickets came from. */
+export function historyLabel(st: HistoryStatus, v: PersonHistoryView | null, now: number): { text: string; alert: boolean } {
+  if (st.state === "fetching") {
+    const count = st.total > 0 && st.phase !== "search" ? ` · ${st.phase} ${st.done}/${st.total}` : "…";
+    return { text: `Searching Jira${count}`, alert: false };
+  }
+  const fetched = v?.fetch.fetchedAt ?? 0;
+  if (st.state === "failed") {
+    if (st.offline) return { text: fetched > 0 ? "offline · showing what was stored" : "offline · showing what is local", alert: true };
+    return { text: st.error || "The search failed", alert: true };
+  }
+  if (!v || fetched <= 0) return { text: "showing what is local", alert: false };
+  const where = v.scope === "site" ? "all of Jira" : `the ${v.boardName || "board"}`;
+  return { text: `${v.fetch.total} from ${where} · ${ageText(now, fetched)} ago`, alert: false };
 }
 
 /** 1 → "1st", 2 → "2nd", 3 → "3rd", 11–13 → "11th"…"13th", 21 → "21st", 24 → "24th". */
@@ -72,5 +89,7 @@ export function dateWidth(c: HeaderCollapse): number {
   return c.date ? 190 : 0;
 }
 
-/** Approximate width of the CUISLE wordmark block, including its rule. */
-export const WORDMARK_WIDTH = 170;
+/** Width (design px) from the header's left edge to the tabs: the mode dropdown ("SYNC UP ▾" / "HISTORY ▾", which
+ *  replaced the CUISLE wordmark), its rule and gaps. Measured 2026-12-03: Cuisle 196, Jira 203 (Inter is wider), Large
+ *  text 178–184 once divided by the text scale; the widest wins. */
+export const WORDMARK_WIDTH = 204;

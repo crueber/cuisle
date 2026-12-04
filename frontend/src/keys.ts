@@ -9,6 +9,17 @@ import { ticketSession } from "./state/ticket";
 import { updateDialogOpen } from "./state/update";
 import { closePalette, openPalette, paletteOpen } from "./state/palette";
 import { resetZoom, zoomBy } from "./state/zoom";
+import {
+  goHistory,
+  goSyncUp,
+  prefsOf,
+  refreshHistory,
+  setHistoryDisplay,
+  setHistoryPeriod,
+  stepHistory,
+  stepHistoryPerson,
+} from "./state/history";
+import type { HistoryPeriod } from "./api/types";
 
 const EDITABLE = 'input, textarea, select, [role="combobox"]';
 
@@ -92,6 +103,7 @@ export function handleGlobalKey(e: KeyboardEvent): boolean {
     return true;
   }
 
+  if (r.view === "history") return historyKey(e, r.standupId);
   if (!onStandup) return false;
   const current = r.standupId;
 
@@ -109,6 +121,10 @@ export function handleGlobalKey(e: KeyboardEvent): boolean {
     case "b":
     case "B":
       toggleBoard();
+      return true;
+    case "h":
+    case "H":
+      goHistory();
       return true;
     case "g":
     case "G":
@@ -140,6 +156,57 @@ export function handleGlobalKey(e: KeyboardEvent): boolean {
       break;
   }
 
+  if (/^[1-9]$/.test(e.key)) {
+    const n = Number(e.key);
+    if (n > tabStandups().length) return false;
+    void switchByNumber(n);
+    return true;
+  }
+  return false;
+}
+
+const PERIOD_KEYS: Record<string, HistoryPeriod> = { w: "week", m: "month", q: "quarter", y: "year" };
+
+/** History mode's keys (ux-spec §17.6). Shared with the standup: ← → standup, 1–9, R, comma, /, ?. */
+function historyKey(e: KeyboardEvent, standupId: number): boolean {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const period = PERIOD_KEYS[k];
+  if (period) {
+    setHistoryPeriod(period);
+    return true;
+  }
+  switch (k) {
+    case "s":
+      goSyncUp();
+      return true;
+    case "ArrowUp":
+      return stepHistoryPerson(-1);
+    case "ArrowDown":
+      return stepHistoryPerson(1);
+    case "ArrowLeft":
+      return cycleStandup(-1);
+    case "ArrowRight":
+      return cycleStandup(1);
+    case "[":
+      return stepHistory(1);
+    case "]":
+      return stepHistory(-1);
+    case "v":
+      setHistoryDisplay(prefsOf(standupId).display === "timeline" ? "journal" : "timeline");
+      return true;
+    case "r":
+      refreshHistory();
+      return true;
+    case ",":
+      goConfigure(null);
+      return true;
+    case "/":
+      switcherOpen.value = true;
+      return true;
+    case "?":
+      keyLegendOpen.value = true;
+      return true;
+  }
   if (/^[1-9]$/.test(e.key)) {
     const n = Number(e.key);
     if (n > tabStandups().length) return false;

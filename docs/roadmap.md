@@ -243,7 +243,7 @@ Backend and UI. M8 (release) is independent. Design hand-off: `docs/features/tic
 ---
 
 ## Later (v1.x candidates)
-- **History view UI** (the store, the `asOf` builder and `HistoryService` are ready) and historical range exports
+- **The "standup as of a date" history view** (History mode, F16, shipped separately; the store, the `asOf` builder and `HistoryService.Range`/`ViewAsOf` are ready) and historical range exports
 - **More sinks:** webhook, CSV, Markdown notes, Linear, GitHub Projects, Asana, Notion, Azure Boards
 - **More sources** (the same `source.Source` interface)
 - Archive/restore list for deleted standups

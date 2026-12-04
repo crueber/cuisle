@@ -5,6 +5,7 @@ import type { Bootstrap, UIStatePatch } from "../api/types";
 
 export type Route =
   | { view: "standup"; standupId: number; person: string | null } // person: accountId | "unassigned" | null (whole board)
+  | { view: "history"; standupId: number; person: string | null } // History mode (ux-spec §17): one person over a period
   | { view: "configure"; standupId: number | null }
   | { view: "connect" };
 
@@ -43,6 +44,7 @@ function patchFor(to: Route): UIStatePatch | null {
   if (to.view === "standup") {
     return { lastStandupId: to.standupId, lastView: "standup", standupId: to.standupId, lastPerson: to.person ?? "" };
   }
+  if (to.view === "history") return { lastStandupId: to.standupId }; // History's own choices persist per standup (state/history)
   if (to.view === "configure") {
     return to.standupId === null ? { lastView: "configure" } : { lastStandupId: to.standupId, lastView: "configure" };
   }
@@ -72,7 +74,7 @@ export function goStandup(standupId: number, person?: string | null): void {
 /** Opens Configure (null = the current standup). */
 export function goConfigure(standupId: number | null): void {
   const r = route.value;
-  const current = r.view === "standup" || r.view === "configure" ? r.standupId : null;
+  const current = r.view === "standup" || r.view === "history" || r.view === "configure" ? r.standupId : null;
   navigate({ view: "configure", standupId: standupId ?? current });
 }
 

@@ -51,3 +51,13 @@ a lazy chunk. The runtime dependency rule (invariant 10) is unchanged.
 With the ticket modal and the ADF renderer mounted, the CSS bundle measures 15.7 KB gzip against the 12 KB gate set in
 ADR 0002 (v1 used 10.5 KB). Chris raised the CSS gate to **18 KB gzip**, leaving about 2 KB of headroom, with no visual
 changes. CSS is one file, so this has little effect on cold start.
+
+## Amendment (2026-12-03): lazy chunks 30 KB JS and 6 KB CSS for History mode; chunks named by how they load
+History mode (ADR 0017) is a screen of its own, loaded on first use. Chris raised the lazy budgets to **30 KB gzip JS**
+and **6 KB gzip CSS** (from 20 and 3); the entry budgets (80 KB JS, 18 KB CSS) are unchanged.
+
+Rollup splits code that the entry shares with lazy chunks (jsx-runtime, signals, the facade…) into separate chunks, and
+`vite.config.ts` used to name every non-entry chunk `lazy-*`. A shared chunk the entry imports at startup was then counted
+as lazy (jsx-runtime, 5.5 KB, had been for a while). Chunks are now named by how they load: only a dynamic import's own
+chunk is `lazy-*`; a shared chunk is `index-*` and counts against the entry. At the time: startup JS 76.6 KB (the honest
+figure before History was 73.9), lazy JS 15.9 KB (History 4.1, palette 9.6), entry CSS 17.85 KB, lazy CSS 3.7 KB.

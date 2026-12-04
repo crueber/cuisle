@@ -84,6 +84,9 @@ scripts/               layercheck/, agent/check-ownership, publish-to-github.sh,
    - Resync, the sync-on-open policy, and leaving Configure after source changes.
    - Jira-backed combobox typing, board pick and filter validation, and Connect.
    - Explicit sink sends or after-sync sends.
+   - History mode (ADR 0017): landing on a person, period, step or scope runs the full History search (debounced, the
+     superseded one cancelled), and **Refresh**. The View toggle, the rail and the local `HistoryService.Person` never
+     touch the network; All of Jira is searched only after the user switched to it.
    - In the ticket modal: opening the Status combobox (transitions), the four writes, **Refresh this ticket**, and
      opening an attachment or a full image not yet cached. Opening the modal itself is offline. A test asserts this with the fake Jira request log. No tickers, no polling, no retry timers.
    - The daily update check (ADR 0016), at most one releases-list request per local calendar day (a 23:59 start
@@ -237,6 +240,17 @@ Follow [docs/agent-plan.md](docs/agent-plan.md):
 - **Escalate** a WP to Sonnet after two failed Haiku attempts.
 
 ## 10. Open items and decisions log
+- **Decided 2026-12-03:** **History mode** (ADR 0017; ux-spec §17; docs/features/history/PLAN.md). The `CUISLE` wordmark
+  became the mode dropdown: **SYNC UP** (the standup screen) or **HISTORY**: one person's tickets over a rolling week,
+  month, quarter or year (`‹ ›` step back), as a **Timeline** (one row per ticket, lanes across the period, hand-offs
+  hatched) or a **Journal** (events per day, week or month). A ticket counts when the person was its assignee while it was
+  not done. Scope: the standup's board, or **All of Jira** only when switched to. Every landing runs the full Jira search
+  (`assignee WAS … DURING …`) and hydrates only new or changed issues; they go into the record tables but never join a
+  standup. Migration `0011_history` (`history_fetch`, `history_fetch_issue`, `standup_ui_state.history_*`),
+  `HistoryService.Person` (local) and `.Fetch` (network), optional `source.HistoryPlanner`, event `history:progress`, a
+  lazy chunk. Budgets: lazy JS 30 KB, lazy CSS 6 KB (ADR 0014 amendment), and chunks are named by how they load (a shared
+  chunk the entry imports counts as entry). The fake Jira's `Options.Archive` adds a year of finished work. No new
+  dependency.
 - **Decided 2026-12-02:** **lanes a person sees in full** (ux-spec §5.3, §9.4 Speakers). Per standup and per speaker,
   Configure › Speakers toggles working lanes (never Done) whose every ticket that person's view also shows, e.g. a tester
   sees all of QA. Their own tickets come first in the lane's group, then everyone else's, each tagged with the assignee's
@@ -271,7 +285,7 @@ Follow [docs/agent-plan.md](docs/agent-plan.md):
 - **Verify Wails v3 names in the M0 spike** (architecture R1): `MarshalError`, asset middleware, context injection and
   the bindings flags.
 - **Dev-status is an internal Jira API** (R2): degrade gracefully and warn.
-- **Post-v1:** History view UI, more sinks (webhook, CSV/Markdown, Linear, GitHub Projects, Asana, Notion, Azure
+- **Post-v1:** the "standup as of a date" history view, more sinks (webhook, CSV/Markdown, Linear, GitHub Projects, Asana, Notion, Azure
   Boards), more sources, archive/restore UI, speaker timer, working-days option, OAuth.
 - **Decided 2026-11-25:** Whole board **group by Assignee or Status** (F13, ux-spec §6.5), option A "status sections".
   A title-row Segmented plus the `G` key; the choice is per standup in `standup_ui_state.board_group` (migration 0005),

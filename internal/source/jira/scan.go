@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 
+	"github.com/crueber/cuisle/internal/model"
 	"github.com/crueber/cuisle/internal/source"
 )
 
@@ -31,7 +32,7 @@ func (a *Adapter) Scan(ctx context.Context, q source.Query) (source.ScanResult, 
 	res := source.ScanResult{ApproxTotal: -1}
 	fields := []string{"updated"}
 	devField := ""
-	if q.Role != "backlog" { // backlog items are never dev targets
+	if q.Role == model.RoleBoard { // only board members are dev targets (never backlog or History results)
 		id, err := a.devFieldID(ctx)
 		if err != nil {
 			return source.ScanResult{}, err

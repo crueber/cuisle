@@ -5,8 +5,8 @@ import { waitForStandupScreen } from "../perf/measure";
 
 const BOOT_FIXTURE = fileURLToPath(new URL("../../src/api/fixtures/app.json", import.meta.url));
 
-// testing §5 and ux-spec §10: zero axe violations on the person view, the whole board, Configure (all sections
-// expanded) and Connect, in both themes and both styles. Rules are not disabled or filtered: axe runs with its defaults.
+// testing §5 and ux-spec §10: zero axe violations on the person view, the whole board, History (ux-spec §17), Configure
+// (all sections expanded) and Connect, in both themes and both styles. Rules are not disabled or filtered: axe runs with its defaults.
 
 const AXE_PATH = fileURLToPath(new URL("../../node_modules/axe-core/axe.min.js", import.meta.url));
 
@@ -105,6 +105,23 @@ for (const theme of THEMES) {
         await scanAndExpect(page, `whole board ${label} (${theme[2]})`);
       });
     }
+
+    // History mode (ux-spec §17): the Timeline (with hand-offs hatched, a year) and the Journal, and the open mode menu.
+    test("history, timeline and journal", async ({ page }) => {
+      await waitForStandupScreen(page);
+      await page.keyboard.press("h");
+      await page.locator(".hs-row").first().waitFor();
+      await page.keyboard.press("y");
+      await page.waitForTimeout(450);
+      await setTheme(page, theme);
+      await scanAndExpect(page, `history timeline (${theme[2]})`);
+      await page.keyboard.press("v");
+      await page.locator(".hs-card").first().waitFor();
+      await scanAndExpect(page, `history journal (${theme[2]})`);
+      await page.getByRole("button", { name: /^Mode: History/ }).last().click();
+      await page.getByRole("option", { name: /Sync up/ }).waitFor();
+      await scanAndExpect(page, `mode menu (${theme[2]})`);
+    });
 
     test("configure, all sections expanded", async ({ page }) => {
       await waitForStandupScreen(page);

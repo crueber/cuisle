@@ -39,6 +39,7 @@ func Materialize(fx *Fixture, now time.Time, loc *time.Location) *Dataset {
 	}
 	ds := &Dataset{
 		Now:      now,
+		Loc:      loc,
 		Projects: append([]FxProject(nil), fx.Projects...),
 		Users:    append([]FxUser(nil), fx.Users...),
 	}

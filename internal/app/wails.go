@@ -8,6 +8,7 @@ import (
 
 	syncpkg "github.com/crueber/cuisle/internal/sync"
 	"github.com/crueber/cuisle/internal/update"
+	"github.com/crueber/cuisle/internal/view"
 )
 
 // RegisterEvents declares the typed events for the binding generator and runtime (call once, before application.New).
@@ -25,6 +26,7 @@ func RegisterEvents() {
 	application.RegisterEvent[syncpkg.MediaReady](syncpkg.EvMediaReady)
 	application.RegisterEvent[syncpkg.SyncThrottled](syncpkg.EvSyncThrottled)
 	application.RegisterEvent[update.Status](EvUpdateStatus)
+	application.RegisterEvent[view.HistoryProgress](EvHistoryProgress)
 }
 
 // BootMiddleware serves GET /boot.js as `window.__CUISLE_BOOT__ = <Bootstrap JSON>;` (architecture.md §5.1): the

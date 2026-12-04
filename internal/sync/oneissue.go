@@ -23,34 +23,7 @@ func (o *Orchestrator) ApplyIssue(ctx context.Context, connectionID int64, d mod
 	var out IssueApplied
 	err := o.opts.DB.WriteTx(ctx, func(tx *sql.Tx) error {
 		now := o.opts.Clock.Now()
-		var statuses []model.Status
-		if d.Status.ID != "" {
-			statuses = append(statuses, d.Status)
-		}
-		var types []model.IssueType
-		if d.Type.ID != "" {
-			types = append(types, d.Type)
-		}
-		people := append([]model.Person(nil), d.People...)
-		if d.Assignee != nil {
-			people = append(people, *d.Assignee)
-		}
-		var sprints []model.Sprint
-		for _, s := range d.Sprints {
-			if s.BoardID != "" {
-				sprints = append(sprints, s)
-			}
-		}
-		if err := cache.ApplyStatusesTx(ctx, tx, connectionID, statuses); err != nil {
-			return err
-		}
-		if err := cache.ApplyIssueTypesTx(ctx, tx, connectionID, types); err != nil {
-			return err
-		}
-		if err := cache.ApplyPeopleTx(ctx, tx, connectionID, people, now); err != nil {
-			return err
-		}
-		if err := cache.ApplySprintsTx(ctx, tx, connectionID, "", sprints, now); err != nil {
+		if err := applyDetailRefsTx(ctx, tx, connectionID, []model.IssueDetail{d}, now); err != nil {
 			return err
 		}
 		res, err := cache.ApplyIssueDetailTx(ctx, tx, connectionID, d, now)
@@ -111,6 +84,42 @@ func (o *Orchestrator) ApplyIssueDelta(ctx context.Context, issueID int64, d Iss
 }
 
 // bumpStandups raises rev of every live standup that has the issue as a current member and returns their ids.
+// applyDetailRefsTx saves the references hydrated issues carry (status, type, people, sprints), so a new comment
+// author or a new assignee resolves in the view.
+func applyDetailRefsTx(ctx context.Context, tx *sql.Tx, connectionID int64, details []model.IssueDetail, now time.Time) error {
+	var statuses []model.Status
+	var types []model.IssueType
+	var people []model.Person
+	var sprints []model.Sprint
+	for _, d := range details {
+		if d.Status.ID != "" {
+			statuses = append(statuses, d.Status)
+		}
+		if d.Type.ID != "" {
+			types = append(types, d.Type)
+		}
+		people = append(people, d.People...)
+		if d.Assignee != nil {
+			people = append(people, *d.Assignee)
+		}
+		for _, s := range d.Sprints {
+			if s.BoardID != "" {
+				sprints = append(sprints, s)
+			}
+		}
+	}
+	if err := cache.ApplyStatusesTx(ctx, tx, connectionID, statuses); err != nil {
+		return err
+	}
+	if err := cache.ApplyIssueTypesTx(ctx, tx, connectionID, types); err != nil {
+		return err
+	}
+	if err := cache.ApplyPeopleTx(ctx, tx, connectionID, people, now); err != nil {
+		return err
+	}
+	return cache.ApplySprintsTx(ctx, tx, connectionID, "", sprints, now)
+}
+
 func bumpStandups(ctx context.Context, tx *sql.Tx, issueID int64, now time.Time) ([]int64, error) {
 	ids, err := cache.LiveStandupIDsTx(ctx, tx, issueID)
 	if err != nil {

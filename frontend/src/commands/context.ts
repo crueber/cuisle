@@ -18,7 +18,7 @@ export interface CtxExtras {
 
 export function buildCtx(extras: CtxExtras = {}): Ctx {
   const r = route.value;
-  const standupId = r.view === "standup" || r.view === "configure" ? r.standupId : null;
+  const standupId = r.view === "standup" || r.view === "history" || r.view === "configure" ? r.standupId : null;
   const view = standupId === null ? null : (views.value.get(standupId) ?? null);
   const sync = standupId === null ? undefined : syncStatus.value.get(standupId);
   const s = settings.value;

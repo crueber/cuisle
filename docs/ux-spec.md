@@ -25,7 +25,7 @@ content column (window minus rail minus horizontal padding). Tokens are named as
 
 ```
 ┌ header 64px (3px bottom rule) ─────────────────────────────────────────────────────────────────┐
-│ CUISLE │ [1 Saffron Mobile MOB] [2 Web & Checkout WEB] … [+]           Mon, 23rd of Nov     synced 2 min ago [↻ Resync] [Configure] │
+│ SYNC UP ▾ │ [1 Saffron Mobile MOB] [2 Web & Checkout WEB] … [+]           Mon, 23rd of Nov     synced 2 min ago [↻ Resync] [Configure] │
 ├ rail ─┬ main (scrolls) ───────────────────────────────────────────────────────────────────────────┤
 │ Whole │ title row (pinned)                                                                        │
 │ board │ axis row (pinned)                                                                          │
@@ -35,7 +35,9 @@ content column (window minus rail minus horizontal padding). Tokens are named as
 ```
 
 ### 2.1 Header
-- **Wordmark:** "CUISLE", 20px bold caps, tracking `--font-tracking-wordmark`. Then a 2×24 rule, then the tabs (§4).
+- **Mode dropdown** (replaced the "CUISLE" wordmark, §17.1): the current mode, "SYNC UP" or "HISTORY", in the wordmark's
+  type (20px bold caps, tracking `--font-tracking-wordmark`) with a chevron; a menu-variant Combobox. Then a 2×24 rule,
+  then the tabs (§4).
 - **Date:** stands alone, centred in the free space between the tabs and the right cluster (flexible spacers on both sides).
 - **Right cluster, in order:** the sync status, then **Find** (§15), then Resync, then **Update** (only when a newer
   release is available), then Configure.
@@ -368,6 +370,7 @@ if those sections start below the fold.
 | `−` / `_` | Zoom out one step | Same |
 | `0` | Reset zoom to 100% | Same; `1`–`9` stay the standup digits |
 | `⌘` / `Ctrl` + `+` `=` `−` `0` | The same, and always swallowed (`preventDefault`) so the webview never page-zooms | Handled before the modifier early-return, like `⌘K` |
+| `H` | History mode (§17) on the person on screen (else the remembered one, else the first speaker) | |
 | `1`–`9` | Switch standup by position | |
 | `R` / `Shift+R` | Resync incremental / full | |
 | `⌘K` / `Ctrl+K` | Open the command palette with the ticket finder (§15). Works everywhere: standup, Configure, in a field, and over the ticket modal (Esc then returns to the modal). Pressing it again closes it | |
@@ -378,7 +381,8 @@ if those sections start below the fold.
 | `Esc` | Close popover or menu. In Configure with no popup open, the same as Done. | |
 | `Enter` | On a focused ticket, open the ticket modal (§14) | `O` in the modal opens Jira |
 
-Global keys are ignored while focus is in an `input`, `textarea` or `[role=combobox]`.
+Global keys are ignored while focus is in an `input`, `textarea` or `[role=combobox]`. History mode's own keys are in
+§17.6.
 
 ## 9. Configure
 
@@ -940,3 +944,77 @@ getting bigger. Designed with Chris (2026-11-25); mockups `design/mockups/zoom-*
   *compact* ↔ *tight* rows) at 4× CPU throttle, inside the 50 ms budget (`tests/perf/zoom.spec.ts`, which asserts the two
   levels really lay out differently).
 
+## 17. History mode (F16, ADR 0017)
+
+One person's tickets over a rolling week, month, quarter or year. Mockups: `design/mockups/history/` (round two; the
+packed layout C was dropped). A lazy chunk (`views/history/`, `layout/history.ts`, `state/history.ts`).
+
+### 17.1 Mode dropdown and header
+- The top left of the standup and History headers is the mode dropdown: **SYNC UP** (the standup screen) or **HISTORY**,
+  each option with a one-line description and its key (`S`, `H`). Configure keeps its own "CUISLE │ Configure" header.
+- In History the header keeps the tabs (they switch the standup and stay in History) and the date. The status reads
+  "Searching Jira…" (then "· issues 3/5" while hydrating), "71 from the MOB board · 2 min ago" (or "from all of Jira"),
+  "showing what is local" before the first search of a period, and, failed, "offline · showing what was stored" (alert).
+  **Refresh** (`R`) replaces Resync and runs the search again at once.
+
+### 17.2 Frame
+- Rail: **People**: the standup's included speakers in speaking order, plus the shown person when they are not one of
+  them, each with the count their stored search for this period and scope shows (no number when never searched: the rail
+  never searches). Full rail only: a "+ Anyone…" field (the assignable-users search, a Jira-backed combobox) and the key
+  hints.
+- Title row: the person's name, then Week | Month | Quarter | Year (a Segmented), then `‹` the period `›` ("25 Oct –
+  23 Nov 2026"; across a year end both years). `›` is disabled on the period ending today; at most 50 periods back.
+- Bar: the counts ("71 tickets · 50 done · 14 still open · 7 handed off"), then View (Timeline | Journal) and Scope
+  ("MOB board" | "All of Jira").
+- Empty period: "Nothing was Iris's in this period on this board." (or "…in this period." for all of Jira); while the
+  first search runs: "Searching Jira for Iris's tickets…".
+
+### 17.3 Timeline
+- Columns: type icon, key, title (30% of the free width, 160–420px, the first to give way), the track (at least 240px),
+  and the outcome chip (104px): "open 22d" (filled), "done 16 Dec", "→ SW" (handed on; "→ nobody" when left unassigned).
+- Groups with 3px rules: **Still open**, **Done**, **Handed off**, each by when the person first had the ticket in the
+  period. Done rows' titles are muted.
+- The track draws the ticket's lanes inside the period in lane colours (custom lanes by hue); the parts someone else (or
+  nobody) had are hatched with their initials; never the Done lane: a 3px tick marks when it was finished. Backdrop:
+  grid lines at every axis unit (darker for majors), weekend shading on day axes when the standup shades weekends, and
+  the today line on the period ending today.
+- Axis: days (week, month), Mondays (quarter) or month starts (year). Labels thin out to what fits: majors (Mondays on a
+  day axis, January as "Jan 2026") first, then left to right, never touching; every unit keeps its grid line.
+- Density: rows 38, 32 or 28px, the roomiest at which every row fits; else 28px and the list scrolls with the more bar
+  ("Scroll for more · N below"). Nothing is hidden (invariant 1).
+- Hover (title) and the row's accessible description: the time in each lane in the period and how it ended ("In Progress
+  4d · In Review 2d · QA 1d; done 16 Dec").
+
+### 17.4 Journal
+- Newest first, one band per day (week, month), Monday-started week (quarter) or calendar month (year): the label ("Wed 2
+  Dec", "Week of 23 Nov", "November 2026") and "N finished · N started", then the cards in as many 260px+ columns as fit.
+- A card per event: **Started** (first move past To Do while theirs), **Finished** (into Done while theirs), **Handed to
+  SW**, **From NA** (picked up), **Assigned** (from unassigned, after creation). A ticket created already assigned is no
+  event. The card: the event and its date, type icon, key and title, and a small bar of the ticket's lanes in the period.
+- Runs of empty bands fold into one quiet line ("Mon 16 Nov – Tue 17 Nov · Nothing for Iris"). The more bar as above.
+
+### 17.5 Landing and network (invariant 2)
+- Every landing on a person, period, step or scope paints at once from what is stored (`HistoryService.Person`, local),
+  then runs the full search (`HistoryService.Fetch`) after a 300ms debounce; a newer landing cancels the older search and
+  drops its reply. Refresh searches at once. The View toggle, the rail and the ticket modal never search.
+- Choices are remembered per standup (person, period, view, scope); the step back is not.
+
+### 17.7 Save PNG
+- In the Timeline, a **Save PNG** button in the bar draws the whole Timeline as one image: the person's name, the counts
+  ("173 tickets · 150 done · 18 still open · 5 handed off") and the period and scope above it, then the axis and every
+  row of every group, not only what fits the window. Drawn on a canvas at 2× from the view model in the current theme's
+  tokens (`views/history/timelineImage.ts`, in History's lazy chunk), 1100–1800px wide like the screen.
+- `HistoryService.SaveImage` writes it to Downloads as "Iris Calloway – Year, 24 Nov 2025 – 23 Nov 2026.png" (adding
+  " (2)" rather than overwriting) and opens it with the OS default app; a toast names the file. Local only.
+
+### 17.6 Keys (History)
+| Key | Action |
+|---|---|
+| `S` | Back to Sync up, on the person History showed when they speak in this standup, else the whole board |
+| `↑` / `↓` | Previous / next person in the rail |
+| `W` `M` `Q` `Y` | Week, month, quarter, year (back to the period ending today) |
+| `[` / `]` | One period earlier / later |
+| `V` | Timeline ⇄ Journal |
+| `R` | Refresh (the full search again) |
+| `←` `→`, `1`–`9`, `,`, `/`, `?`, `⌘K`/`T` | As on the standup screen |
+| `Enter` / click | Open the ticket modal; `J`/`K` step in the screen's order (Timeline rows, or Journal cards newest first) |

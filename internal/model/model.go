@@ -83,6 +83,7 @@ func DefaultLaneLabel(lane string) string {
 const (
 	RoleBoard   = "board"
 	RoleBacklog = "backlog"
+	RoleHistory = "history" // a History search (never membership; Scan fetches ids and updated only)
 )
 
 // UnassignedID is the pseudo speaker id for unassigned tickets.
@@ -503,4 +504,40 @@ func (c EffectiveConfig) HasLane(lane string) bool {
 		}
 	}
 	return false
+}
+
+// PersonHistorySnapshot is what view.BuildPersonHistory consumes (History mode, docs/features/history/PLAN.md):
+// every local ticket that may have been the person's in the period, with its full status and assignee history.
+// Produced by cache.LoadPersonHistoryTx. The builder applies the exact rule; the loader may over-select.
+type PersonHistorySnapshot struct {
+	StandupID      int64
+	Config         EffectiveConfig
+	AccountID      string
+	Scope          string    // board|site
+	Period         string    // week|month|quarter|year
+	Offset         int       // 0 = ending today
+	FromDay, ToDay string    // local YYYY-MM-DD, inclusive
+	From, To       time.Time // local midnight of FromDay, and of the day after ToDay; Location() is the viewer's zone
+	Now            time.Time
+	Issues         []HistoryIssue
+	People         map[string]Person // by AccountID
+	Statuses       map[string]Status // by status id
+	Fetch          HistoryFetchRecord
+	Shown          map[string]int // the stored count per account for this standup, scope, period and days (the rail)
+	IssueURLPrefix string
+}
+
+// HistoryIssue is one candidate ticket with its whole status and assignee history (oldest first).
+type HistoryIssue struct {
+	LocalID  int64
+	Issue    Issue
+	TypeKind string
+	Status   []StatusChange
+	Assignee []AssigneeChange
+}
+
+// HistoryFetchRecord is the stored History search for exactly this period and scope. FetchedAt zero = never.
+type HistoryFetchRecord struct {
+	FetchedAt              time.Time
+	Total, Hydrated, Shown int
 }

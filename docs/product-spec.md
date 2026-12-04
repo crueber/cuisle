@@ -271,12 +271,28 @@ IDs are referenced from the roadmap and tests.
   - Nothing scrolls sideways at any of the nine levels; axe is clean in both themes; a zoom step paints inside the switch
     budget; no network, no `StandupView` change.
 
+### F16. History mode: one person's tickets over a period (ADR 0017; ux-spec §17)
+- The top-left mode dropdown (it replaced the `CUISLE` wordmark) switches between **SYNC UP**, the standup screen, and
+  **HISTORY**: one person's tickets over a rolling **week, month, quarter or year** (ending today; `‹ ›` step back).
+- Two views behind a toggle: **Timeline** (one row per ticket, its lanes drawn across the period, grouped Still open /
+  Done / Handed off; the parts someone else had are hatched) and **Journal** (what happened, newest first, per day, week
+  or month: Started, Finished, Handed to, From). Every ticket opens the ticket modal; `J`/`K` follow the screen.
+- A ticket counts when the person was its assignee at some point in the period while it was not done.
+- **Scope:** the standup's board by default; **All of Jira** only when the user switches to it.
+- **Synced like everything else, searched in full every time:** each landing on a person, period or scope runs the whole
+  Jira search, then fetches only the tickets that are new or changed. The tickets are kept (record tables) but never join
+  a standup. The View toggle never searches; the rail shows a count only for people already searched.
+- **AC:** the year search for a person stores their year of work and leaves every standup view unchanged; a second
+  search hydrates nothing when nothing changed; a site search never leaks into the board view; Person (the local build)
+  makes no request; nothing scrolls sideways and the window never scrolls at five sizes, both styles and Large text.
+
 ### F9. Display and accessibility
 - **Theme:** Light / Dark / System (default System). **Style:** Cuisle / Jira (default Cuisle). Jira matches Jira
   Cloud's colours and type in either theme. **Text size:** Standard / Large (TV), which scales the whole UI.
 - Full keyboard operation.
   - `⌘K`/`Ctrl+K` or `T` opens the command palette (F14),
-    ←/→ speakers, `B` whole board, `G` group the board by Assignee or Status, `+` `-` `0` zoom (F15), `1`–`9` standups, `R` resync, `?` key legend, `/` focus the standup switcher, `,` opens
+    ←/→ speakers, `B` whole board, `G` group the board by Assignee or Status, `+` `-` `0` zoom (F15), `H` History and
+    `S` back to Sync up (F16), `1`–`9` standups, `R` resync, `?` key legend, `/` focus the standup switcher, `,` opens
     Configure, `Esc` closes popups.
   - Global keys are ignored while typing.
 - WCAG 2.2 AA contrast for text, 44px minimum hit targets for primary controls, real buttons, inputs and labels, and
@@ -288,7 +304,7 @@ IDs are referenced from the roadmap and tests.
 - Mobile and tablet layouts; web or hosted version; multi-user sync of settings.
 - OAuth 2.0 (3LO) and scoped API tokens. Data Center or Server Jira.
 - Direct forge integrations (Forgejo/GitHub). Code activity comes only via Jira's dev panel.
-- The History view UI, range exports, and sinks other than File (JSON). The schema, interfaces and outbox are in v1;
+- The "standup as of a date" history view (History mode, F16, is one person over a period), range exports, and sinks other than File (JSON). The schema, interfaces and outbox are in v1;
   the adapters and UI come later.
 - Telemetry and crash upload. (Auto-update was added 2026-11-24, ADR 0016: a daily check of the download channel, no telemetry.)
 - Timers or "time per speaker" (a candidate for v1.x).

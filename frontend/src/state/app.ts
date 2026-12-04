@@ -1,5 +1,6 @@
 // FROZEN SIGNATURES (architecture §4.3). Implementation: WP-15. Module-level signals; no providers.
 import { batch, computed, signal } from "@preact/signals";
+import { seedHistoryPrefs } from "./history";
 import { api } from "../api/index";
 import type { Bootstrap, BuildInfo, Connection, StandupTab, Style, Theme, TextSize } from "../api/types";
 import { enqueue } from "./save";
@@ -32,6 +33,7 @@ export function initFromBoot(boot: Bootstrap): void {
     syncStatus.value = new Map(boot.sync.map((st) => [st.standupId, st]));
     seedBoardGroups(boot.ui?.boardGroup);
     seedZooms(boot.ui?.zoom);
+    seedHistoryPrefs(boot.ui?.history);
     applyAppearance(themeOf(s), textSizeOf(s), styleOf(s));
     route.value = initialRoute(boot);
   });

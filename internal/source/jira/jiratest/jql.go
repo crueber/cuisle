@@ -1,17 +1,21 @@
 package jiratest
 
 import (
+	"sort"
 	"strings"
 	"time"
 )
 
 // JQL is a parsed query of the supported subset: filter = N, sprint in (…), sprint in openSprints(),
 // sprint is EMPTY, sprint not in openSprints(), status in (…) (ids or quoted names), id in (…), updated >= -Nd,
-// AND/OR/NOT/() and ORDER BY Rank [ASC|DESC].
+// assignee WAS "<account id>" [DURING (startOfDay([-Nd]), endOfDay([-Nd]))] and statusCategory != <name> (History
+// mode), AND/OR/NOT/() and
+// ORDER BY Rank|updated [ASC|DESC].
 type JQL struct {
-	root        node
-	OrderByRank bool
-	Desc        bool
+	root           node
+	OrderByRank    bool
+	OrderByUpdated bool
+	Desc           bool
 }
 
 type node interface {
@@ -37,10 +41,14 @@ func ParseJQL(s string) (*JQL, error) {
 		if !p.acceptKeyword("BY") {
 			return nil, p.unexpected()
 		}
-		if !p.acceptKeyword("RANK") {
-			return nil, jqlError(p.peek().pos, "only ORDER BY Rank is supported")
+		switch {
+		case p.acceptKeyword("RANK"):
+			q.OrderByRank = true
+		case p.acceptKeyword("UPDATED"):
+			q.OrderByUpdated = true
+		default:
+			return nil, jqlError(p.peek().pos, "only ORDER BY Rank or updated is supported")
 		}
-		q.OrderByRank = true
 		switch {
 		case p.acceptKeyword("ASC"):
 		case p.acceptKeyword("DESC"):
@@ -136,6 +144,83 @@ type updatedNode struct{ days int }
 func (n updatedNode) eval(ds *Dataset, is *DSIssue) bool {
 	threshold := ds.Now.Add(-time.Duration(n.days) * 24 * time.Hour)
 	return !is.Updated.Before(threshold)
+}
+
+// statusCategoryNode is `statusCategory = <name>` (used negated: `statusCategory != Done`). Jira's category names map to
+// the fake's keys: "to do" → new, "in progress" → indeterminate, "done" → done.
+type statusCategoryNode struct{ name string }
+
+func (n statusCategoryNode) eval(ds *Dataset, is *DSIssue) bool {
+	want := map[string]string{"to do": "new", "new": "new", "in progress": "indeterminate", "indeterminate": "indeterminate", "done": "done"}[n.name]
+	for _, s := range ds.Statuses {
+		if s.ID == is.StatusID {
+			return s.Category == want
+		}
+	}
+	return false
+}
+
+// assigneeWasNode is `assignee WAS "<id>"` with an optional DURING (startOfDay(-Nd), endOfDay(-Md)): true when the
+// issue's assignee was that account at any instant of the interval (or ever, without DURING), the current value
+// included, as Jira's WAS operator reads the changelog. Days count back from the dataset's local today.
+type assigneeWasNode struct {
+	account          string
+	during           bool
+	fromDays, toDays int // startOfDay(-fromDays) … endOfDay(-toDays)
+}
+
+func (n assigneeWasNode) eval(ds *Dataset, is *DSIssue) bool {
+	var changes []DSChange
+	for _, c := range is.Changelog {
+		if c.FieldID == "assignee" {
+			changes = append(changes, c)
+		}
+	}
+	sort.SliceStable(changes, func(a, b int) bool { return changes[a].At.Before(changes[b].At) })
+	if !n.during {
+		if is.Assignee == n.account {
+			return true
+		}
+		for _, c := range changes {
+			if c.From == n.account || c.To == n.account {
+				return true
+			}
+		}
+		return false
+	}
+	loc := ds.Loc
+	if loc == nil {
+		loc = time.Local
+	}
+	today := ds.Now.In(loc)
+	dayStart := func(ago int) time.Time {
+		d := today.AddDate(0, 0, -ago)
+		return time.Date(d.Year(), d.Month(), d.Day(), 0, 0, 0, 0, loc)
+	}
+	from, to := dayStart(n.fromDays), dayStart(n.toDays).AddDate(0, 0, 1).Add(-time.Millisecond)
+	if is.Created.After(to) {
+		return false
+	}
+	// the value at the start of the interval: the last change at or before it, else the first change's "from", else now
+	at := is.Assignee
+	if len(changes) > 0 {
+		at = changes[0].From
+		for _, c := range changes {
+			if c.At.After(from) {
+				break
+			}
+			at = c.To
+		}
+	}
+	if at == n.account {
+		return true
+	}
+	for _, c := range changes {
+		if !c.At.Before(from) && !c.At.After(to) && c.To == n.account {
+			return true
+		}
+	}
+	return false
 }
 
 // ── lookups ─────────────────────────────────────────────────────────────────────────────────────

@@ -20,6 +20,7 @@ const (
 	tokComma
 	tokEq
 	tokGte
+	tokNeq
 )
 
 type jqlToken struct {
@@ -68,6 +69,13 @@ func lexJQL(s string) ([]jqlToken, error) {
 			kind := map[byte]jqlTokKind{'(': tokLParen, ')': tokRParen, ',': tokComma, '=': tokEq}[c]
 			out = append(out, jqlToken{kind: kind, text: string(c), raw: string(c), pos: i})
 			i++
+		case c == '!':
+			if i+1 < len(s) && s[i+1] == '=' {
+				out = append(out, jqlToken{kind: tokNeq, text: "!=", raw: "!=", pos: i})
+				i += 2
+				continue
+			}
+			return nil, jqlError(i, "expected '!='")
 		case c == '>':
 			if i+1 < len(s) && s[i+1] == '=' {
 				out = append(out, jqlToken{kind: tokGte, text: ">=", raw: ">=", pos: i})
@@ -269,9 +277,72 @@ func (p *jqlParser) parseClause() (node, error) {
 			return nil, err
 		}
 		return updatedNode{d.num}, nil
+	case "assignee":
+		return p.parseAssigneeWas()
+	case "statuscategory":
+		if _, err := p.expect(tokNeq, "'!='"); err != nil {
+			return nil, err
+		}
+		t := p.peek()
+		if t.kind != tokIdent && t.kind != tokString {
+			return nil, p.unexpected0("a status category such as Done")
+		}
+		p.advance()
+		return notNode{statusCategoryNode{name: strings.ToLower(t.text)}}, nil
 	default:
 		return nil, jqlError(field.pos, "field %s is not supported", field.raw)
 	}
+}
+
+// parseAssigneeWas parses `WAS "<account id>" [DURING (startOfDay([-Nd]), endOfDay([-Nd]))]` after "assignee".
+func (p *jqlParser) parseAssigneeWas() (node, error) {
+	if !p.acceptKeyword("WAS") {
+		return nil, p.unexpected0("WAS after assignee")
+	}
+	acc, err := p.expect(tokString, "a quoted account id")
+	if err != nil {
+		return nil, err
+	}
+	n := assigneeWasNode{account: acc.text}
+	if !p.acceptKeyword("DURING") {
+		return n, nil
+	}
+	if _, err := p.expect(tokLParen, "'('"); err != nil {
+		return nil, err
+	}
+	if n.fromDays, err = p.parseDayFunc("startOfDay"); err != nil {
+		return nil, err
+	}
+	if _, err := p.expect(tokComma, "','"); err != nil {
+		return nil, err
+	}
+	if n.toDays, err = p.parseDayFunc("endOfDay"); err != nil {
+		return nil, err
+	}
+	if _, err := p.expect(tokRParen, "')'"); err != nil {
+		return nil, err
+	}
+	n.during = true
+	return n, nil
+}
+
+// parseDayFunc parses fn() or fn(-Nd) and returns N (0 = today).
+func (p *jqlParser) parseDayFunc(fn string) (int, error) {
+	if !p.acceptKeyword(fn) {
+		return 0, p.unexpected0(fn + "()")
+	}
+	if _, err := p.expect(tokLParen, "'('"); err != nil {
+		return 0, err
+	}
+	days := 0
+	if t := p.peek(); t.kind == tokDuration {
+		p.advance()
+		days = t.num
+	}
+	if _, err := p.expect(tokRParen, "')'"); err != nil {
+		return 0, err
+	}
+	return days, nil
 }
 
 func (p *jqlParser) parseSprintClause() (node, error) {

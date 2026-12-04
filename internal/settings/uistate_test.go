@@ -292,3 +292,33 @@ func TestUIState_DoesNotBumpStandupRev(t *testing.T) {
 		t.Error("navigation state is not standup config; rev must not change")
 	}
 }
+
+// History choices (docs/features/history/PLAN.md): per standup, partial patches keep the other fields, the defaults
+// come from the columns, and a bad value applies nothing.
+func TestUIState_HistoryChoicesPerStandup(t *testing.T) {
+	e := newW16(t)
+	ids := e.createN(2)
+	e.setUI(UIStatePatch{StandupID: w16p(ids[0]), History: &HistoryUIPatch{Person: w16p("u-iris"), Period: w16p("year")}})
+	e.setUI(UIStatePatch{StandupID: w16p(ids[0]), History: &HistoryUIPatch{View: w16p("journal")}})
+	e.setUI(UIStatePatch{StandupID: w16p(ids[1]), History: &HistoryUIPatch{Scope: w16p("site")}})
+	st := e.uiState()
+	if got := st.History[ids[0]]; got != (HistoryUI{Person: "u-iris", Period: "year", View: "journal", Scope: "board"}) {
+		t.Errorf("standup 1 history = %+v", got)
+	}
+	if got := st.History[ids[1]]; got != (HistoryUI{Person: "", Period: "month", View: "timeline", Scope: "site"}) {
+		t.Errorf("standup 2 history = %+v (defaults besides the scope)", got)
+	}
+	for _, bad := range []UIStatePatch{
+		{StandupID: w16p(ids[0]), History: &HistoryUIPatch{Period: w16p("fortnight")}},
+		{StandupID: w16p(ids[0]), History: &HistoryUIPatch{View: w16p("grid")}},
+		{StandupID: w16p(ids[0]), History: &HistoryUIPatch{Scope: w16p("galaxy")}},
+		{History: &HistoryUIPatch{Period: w16p("week")}},
+	} {
+		if err := e.s.SetUIState(e.ctx, bad); !apperr.Is(err, apperr.Validation) {
+			t.Errorf("SetUIState(%+v) = %v, want validation", bad.History, err)
+		}
+	}
+	if got := e.uiState().History[ids[0]]; got.Period != "year" {
+		t.Errorf("a refused patch changed the period: %+v", got)
+	}
+}

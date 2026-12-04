@@ -367,6 +367,25 @@ one attempt only, so an action is never sent twice):
 | network failure before a response | `offline` | "Can't reach Jira" |
 | network failure **after** the request was sent | `timeout` | "Jira didn't answer — checking…" then a refresh decides whether the change landed |
 
+### 2.16 History search (History mode, ADR 0017) — `POST /rest/api/3/search/jql`
+`Source.PlanHistory` (optional `source.HistoryPlanner`) builds one query for a person and a rolling period, `N` = the
+local days back to the period's first day plus one (for Jira's own midnight), `M` = the days back to its last day:
+
+```
+[filter = {F} AND] assignee WAS "<accountId>" DURING (startOfDay(-Nd), endOfDay([-Md]))
+  AND (updated >= -Nd OR statusCategory != Done) [AND ({K})] [AND ({X})] ORDER BY updated DESC
+```
+
+- Board scope keeps the standup's filter `{F}`, kanban sub-query `{K}` and extra filter `{X}`; **All of Jira** drops all
+  three and is only ever sent after the user switched to it.
+- `WAS` also matches a ticket finished long ago and still assigned to the person; `updated >= -Nd` (anything worked on in
+  the period was updated in or after it) and `statusCategory != Done` (an idle open ticket still counts) keep the result
+  near the period without losing either. The core filters exactly (ux-spec §17).
+- Scanned like §2.8's scan with role `history`: `fields: ["updated"]`, never the Development field, every page.
+  Hydrate (§2.8), changelog (§2.9) and comments (§2.10) run only for issues that are new or whose `updated` changed.
+- **UAT (cannot be proven on the fake):** that `/search/jql` accepts `WAS … DURING` with `startOfDay(-Nd)` /
+  `endOfDay(-Md)`, and that an All-of-Jira search without a project bound is accepted on the site.
+
 ## 3. Request policy
 
 | Condition | Handling |
@@ -713,10 +732,15 @@ client — pagination tokens, 429 handling, decoding — is what gets exercised.
   `done→Done`); `ev[i]` of 1 or 2 → that many commits on day `i−27`; `ev[i] == 3` → one PR event that day; `cm[i]` true →
   one comment that day; `bl`/`blD` → `flaggedDays: [[-(blD−1), 0]]`; `a` → user id; `backlog[]` → backlog issues in rank
   order (array order = rank). `people[]` → users.
+- **Archive** (`Options.Archive`, on under `--fake-jira` and in the History tests): a deterministic year of finished
+  tickets for every assignee on the MOB and WEB boards (some handed on or picked up mid-way), plus a few WEB tickets for
+  Iris, so History has something to find and All of Jira finds more than the board. Every archived ticket is done, in no
+  sprint and last updated more than 15 days ago, so no standup query (§2.8) ever returns one.
 - **Behaviour implemented**: Basic-auth check (any email, token `fake-token`; anything else → 401); project and board
   search with `query`/`name` filtering; board configuration; active sprint; `search/jql` with a **small JQL subset**
-  sufficient for §2.8 (`filter =`, `sprint in`, `sprint is EMPTY`, `openSprints()`, `status in`, `id in`, `updated >=`,
-  `AND/OR/()`, `ORDER BY Rank`), `fields` projection, `nextPageToken` paging (opaque base64 offsets), `approximate-count`;
+  sufficient for §2.8 and §2.16 (`filter =`, `sprint in`, `sprint is EMPTY`, `openSprints()`, `status in`, `id in`,
+  `updated >=`, `assignee WAS "<id>" [DURING (startOfDay(-Nd), endOfDay([-Md]))]` read from the changelog,
+  `statusCategory != <name>`, `AND/OR/NOT/()`, `ORDER BY Rank` or `updated`), `fields` projection, `nextPageToken` paging (opaque base64 offsets), `approximate-count`;
   `changelog/bulkfetch` with `fieldIds`; issue comments; dev-status summary/detail (instance type `GitHub`);
   assignable user search; `jql/parse` (accepts anything the subset parses).
 - **Development summary field (§2.2, §2.11)**: `/field` lists "Development" (`customfield_10000`, `…:devsummarycf`) and every

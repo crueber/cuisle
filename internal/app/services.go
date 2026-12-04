@@ -229,7 +229,8 @@ func (s *StandupService) View(ctx context.Context, standupID int64) (out view.St
 	return s.d.buildView(ctx, standupID)
 }
 
-// HistoryService is a PLACEHOLDER: bound, no v1 UI, returns not_implemented until the history milestone.
+// HistoryService serves History mode (Person and Fetch, services_history.go). Range and ViewAsOf are placeholders for
+// the later "standup as of a date" view (product-spec F11) and return not_implemented.
 type HistoryService struct{ d *Deps }
 
 func (s *HistoryService) Range(ctx context.Context, standupID int64) (HistoryRange, error) {

@@ -38,6 +38,8 @@ type Deps struct {
 	Now        func() time.Time
 	Media      media.Cache             // attachment cache (ADR 0015); nil = no media cache (originals never stored)
 	OpenFile   func(path string) error // opens a file with the OS default app (OpenAttachment); nil = unsupported
+	// Downloads is where History's saved images go (HistoryService.SaveImage); "" = the user's ~/Downloads.
+	Downloads string
 	Updater    *update.Updater         // auto-update (ADR 0016); nil = this build never checks
 
 	// Ticket modal state (WP-T9): per-issue write locks, the Refresh cooldown, the last network verdict and the

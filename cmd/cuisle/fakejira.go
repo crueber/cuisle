@@ -36,7 +36,7 @@ func startFakeJira(spec, addr string) (*jiratest.Server, *jiratest.Fixture, erro
 	if err != nil {
 		return nil, nil, fmt.Errorf("fake jira fixture: %w", err)
 	}
-	opts, err := jiratest.ParseFaults(os.Getenv("CUISLE_FAKE_FAULTS"), jiratest.Options{Now: time.Now(), Loc: time.Local, Addr: addr})
+	opts, err := jiratest.ParseFaults(os.Getenv("CUISLE_FAKE_FAULTS"), jiratest.Options{Now: time.Now(), Loc: time.Local, Addr: addr, Archive: true})
 	if err != nil {
 		return nil, nil, fmt.Errorf("CUISLE_FAKE_FAULTS: %w", err)
 	}

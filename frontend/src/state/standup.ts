@@ -26,7 +26,7 @@ export interface BoardLane {
 
 export const currentView: ReadonlySignal<StandupView | null> = computed(() => {
   const r = route.value;
-  if (r.view !== "standup" && r.view !== "configure") return null;
+  if (r.view !== "standup" && r.view !== "history" && r.view !== "configure") return null;
   if (r.standupId === null) return null;
   return views.value.get(r.standupId) ?? null;
 });
@@ -244,11 +244,16 @@ export async function switchStandup(standupId: number): Promise<void> {
   const cached = views.value.get(standupId);
   const tab = standups.value.find((t) => t.id === standupId);
   const stale = !cached || staleViews.value.has(standupId) || (tab !== undefined && cached.rev < tab.rev);
-  navigate({
-    view: "standup",
-    standupId,
-    person: cached ? keepPerson(cached, prev) : prev,
-  });
+  // In History the tabs switch the standup and stay in History (state/history picks the person there).
+  if (r.view === "history") {
+    navigate({ view: "history", standupId, person: cached ? keepPerson(cached, r.person) : r.person });
+  } else {
+    navigate({
+      view: "standup",
+      standupId,
+      person: cached ? keepPerson(cached, prev) : prev,
+    });
+  }
   if (!stale) return;
   loadingView.value = true;
   try {

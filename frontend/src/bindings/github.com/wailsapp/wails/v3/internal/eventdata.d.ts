@@ -14,6 +14,9 @@ import type * as sync$0 from "../../../../crueber/cuisle/internal/sync/models.js
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import type * as update$0 from "../../../../crueber/cuisle/internal/update/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import type * as view$0 from "../../../../crueber/cuisle/internal/view/models.js";
 
 declare module "@wailsio/runtime" {
     namespace Events {
@@ -21,6 +24,7 @@ declare module "@wailsio/runtime" {
             "connection:auth": sync$0.ConnectionAuth;
             "data:changed": sync$0.DataChanged;
             "day:rolled": app$0.DayRolled;
+            "history:progress": view$0.HistoryProgress;
             "media:ready": sync$0.MediaReady;
             "sink:delivered": app$0.SinkDelivered;
             "sink:failed": app$0.SinkFailed;

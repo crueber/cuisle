@@ -120,7 +120,25 @@ type UIState struct {
 	LastPerson    map[int64]string `json:"lastPerson"`    // standup id → accountId|"unassigned"|"" (whole board)
 	BoardGroup    map[int64]string `json:"boardGroup"`    // standup id → assignee|status; absent = assignee (F13)
 	Zoom          map[int64]int    `json:"zoom"`          // standup id → percent (ZoomLevels); absent = 100 (F15)
-	Window        *WindowState     `json:"window"`        // nil = never saved
+	// History is what History mode shows for each standup when you come back to it (absent = the defaults below).
+	History map[int64]HistoryUI `json:"history"`
+	Window  *WindowState        `json:"window"` // nil = never saved
+}
+
+// HistoryUI is one standup's History choices (standup_ui_state.history_*; docs/features/history/PLAN.md).
+type HistoryUI struct {
+	Person string `json:"person"` // accountId; "" = the first speaker
+	Period string `json:"period"` // week|month|quarter|year (default month)
+	View   string `json:"view"`   // timeline|journal (default timeline)
+	Scope  string `json:"scope"`  // board|site (default board)
+}
+
+// HistoryUIPatch changes some of a standup's History choices.
+type HistoryUIPatch struct {
+	Person *string `json:"person,omitempty"`
+	Period *string `json:"period,omitempty"`
+	View   *string `json:"view,omitempty"`
+	Scope  *string `json:"scope,omitempty"`
 }
 
 // Whole-board grouping values (standup_ui_state.board_group).
@@ -151,8 +169,9 @@ type UIStatePatch struct {
 	StandupID     *int64       `json:"standupId,omitempty"`
 	LastPerson    *string      `json:"lastPerson,omitempty"`
 	BoardGroup    *string      `json:"boardGroup,omitempty"`
-	Zoom          *int         `json:"zoom,omitempty"`
-	Window        *WindowState `json:"window,omitempty"`
+	Zoom          *int            `json:"zoom,omitempty"`
+	History       *HistoryUIPatch `json:"history,omitempty"`
+	Window        *WindowState    `json:"window,omitempty"`
 }
 
 // App setting keys and defaults (architecture.md §6.4).

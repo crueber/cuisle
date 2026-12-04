@@ -94,6 +94,14 @@ func (s *Server) matchingIssues(q *JQL) []*DSIssue {
 			out = append(out, is)
 		}
 	}
+	if q.OrderByUpdated {
+		sort.SliceStable(out, func(a, b int) bool {
+			if q.Desc {
+				return out[a].Updated.After(out[b].Updated)
+			}
+			return out[a].Updated.Before(out[b].Updated)
+		})
+	}
 	if q.OrderByRank {
 		sort.SliceStable(out, func(a, b int) bool {
 			if q.Desc {

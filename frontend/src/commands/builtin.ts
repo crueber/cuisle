@@ -10,6 +10,7 @@ import { selectPerson, setBoardGroup, switchStandup } from "../state/standup";
 import { cancelSync, startSync } from "../state/sync";
 import { resetZoom, zoomBy, zoomOf, ZOOM_DEFAULT, ZOOM_STEPS } from "../state/zoom";
 import { refreshTicket } from "../state/ticket";
+import { goHistory, goSyncUp } from "../state/history";
 import { keyLegendOpen, showToast } from "../state/ui";
 import { checkError, checkNow, updateAvailable, updateDialogOpen, updateStatus } from "../state/update";
 import { openIssueKey } from "../views/ticket/TicketModal.util";
@@ -175,6 +176,27 @@ export const BUILTIN: Command[] = [
     shortcut: "B",
     available: (c) => (c.onStandup ? (c.onBoard ? "already here" : true) : "open a standup first"),
     run: () => selectPerson(null),
+  },
+  {
+    id: "nav.history",
+    title: "History",
+    category: "Navigate",
+    icon: "board",
+    keywords: ["past", "timeline", "journal", "trace", "year", "quarter", "month", "week"],
+    detail: () => "One person's tickets over a week, month, quarter or year",
+    shortcut: "H",
+    available: (c) => (c.route.view === "history" ? "already here" : c.standupId !== null ? true : "open a standup first"),
+    run: () => goHistory(),
+  },
+  {
+    id: "nav.syncup",
+    title: "Sync up",
+    category: "Navigate",
+    icon: "person",
+    keywords: ["standup", "today", "back"],
+    shortcut: "S",
+    available: (c) => (c.route.view === "history" ? true : "already here"),
+    run: () => goSyncUp(),
   },
   {
     id: "nav.person",

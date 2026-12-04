@@ -7,7 +7,7 @@
 import type { Api } from "./index";
 import { AppError, type ErrorCode } from "./errors";
 import { createMemoryBus, type EventBus, type EventMap, type EventName } from "./events";
-import { FIXTURE_APP, FIXTURE_CATALOG, FIXTURE_CONFIGS, FIXTURE_TICKETS, FIXTURE_TICKETS_HANDBUILT, FIXTURE_VIEWS } from "./mock-fixtures";
+import { FIXTURE_APP, FIXTURE_CATALOG, FIXTURE_CONFIGS, FIXTURE_TICKETS, FIXTURE_TICKETS_HANDBUILT, FIXTURE_HISTORY, FIXTURE_VIEWS } from "./mock-fixtures";
 import { idleSync, laneInfos, refreshView, viewOptions } from "./mock-views";
 import { findHits, toHit, type Cand } from "./mock-find";
 import * as lanesMock from "./mock-lanes";
@@ -372,6 +372,58 @@ export function createMockApi(given?: MockOptions): MockApi {
       can: { transition: true, assign: true, flag: true, comment: true, reason: "" },
       warnings: [],
     };
+  }
+  // ── History mode ──
+  const historyFetched = new Map<string, number>();
+  const historyShown = new Map<string, number>();
+  const historyKey = (sid: number, acc: string, period: string, offset: number, scope: string): string =>
+    `${sid}|${acc}|${period}|${offset}|${scope}`;
+  function historyOf(sid: number, acc: string, period: T.HistoryPeriod, offset: number, scope: T.HistoryScope): T.PersonHistoryView {
+    const view = findView(sid);
+    const base = FIXTURE_HISTORY[scope === "site" && period === "quarter" ? "quarter_site" : period];
+    if (!base || !acc || acc === "unassigned") throw new AppError("validation", "Pick someone to show their history.", "", false, "person");
+    const v = clone(base);
+    v.standupId = sid;
+    v.scope = scope;
+    v.offset = offset;
+    v.boardName = view.boardName;
+    if (offset > 0) {
+      const shift = offset * { week: 7, month: 30, quarter: 91, year: 365 }[period] * 86_400_000;
+      v.fromMs -= shift;
+      v.toMs -= shift;
+      for (const t of v.ticks) t.at -= shift;
+      for (const b of v.journal) {
+        b.from -= shift;
+        b.to -= shift;
+      }
+      const fmt = (ms: number, year: boolean) =>
+        new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "UTC" });
+      v.label = `${fmt(v.fromMs, false)} – ${fmt(v.toMs - 86_400_000, true)}`;
+    }
+    if (!(sid === 1 && acc === "iris" && offset === 0)) {
+      v.rows = [];
+      for (const b of v.journal) {
+        b.events = [];
+        b.finished = 0;
+        b.started = 0;
+      }
+      v.counts = { tickets: 0, done: 0, open: 0, handed: 0 };
+    }
+    const speakers = view.speakers.filter((sp) => sp.included && !sp.unassigned);
+    const shown = (id: string): number => historyShown.get(historyKey(sid, id, period, offset, scope)) ?? -1;
+    const named = (id: string): T.HistoryPerson => {
+      const sp = speakers.find((x) => x.id === id);
+      const u = userRef(id);
+      const name = sp?.name ?? u.name;
+      return { id, name, first: name.split(" ")[0] ?? name, initials: sp?.initials ?? u.initials, speaker: sp !== undefined, count: shown(id) };
+    };
+    v.people = speakers.map((sp) => named(sp.id));
+    if (!speakers.some((sp) => sp.id === acc)) v.people.push(named(acc));
+    for (const p of v.people) if (p.id === acc) p.count = v.rows.length;
+    v.person = { ...named(acc), count: v.rows.length };
+    const at = historyFetched.get(historyKey(sid, acc, period, offset, scope)) ?? 0;
+    v.fetch = at > 0 ? { ...v.fetch, fetchedAt: at } : { fetchedAt: 0, total: 0, hydrated: 0 };
+    return v;
   }
   function findTicket(standupId: number, issueId: number): T.TicketDetail {
     let t = tickets.get(issueId);
@@ -1140,9 +1192,26 @@ export function createMockApi(given?: MockOptions): MockApi {
     },
 
     history: {
-      // v1 placeholder: bound and registered, but not implemented until the history milestone (architecture §3.2).
+      // The "standup as of a date" placeholders (product-spec F11), not implemented.
       range: (standupId) => run<T.HistoryRange>("history.range", [standupId], notYet),
       viewAsOf: (standupId, date) => run<T.StandupView>("history.viewAsOf", [standupId, date], notYet),
+      // History mode: Iris on MOB is the Go golden per period; anyone else, and earlier periods, show an empty period.
+      person: (standupId, acc, period, offset, scope) =>
+        run<T.PersonHistoryView>("history.person", [standupId, acc, period, offset, scope], () => historyOf(standupId, acc, period, offset, scope)),
+      saveImage: (name, png) =>
+        run<string>("history.saveImage", [name, png], () => {
+          if (!/^(data:image\/png;base64,)?iVBORw0KGgo/.test(png)) throw new AppError("validation", "That is not a PNG image.", "", false, "image");
+          return `/Users/you/Downloads/${name}.png`;
+        }),
+      fetch: (standupId, acc, period, offset, scope) =>
+        run<T.PersonHistoryView>("history.fetch", [standupId, acc, period, offset, scope], () => {
+          const key = historyKey(standupId, acc, period, offset, scope);
+          bus.emit("history:progress", { standupId, person: acc, phase: "search", done: 0, total: 0 });
+          historyFetched.set(key, Date.now());
+          const v = historyOf(standupId, acc, period, offset, scope);
+          historyShown.set(key, v.rows.length);
+          return historyOf(standupId, acc, period, offset, scope);
+        }),
     },
     update: {
       status: () => run<T.UpdateStatus>("update.status", [], updateNow),

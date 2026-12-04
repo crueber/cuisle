@@ -1,0 +1,1260 @@
+{
+  "standupId": 1,
+  "person": {
+    "id": "u-iris",
+    "name": "Iris Calloway",
+    "first": "Iris",
+    "initials": "IC",
+    "speaker": true,
+    "count": 20
+  },
+  "period": "week",
+  "offset": 0,
+  "scope": "board",
+  "boardName": "MOB board",
+  "from": "2026-11-17",
+  "to": "2026-11-23",
+  "fromMs": 1794895200000,
+  "toMs": 1795500000000,
+  "nowMs": 1795447800000,
+  "label": "17 Nov – 23 Nov 2026",
+  "resolution": "day",
+  "ticks": [
+    {
+      "at": 1794895200000,
+      "label": "Tue 17",
+      "major": false,
+      "weekend": false
+    },
+    {
+      "at": 1794981600000,
+      "label": "Wed 18",
+      "major": false,
+      "weekend": false
+    },
+    {
+      "at": 1795068000000,
+      "label": "Thu 19",
+      "major": false,
+      "weekend": false
+    },
+    {
+      "at": 1795154400000,
+      "label": "Fri 20",
+      "major": false,
+      "weekend": false
+    },
+    {
+      "at": 1795240800000,
+      "label": "Sat 21",
+      "major": false,
+      "weekend": true
+    },
+    {
+      "at": 1795327200000,
+      "label": "Sun 22",
+      "major": false,
+      "weekend": true
+    },
+    {
+      "at": 1795413600000,
+      "label": "Mon 23",
+      "major": true,
+      "weekend": false
+    }
+  ],
+  "lanes": [
+    {
+      "lane": "qa",
+      "label": "QA",
+      "defaultLabel": "QA",
+      "kind": "working",
+      "custom": false,
+      "hue": 0,
+      "limitDays": 3,
+      "columns": [
+        "QA"
+      ]
+    },
+    {
+      "lane": "review",
+      "label": "In Review",
+      "defaultLabel": "In Review",
+      "kind": "working",
+      "custom": false,
+      "hue": 0,
+      "limitDays": 2,
+      "columns": [
+        "Code Review"
+      ]
+    },
+    {
+      "lane": "prog",
+      "label": "In Progress",
+      "defaultLabel": "In Progress",
+      "kind": "working",
+      "custom": false,
+      "hue": 0,
+      "limitDays": 5,
+      "columns": [
+        "In Progress"
+      ]
+    },
+    {
+      "lane": "todo",
+      "label": "To Do",
+      "defaultLabel": "To Do",
+      "kind": "working",
+      "custom": false,
+      "hue": 0,
+      "limitDays": 10,
+      "columns": [
+        "To Do"
+      ]
+    },
+    {
+      "lane": "done",
+      "label": "Done",
+      "defaultLabel": "Done",
+      "kind": "done",
+      "custom": false,
+      "hue": 0,
+      "limitDays": 0,
+      "columns": [
+        "Done"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "issueId": 1,
+      "key": "MOB-1390",
+      "summary": "Swipe to check off items on the shopping list",
+      "type": "story",
+      "lane": "qa",
+      "statusName": "QA",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 12,
+      "segments": [
+        {
+          "lane": "prog",
+          "from": 1794895200000,
+          "to": 1795017600000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "review",
+          "from": 1795017600000,
+          "to": 1795276800000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "qa",
+          "from": 1795276800000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 122400000
+        },
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 259200000
+        },
+        {
+          "lane": "qa",
+          "label": "QA",
+          "ms": 171000000
+        }
+      ]
+    },
+    {
+      "issueId": 2,
+      "key": "MOB-1399",
+      "summary": "Recipe card crops the hero photo on small phones",
+      "type": "bug",
+      "lane": "qa",
+      "statusName": "QA",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 7,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1794895200000,
+          "to": 1795017600000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "prog",
+          "from": 1795017600000,
+          "to": 1795363200000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "review",
+          "from": 1795363200000,
+          "to": 1795446960000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "qa",
+          "from": 1795446960000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 122400000
+        },
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 345600000
+        },
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 83760000
+        },
+        {
+          "lane": "qa",
+          "label": "QA",
+          "ms": 840000
+        }
+      ]
+    },
+    {
+      "issueId": 3,
+      "key": "MOB-1407",
+      "summary": "Offline mode for saved recipes",
+      "type": "task",
+      "lane": "qa",
+      "statusName": "QA",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 14,
+      "segments": [
+        {
+          "lane": "qa",
+          "from": 1794895200000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "qa",
+          "label": "QA",
+          "ms": 552600000
+        }
+      ]
+    },
+    {
+      "issueId": 4,
+      "key": "MOB-1411",
+      "summary": "Scale ingredient amounts when servings change",
+      "type": "story",
+      "lane": "review",
+      "statusName": "Code Review",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 7,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1794895200000,
+          "to": 1795104000000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "prog",
+          "from": 1795104000000,
+          "to": 1795446960000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "review",
+          "from": 1795446960000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 208800000
+        },
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 342960000
+        },
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 840000
+        }
+      ]
+    },
+    {
+      "issueId": 5,
+      "key": "MOB-1413",
+      "summary": "Pantry scanner misreads barcodes in low light",
+      "type": "bug",
+      "lane": "review",
+      "statusName": "Code Review",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 8,
+      "segments": [
+        {
+          "lane": "prog",
+          "from": 1794895200000,
+          "to": 1795363200000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "review",
+          "from": 1795363200000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 468000000
+        },
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 84600000
+        }
+      ]
+    },
+    {
+      "issueId": 6,
+      "key": "MOB-1414",
+      "summary": "Defrost reminder for tomorrow's planned meal",
+      "type": "task",
+      "lane": "review",
+      "statusName": "Code Review",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 12,
+      "segments": [
+        {
+          "lane": "review",
+          "from": 1794895200000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 552600000
+        }
+      ]
+    },
+    {
+      "issueId": 7,
+      "key": "MOB-1421",
+      "summary": "Unit toggle between metric and US cups",
+      "type": "story",
+      "lane": "prog",
+      "statusName": "In Progress",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 7,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1794895200000,
+          "to": 1795276800000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "prog",
+          "from": 1795276800000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 381600000
+        },
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 171000000
+        }
+      ]
+    },
+    {
+      "issueId": 8,
+      "key": "MOB-1428",
+      "summary": "Cooking mode keeps the screen awake",
+      "type": "story",
+      "lane": "prog",
+      "statusName": "In Progress",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 7,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1794895200000,
+          "to": 1795104000000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "prog",
+          "from": 1795104000000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 208800000
+        },
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 343800000
+        }
+      ]
+    },
+    {
+      "issueId": 9,
+      "key": "MOB-1429",
+      "summary": "Share a recipe as a link with a preview image",
+      "type": "bug",
+      "lane": "prog",
+      "statusName": "In Progress",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 7,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1794895200000,
+          "to": 1795017600000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "prog",
+          "from": 1795017600000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 122400000
+        },
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 430200000
+        }
+      ]
+    },
+    {
+      "issueId": 10,
+      "key": "MOB-1431",
+      "summary": "Search filters for vegan, gluten-free and halal",
+      "type": "spike",
+      "lane": "prog",
+      "statusName": "In Progress",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 7,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1794895200000,
+          "to": 1795104000000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "prog",
+          "from": 1795104000000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 208800000
+        },
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 343800000
+        }
+      ]
+    },
+    {
+      "issueId": 14,
+      "key": "MOB-1456",
+      "summary": "Onboarding: pick the cuisines you like",
+      "type": "task",
+      "lane": "todo",
+      "statusName": "To Do",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 7,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1794895200000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 552600000
+        }
+      ]
+    },
+    {
+      "issueId": 11,
+      "key": "MOB-1436",
+      "summary": "Timer survives backgrounding on Android",
+      "type": "task",
+      "lane": "prog",
+      "statusName": "In Progress",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1795014000000,
+      "openDays": 6,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1795014000000,
+          "to": 1795276800000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "prog",
+          "from": 1795276800000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 262800000
+        },
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 171000000
+        }
+      ]
+    },
+    {
+      "issueId": 12,
+      "key": "MOB-1440",
+      "summary": "Drag meals between days in the planner",
+      "type": "story",
+      "lane": "todo",
+      "statusName": "To Do",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1795100400000,
+      "openDays": 5,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1795100400000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 347400000
+        }
+      ]
+    },
+    {
+      "issueId": 13,
+      "key": "MOB-1448",
+      "summary": "Favourites lose their sort order after sync",
+      "type": "bug",
+      "lane": "todo",
+      "statusName": "To Do",
+      "outcome": "open",
+      "doneAt": 0,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1795359600000,
+      "openDays": 2,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1795359600000,
+          "to": 1795447800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 88200000
+        }
+      ]
+    },
+    {
+      "issueId": 15,
+      "key": "MOB-1464",
+      "summary": "Dark mode contrast on ingredient checkboxes",
+      "type": "story",
+      "lane": "done",
+      "statusName": "Done",
+      "outcome": "done",
+      "doneAt": 1795190400000,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 0,
+      "segments": [
+        {
+          "lane": "review",
+          "from": 1794895200000,
+          "to": 1795017600000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "qa",
+          "from": 1795017600000,
+          "to": 1795190400000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 122400000
+        },
+        {
+          "lane": "qa",
+          "label": "QA",
+          "ms": 172800000
+        }
+      ]
+    },
+    {
+      "issueId": 16,
+      "key": "MOB-1473",
+      "summary": "Voice \"next step\" command in cooking mode",
+      "type": "bug",
+      "lane": "done",
+      "statusName": "Done",
+      "outcome": "done",
+      "doneAt": 1795276800000,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 0,
+      "segments": [
+        {
+          "lane": "review",
+          "from": 1794895200000,
+          "to": 1795017600000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "qa",
+          "from": 1795017600000,
+          "to": 1795276800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 122400000
+        },
+        {
+          "lane": "qa",
+          "label": "QA",
+          "ms": 259200000
+        }
+      ]
+    },
+    {
+      "issueId": 17,
+      "key": "MOB-1481",
+      "summary": "Crash when rotating during video playback",
+      "type": "task",
+      "lane": "done",
+      "statusName": "Done",
+      "outcome": "done",
+      "doneAt": 1795446960000,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 0,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1794895200000,
+          "to": 1795017600000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "prog",
+          "from": 1795017600000,
+          "to": 1795190400000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "review",
+          "from": 1795190400000,
+          "to": 1795363200000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "qa",
+          "from": 1795363200000,
+          "to": 1795446960000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 122400000
+        },
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 172800000
+        },
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 172800000
+        },
+        {
+          "lane": "qa",
+          "label": "QA",
+          "ms": 83760000
+        }
+      ]
+    },
+    {
+      "issueId": 18,
+      "key": "MOB-1486",
+      "summary": "Personal notes on a saved recipe",
+      "type": "story",
+      "lane": "done",
+      "statusName": "Done",
+      "outcome": "done",
+      "doneAt": 1795363200000,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 0,
+      "segments": [
+        {
+          "lane": "prog",
+          "from": 1794895200000,
+          "to": 1795017600000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "review",
+          "from": 1795017600000,
+          "to": 1795104000000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "qa",
+          "from": 1795104000000,
+          "to": 1795363200000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 122400000
+        },
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 86400000
+        },
+        {
+          "lane": "qa",
+          "label": "QA",
+          "ms": 259200000
+        }
+      ]
+    },
+    {
+      "issueId": 19,
+      "key": "MOB-1490",
+      "summary": "Nutrition panel rounds fibre down to zero",
+      "type": "bug",
+      "lane": "done",
+      "statusName": "Done",
+      "outcome": "done",
+      "doneAt": 1795104000000,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 0,
+      "segments": [
+        {
+          "lane": "qa",
+          "from": 1794895200000,
+          "to": 1795104000000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "qa",
+          "label": "QA",
+          "ms": 208800000
+        }
+      ]
+    },
+    {
+      "issueId": 20,
+      "key": "MOB-1497",
+      "summary": "Export the weekly plan to a calendar",
+      "type": "task",
+      "lane": "done",
+      "statusName": "Done",
+      "outcome": "done",
+      "doneAt": 1795276800000,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1794895200000,
+      "openDays": 0,
+      "segments": [
+        {
+          "lane": "prog",
+          "from": 1794895200000,
+          "to": 1794931200000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "review",
+          "from": 1794931200000,
+          "to": 1795190400000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "qa",
+          "from": 1795190400000,
+          "to": 1795276800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 36000000
+        },
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 259200000
+        },
+        {
+          "lane": "qa",
+          "label": "QA",
+          "ms": 86400000
+        }
+      ]
+    }
+  ],
+  "journal": [
+    {
+      "from": 1795413600000,
+      "to": 1795500000000,
+      "label": "Mon 23 Nov",
+      "finished": 1,
+      "started": 0,
+      "events": [
+        {
+          "at": 1795446960000,
+          "kind": "finished",
+          "row": 16,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        }
+      ]
+    },
+    {
+      "from": 1795327200000,
+      "to": 1795413600000,
+      "label": "Sun 22 Nov",
+      "finished": 1,
+      "started": 0,
+      "events": [
+        {
+          "at": 1795363200000,
+          "kind": "finished",
+          "row": 17,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        }
+      ]
+    },
+    {
+      "from": 1795240800000,
+      "to": 1795327200000,
+      "label": "Sat 21 Nov",
+      "finished": 2,
+      "started": 2,
+      "events": [
+        {
+          "at": 1795276800000,
+          "kind": "started",
+          "row": 6,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        },
+        {
+          "at": 1795276800000,
+          "kind": "started",
+          "row": 11,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        },
+        {
+          "at": 1795276800000,
+          "kind": "finished",
+          "row": 15,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        },
+        {
+          "at": 1795276800000,
+          "kind": "finished",
+          "row": 19,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        }
+      ]
+    },
+    {
+      "from": 1795154400000,
+      "to": 1795240800000,
+      "label": "Fri 20 Nov",
+      "finished": 1,
+      "started": 0,
+      "events": [
+        {
+          "at": 1795190400000,
+          "kind": "finished",
+          "row": 14,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        }
+      ]
+    },
+    {
+      "from": 1795068000000,
+      "to": 1795154400000,
+      "label": "Thu 19 Nov",
+      "finished": 1,
+      "started": 3,
+      "events": [
+        {
+          "at": 1795104000000,
+          "kind": "started",
+          "row": 3,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        },
+        {
+          "at": 1795104000000,
+          "kind": "started",
+          "row": 7,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        },
+        {
+          "at": 1795104000000,
+          "kind": "started",
+          "row": 9,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        },
+        {
+          "at": 1795104000000,
+          "kind": "finished",
+          "row": 18,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        }
+      ]
+    },
+    {
+      "from": 1794981600000,
+      "to": 1795068000000,
+      "label": "Wed 18 Nov",
+      "finished": 0,
+      "started": 3,
+      "events": [
+        {
+          "at": 1795017600000,
+          "kind": "started",
+          "row": 1,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        },
+        {
+          "at": 1795017600000,
+          "kind": "started",
+          "row": 8,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        },
+        {
+          "at": 1795017600000,
+          "kind": "started",
+          "row": 16,
+          "other": "",
+          "otherName": "",
+          "otherInitials": ""
+        }
+      ]
+    },
+    {
+      "from": 1794895200000,
+      "to": 1794981600000,
+      "label": "Tue 17 Nov",
+      "finished": 0,
+      "started": 0,
+      "events": []
+    }
+  ],
+  "counts": {
+    "tickets": 20,
+    "done": 6,
+    "open": 14,
+    "handed": 0
+  },
+  "people": [
+    {
+      "id": "u-iris",
+      "name": "Iris Calloway",
+      "first": "Iris",
+      "initials": "IC",
+      "speaker": true,
+      "count": 20
+    },
+    {
+      "id": "u-silas",
+      "name": "Silas Marchetti",
+      "first": "Silas",
+      "initials": "SM",
+      "speaker": true,
+      "count": -1
+    },
+    {
+      "id": "u-noor",
+      "name": "Noor Abadi",
+      "first": "Noor",
+      "initials": "NA",
+      "speaker": true,
+      "count": -1
+    },
+    {
+      "id": "u-otto",
+      "name": "Otto Brandt",
+      "first": "Otto",
+      "initials": "OB",
+      "speaker": true,
+      "count": -1
+    },
+    {
+      "id": "u-amara",
+      "name": "Amara Osei",
+      "first": "Amara",
+      "initials": "AO",
+      "speaker": true,
+      "count": -1
+    },
+    {
+      "id": "u-jonas",
+      "name": "Jonas Reyes",
+      "first": "Jonas",
+      "initials": "JR",
+      "speaker": true,
+      "count": -1
+    },
+    {
+      "id": "u-wren",
+      "name": "Wren Kowalski",
+      "first": "Wren",
+      "initials": "WK",
+      "speaker": true,
+      "count": -1
+    }
+  ],
+  "fetch": {
+    "fetchedAt": 1795447800000,
+    "total": 20,
+    "hydrated": 0
+  },
+  "issueUrlPrefix": "https://fake-jira.test/browse/"
+}

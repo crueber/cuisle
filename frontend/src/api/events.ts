@@ -16,6 +16,7 @@ export interface EventMap {
   "media:ready": T.MediaReady;
   "sync:throttled": T.SyncThrottled;
   "update:status": T.UpdateStatus;
+  "history:progress": T.HistoryProgress;
 }
 export type EventName = keyof EventMap;
 

@@ -4,7 +4,7 @@
 // State comes from the real signals (state/app, route, standup, sync); the api facade is a hand-built fake.
 //
 // SPEC-NOTE: DOM HOOKS used by this file:
-//   - Root:        <header> (role "banner") containing the wordmark text "CUISLE" (any case).
+//   - Root:        <header> (role "banner") opening with the mode dropdown (a menu Combobox named "Mode: Sync up"; ux-spec §17.1).
 //   - Resync:      a <button> named exactly "Resync (R)". Its `title` contains the sync label text ("synced 2 min ago", ...)
 //                  so the label is still reachable when `vw < 1700` hides it.
 //   - Sync label:  an element whose own text is the status string. data-alert="true" for the offline string, "false" for
@@ -129,11 +129,13 @@ const flush = () => act(async () => { await vi.advanceTimersByTimeAsync(0); });
 const resyncBtn = () => screen.getByRole("button", { name: "Resync (R)" });
 
 describe("Header frame", () => {
-  it("shows the CUISLE wordmark in a banner landmark", () => {
+  it("opens with the mode dropdown in a banner landmark: SYNC UP on the standup screen (it replaced the CUISLE wordmark)", () => {
     setup();
     render(<Header vw={1920} />);
     expect(screen.getByRole("banner")).toBeTruthy();
-    expect(screen.getByText(/^cuisle$/i)).toBeTruthy();
+    const mode = screen.getByRole("button", { name: /^Mode: Sync up/ });
+    expect(mode.getAttribute("aria-haspopup")).toBe("listbox");
+    expect(screen.queryByText(/^cuisle$/i)).toBeNull();
   });
 
   it("gives Tabs only the configured standups (drafts are not tabs) and the current standup as active", () => {

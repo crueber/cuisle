@@ -185,6 +185,196 @@ export interface FilterCheck {
 }
 
 /**
+ * HistoryBucket is one Journal band.
+ */
+export interface HistoryBucket {
+    "from": number;
+    "to": number;
+
+    /**
+     * "Wed 2 Dec", "Week of 23 Nov", "November 2026"
+     */
+    "label": string;
+    "finished": number;
+    "started": number;
+
+    /**
+     * newest first
+     */
+    "events": HistoryEvent[] | null;
+}
+
+/**
+ * HistoryCounts are the title's numbers.
+ */
+export interface HistoryCounts {
+    "tickets": number;
+    "done": number;
+    "open": number;
+    "handed": number;
+}
+
+/**
+ * HistoryEvent is one Journal card. Row indexes PersonHistoryView.Rows.
+ */
+export interface HistoryEvent {
+    "at": number;
+
+    /**
+     * started|finished|handed|received|assigned
+     */
+    "kind": string;
+    "row": number;
+
+    /**
+     * Other is the other person of a hand-off: who it went to (handed) or came from (received); "" = unassigned.
+     */
+    "other": string;
+    "otherName": string;
+    "otherInitials": string;
+}
+
+/**
+ * HistoryFetch describes the stored search this view was built from. FetchedAt 0 = never fetched for exactly this
+ * period and scope: the view then shows what is already local, and says so.
+ */
+export interface HistoryFetch {
+    "fetchedAt": number;
+
+    /**
+     * issues the search returned
+     */
+    "total": number;
+
+    /**
+     * of those, fetched in full this time (new or changed)
+     */
+    "hydrated": number;
+}
+
+/**
+ * HistoryLaneTime is the time a ticket spent in one lane within the period.
+ */
+export interface HistoryLaneTime {
+    "lane": string;
+    "label": string;
+    "ms": number;
+}
+
+/**
+ * HistoryPerson is one person in the rail and the title. Count is the number of tickets their stored fetch for this
+ * period and scope shows; -1 = never fetched (the rail draws no number and never fetches for it).
+ */
+export interface HistoryPerson {
+    "id": string;
+    "name": string;
+    "first": string;
+    "initials": string;
+    "speaker": boolean;
+    "count": number;
+}
+
+/**
+ * HistoryProgress is the payload of the history:progress event while a fetch runs.
+ */
+export interface HistoryProgress {
+    "standupId": number;
+    "person": string;
+
+    /**
+     * search|issues|changelog|content|apply
+     */
+    "phase": string;
+    "done": number;
+    "total": number;
+}
+
+/**
+ * HistoryRow is one ticket on the Timeline.
+ */
+export interface HistoryRow {
+    /**
+     * opens the ticket modal
+     */
+    "issueId": number;
+    "key": string;
+    "summary": string;
+
+    /**
+     * story|bug|task|spike|subtask|epic|other
+     */
+    "type": string;
+
+    /**
+     * the lane it is in at the end of the period (or now)
+     */
+    "lane": string;
+    "statusName": string;
+
+    /**
+     * Outcome: "open" (still the person's and not done at the period's end), "done" (finished while theirs) or "handed"
+     * (someone else had it at the end, or finished it).
+     */
+    "outcome": string;
+
+    /**
+     * when it was finished (0 = not done by the period's end)
+     */
+    "doneAt": number;
+
+    /**
+     * HandedTo is who had it right after the person last did ("" with HandedToName "" = unassigned); outcome handed only.
+     */
+    "handedTo": string;
+    "handedToName": string;
+    "handedToInitials": string;
+
+    /**
+     * FirstAt is when the person first had it in the period (sort key); OpenDays counts local days from when they
+     * started it (or first had it) to the period's end, for an open ticket.
+     */
+    "firstAt": number;
+    "openDays": number;
+
+    /**
+     * clipped to the period; never the Done lane (DoneAt marks it)
+     */
+    "segments": HistorySegment[] | null;
+
+    /**
+     * time in each lane within the period, walk order (the tooltip)
+     */
+    "times": HistoryLaneTime[] | null;
+}
+
+/**
+ * HistorySegment is a stretch of one lane and one owner. Mine is false for the parts someone else (or nobody) had it:
+ * those are drawn hatched, with OwnerInitials.
+ */
+export interface HistorySegment {
+    "lane": string;
+    "from": number;
+    "to": number;
+    "mine": boolean;
+    "ownerInitials": string;
+}
+
+/**
+ * HistoryTick is one axis unit start: a local day, Monday or month 1st. Major ticks (Mondays on a day axis, January on
+ * a month axis) get a fuller label.
+ */
+export interface HistoryTick {
+    "at": number;
+    "label": string;
+    "major": boolean;
+
+    /**
+     * a Saturday or Sunday (day axis only; shaded when the standup shades weekends)
+     */
+    "weekend": boolean;
+}
+
+/**
  * IssueRefView is a compact reference to another issue (the parent).
  */
 export interface IssueRefView {
@@ -279,6 +469,80 @@ export interface Mention {
     "end": number;
     "accountId": string;
     "name": string;
+}
+
+/**
+ * PersonHistoryView is the History screen for one person, period and scope.
+ */
+export interface PersonHistoryView {
+    "standupId": number;
+    "person": HistoryPerson;
+
+    /**
+     * week|month|quarter|year
+     */
+    "period": string;
+
+    /**
+     * 0 = the period ending today; 1 = the one before it; …
+     */
+    "offset": number;
+
+    /**
+     * board|site
+     */
+    "scope": string;
+    "boardName": string;
+
+    /**
+     * From and To are the local days the period covers (YYYY-MM-DD, inclusive); FromMs and ToMs the instants that bound
+     * it (local midnight of From, local midnight after To). Label is the period as the title shows it.
+     */
+    "from": string;
+    "to": string;
+    "fromMs": number;
+    "toMs": number;
+
+    /**
+     * the build time (the today line); may be past ToMs for an earlier period
+     */
+    "nowMs": number;
+    "label": string;
+
+    /**
+     * Resolution is the axis unit: day (week, month), week (quarter) or month (year). Ticks carry every unit start in the
+     * period; TS picks which labels fit.
+     */
+    "resolution": string;
+    "ticks": HistoryTick[] | null;
+
+    /**
+     * the standup's lanes, walk order, with Done last (labels and colours)
+     */
+    "lanes": LaneInfo[] | null;
+
+    /**
+     * Still open, then Done, then Handed off; each by when the person first had it in the period
+     */
+    "rows": HistoryRow[] | null;
+
+    /**
+     * Journal is every bucket of the period, newest first (empty ones too): a day (week, month), a Monday-started week
+     * (quarter) or a calendar month (year).
+     */
+    "journal": HistoryBucket[] | null;
+    "counts": HistoryCounts;
+
+    /**
+     * the rail: the standup's speakers, plus the shown person when not one of them
+     */
+    "people": HistoryPerson[] | null;
+    "fetch": HistoryFetch;
+
+    /**
+     * IssueURLPrefix + key opens a ticket in the source.
+     */
+    "issueUrlPrefix": string;
 }
 
 /**

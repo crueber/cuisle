@@ -7,6 +7,7 @@ import type { Bootstrap } from "./api/types";
 import { initFromBoot } from "./state/app";
 import { installStandupEvents } from "./state/standup";
 import { installSyncEvents } from "./state/sync";
+import { installHistory } from "./state/history";
 import { installUpdateEvents, loadUpdateStatus } from "./state/update";
 import { installGlobalKeys } from "./keys";
 import { flushRecents, installRecents } from "./state/palette";
@@ -30,6 +31,7 @@ async function start() {
   initFromBoot(boot);
   installStandupEvents();
   installSyncEvents();
+  installHistory(); // History mode lands (local paint, then the full search) on every person, period or scope change
   installUpdateEvents();
   void loadUpdateStatus(); // local only; Go runs the daily check itself (ADR 0016)
   installGlobalKeys();

@@ -45,9 +45,13 @@ func Start(fx *Fixture, opts Options) (*Server, error) {
 	if err != nil {
 		return nil, fmt.Errorf("jiratest: listen: %w", err)
 	}
+	ds := Materialize(fx, opts.Now, opts.Loc)
+	if opts.Archive {
+		appendArchive(ds, opts.Loc)
+	}
 	s := &Server{
 		URL:    "http://" + ln.Addr().String(),
-		ds:     Materialize(fx, opts.Now, opts.Loc),
+		ds:     ds,
 		opts:   opts,
 		failed: map[string]int{},
 	}

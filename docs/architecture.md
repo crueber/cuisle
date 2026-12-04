@@ -275,6 +275,14 @@ type Source interface {
     AddComment(ctx context.Context, sourceID string, c model.NewComment) (commentID string, err error)
 }
 
+// Optional (History mode, ADR 0017): the core checks with a type assertion. The query is scanned with Role "history"
+// (ids and updated only, never the dev field) and is never membership.
+type HistoryPlanner interface { PlanHistory(in HistoryPlanInput) (Query, error) }
+type HistoryPlanInput struct {
+    Board model.BoardConfig; ExtraFilter string // board scope only
+    Site bool; AccountID string; FromDays, ToDays int // local days back from today the period covers
+}
+
 type PlanInput struct {
     Board model.BoardConfig; Scope string /* "sprint"|"board" */; ExtraFilter string
     ActiveSprints []model.Sprint; StatusLanes map[string]string /* status id → lane */; BacklogLimit int
@@ -519,7 +527,15 @@ func (s *SinkService) Send(ctx context.Context, sinkID int64, standupID int64, r
 func (s *SinkService) Outbox(ctx context.Context, sinkID int64, limit int) ([]OutboxItem, error)
 func (s *SinkService) Retry(ctx context.Context, outboxID int64) error
 
-// ── HistoryService (PLACEHOLDER: registered and bound, no v1 UI; returns `not_implemented` until the history milestone) ──
+// ── HistoryService. History mode (F16, ADR 0017; ux-spec §17): period week|month|quarter|year, offset 0..50 whole
+//    periods back, scope board|site. Person is local only; Fetch is the NETWORK call (invariant 2: an explicit landing or
+//    Refresh): the full search (Source.PlanHistory, Scan), the hydrate of new or changed issues and their apply (record
+//    tables, never membership), the scope record (history_fetch), then the rebuilt view. Emits history:progress; a
+//    re-hydrated live member also emits ticket:updated and data:changed. Cancelling the call aborts the requests. ──
+func (s *HistoryService) Person(ctx context.Context, standupID int64, accountID, period string, offset int, scope string) (view.PersonHistoryView, error)
+func (s *HistoryService) Fetch(ctx context.Context, standupID int64, accountID, period string, offset int, scope string) (view.PersonHistoryView, error)
+func (s *HistoryService) SaveImage(ctx context.Context, name, pngBase64 string) (string, error) // History's "Save PNG": a PNG only, written atomically to Deps.Downloads (default ~/Downloads) under a sanitised, never-overwriting name, then opened (Deps.OpenFile); returns the path. Local only
+// PLACEHOLDERS for the later "standup as of a date" view (F11); return `not_implemented`.
 func (s *HistoryService) Range(ctx context.Context, standupID int64) (HistoryRange, error)            // {From, To "YYYY-MM-DD"} from standup_sync_state.history_from
 func (s *HistoryService) ViewAsOf(ctx context.Context, standupID int64, date string) (StandupView, error) // = view.Build(history.LoadAsOf(id, endOfLocalDay(date)), same)
 
@@ -737,6 +753,7 @@ Emitted through the Wails event bus; JS subscribes via `Events.On(name, cb)` in 
 | `sink:failed` | `{outboxId, sinkId, standupId, kind, errorCode, errorMessage, attempts, willRetry}` (`willRetry` = will be retried on the next explicit trigger) | a delivery job gave up for now |
 | `day:rolled` | `{today}` | local midnight (single timer); UI re-requests the current view (and the update gate may run its daily check, ADR 0016) |
 | `update:status` | `update.Status` (see §3.2 UpdateService) | a check starts or ends, and each install phase or download-percent change |
+| `history:progress` | `view.HistoryProgress` `{standupId, person, phase, done, total}`; `phase` ∈ `search\|issues\|changelog\|comments\|content\|apply` | while a History search runs (§3.2 HistoryService.Fetch) |
 
 JS → Go uses bound methods only (no custom JS-emitted events).
 
@@ -1140,11 +1157,11 @@ Reference hardware: 2020-class laptop (M1 / 4-core x64, SSD). Dataset "L": 5 sta
 | Person switch (←/→) | ≤ 32 ms (two frames), no IPC | Playwright as above; also asserts zero facade calls | fail > 32 ms |
 | Configure field save: control → ack | ≤ 30 ms | `BenchmarkConfigUpdate` (real file DB) + e2e mark | fail if bench > 10 ms/op |
 | Combobox keystroke → filtered list (static, 500 options) | ≤ 16 ms | Playwright | fail > 32 ms |
-| JS bundle (entry chunk, gzip) | ≤ 80 KB (ADR 0014: 50 → 70 KB for F12 on 2026-11-23, → 80 KB on 2026-11-25). F14 gates the **entry** (`index-*.js`) apart from lazy chunks (`lazy-*.js`, ≤ 20 KB together; today only the command palette), which load on first use so cold start stays flat. The literal all-JS total would be 80.2 KB with the palette | `size-limit` on `frontend/dist/assets/index-*.js` and `lazy-*.js` | fail |
+| JS bundle (entry chunk, gzip) | ≤ 80 KB (ADR 0014: 50 → 70 KB for F12 on 2026-11-23, → 80 KB on 2026-11-25). F14 gates the **entry** (`index-*.js`, including the shared chunks the entry imports at startup) apart from lazy chunks (`lazy-*.js`, each a dynamic import's own chunk: the palette, History mode, the key legend, the Update dialog), ≤ 30 KB together (ADR 0014, 2026-12-03), which load on first use so cold start stays flat | `size-limit` on `frontend/dist/assets/index-*.js` and `lazy-*.js` | fail |
 | Ticket modal open: click/Enter → modal painted (fixture ticket with every ADF node, 7 comments, 5 attachments) | ≤ 100 ms, **zero network** | Playwright (mock mode, 4× CPU throttle, chunk prefetched); Go side `BenchmarkTicketDetail` | fail > 100 ms; bench fail > 25 ms/op; integration test asserts an empty fake-Jira request log |
 | Ticket step (`J`/`K`) → painted | ≤ 50 ms | Playwright | fail |
 | Light write: action → optimistic UI | ≤ 32 ms (the network round trip is not budgeted) | Playwright | fail |
-| CSS (entry, gzip) | ≤ 18 KB (ADR 0014 amendment, F12: 15.7 KB with the ticket modal mounted); lazy CSS (`lazy-*.css`, the palette) ≤ 3 KB | `size-limit` | fail |
+| CSS (entry, gzip) | ≤ 18 KB (ADR 0014 amendment, F12: 15.7 KB with the ticket modal mounted); lazy CSS (`lazy-*.css`: the palette, History mode, the Update dialog) ≤ 6 KB (ADR 0014, 2026-12-03) | `size-limit` | fail |
 | Fonts | ≤ 160 KB WOFF2 total | file-size check | fail |
 | Memory: Go heap steady state | ≤ 40 MB | `runtime.ReadMemStats` in `--bench-startup` after loading 5 views | fail > 60 MB |
 | Memory: total RSS incl. webview, steady | ≤ 300 MB | manual per release (Activity Monitor/Task Manager) | release checklist |

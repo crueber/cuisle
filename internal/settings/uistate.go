@@ -20,7 +20,8 @@ func (s *Store) UIState(ctx context.Context) (UIState, error) {
 		if err != nil {
 			return err
 		}
-		rows, err := tx.QueryContext(ctx, `SELECT standup_id, COALESCE(last_person, ''), board_group, zoom FROM standup_ui_state`)
+		rows, err := tx.QueryContext(ctx, `SELECT standup_id, COALESCE(last_person, ''), board_group, zoom,
+			COALESCE(history_person, ''), history_period, history_view, history_scope FROM standup_ui_state`)
 		if err != nil {
 			return dbErr(err)
 		}
@@ -28,16 +29,19 @@ func (s *Store) UIState(ctx context.Context) (UIState, error) {
 		st.LastPerson = map[int64]string{}
 		st.BoardGroup = map[int64]string{}
 		st.Zoom = map[int64]int{}
+		st.History = map[int64]HistoryUI{}
 		for rows.Next() {
 			var id int64
 			var who, group string
 			var zoom int
-			if err := rows.Scan(&id, &who, &group, &zoom); err != nil {
+			var h HistoryUI
+			if err := rows.Scan(&id, &who, &group, &zoom, &h.Person, &h.Period, &h.View, &h.Scope); err != nil {
 				return dbErr(err)
 			}
 			st.LastPerson[id] = who
 			st.BoardGroup[id] = group
 			st.Zoom[id] = zoom
+			st.History[id] = h
 		}
 		return dbErr(rows.Err())
 	})
@@ -94,6 +98,20 @@ func (s *Store) SetUIState(ctx context.Context, p UIStatePatch) error {
 		if p.Zoom != nil && !slices.Contains(ZoomLevels, *p.Zoom) {
 			return apperr.Validationf("zoom", "The zoom must be one of 70, 80, 90, 100, 110, 125, 150, 175 or 200 percent.")
 		}
+		if h := p.History; h != nil {
+			if p.StandupID == nil {
+				return apperr.Validationf("standupId", "History choices need the standup they belong to.")
+			}
+			if h.Period != nil && !slices.Contains([]string{"week", "month", "quarter", "year"}, *h.Period) {
+				return apperr.Validationf("history.period", "The period must be week, month, quarter or year.")
+			}
+			if h.View != nil && *h.View != "timeline" && *h.View != "journal" {
+				return apperr.Validationf("history.view", "The view must be timeline or journal.")
+			}
+			if h.Scope != nil && *h.Scope != "board" && *h.Scope != "site" {
+				return apperr.Validationf("history.scope", "The scope must be board or site.")
+			}
+		}
 		if p.LastStandupID != nil && *p.LastStandupID != 0 {
 			if err := requireStandupTx(ctx, tx, *p.LastStandupID, "lastStandupId"); err != nil {
 				return err
@@ -141,7 +159,7 @@ func (s *Store) SetUIState(ctx context.Context, p UIStatePatch) error {
 				return dbErr(err)
 			}
 		}
-		if p.StandupID != nil && (p.LastPerson != nil || p.BoardGroup != nil || p.Zoom != nil) {
+		if p.StandupID != nil && (p.LastPerson != nil || p.BoardGroup != nil || p.Zoom != nil || p.History != nil) {
 			cols := []string{"standup_id"}
 			vals := []string{"?"}
 			args := []any{*p.StandupID}
@@ -163,6 +181,25 @@ func (s *Store) SetUIState(ctx context.Context, p UIStatePatch) error {
 				vals = append(vals, "?")
 				args = append(args, *p.Zoom)
 				updates = append(updates, "zoom = excluded.zoom")
+			}
+			if h := p.History; h != nil {
+				set := func(col string, v *string, null bool) {
+					if v == nil {
+						return
+					}
+					cols = append(cols, col)
+					vals = append(vals, "?")
+					if null {
+						args = append(args, nullStr(*v))
+					} else {
+						args = append(args, *v)
+					}
+					updates = append(updates, col+" = excluded."+col)
+				}
+				set("history_person", h.Person, true)
+				set("history_period", h.Period, false)
+				set("history_view", h.View, false)
+				set("history_scope", h.Scope, false)
 			}
 			cols = append(cols, "updated_at")
 			vals = append(vals, "?")

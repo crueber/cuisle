@@ -22,6 +22,8 @@ const Palette = lazy(
   () => import("./views/palette/PaletteDialog").then((m) => m.PaletteDialog),
   () => closePalette(),
 );
+// History mode (ux-spec §17) is a screen of its own, opened from the mode dropdown: a lazy chunk with its own CSS.
+const HistoryScreen = lazy(() => import("./views/history/HistoryScreen").then((m) => m.HistoryScreen));
 const KeyLegend = lazy(
   () => import("./components/KeyLegend").then((m) => m.KeyLegend),
   () => {
@@ -31,7 +33,9 @@ const KeyLegend = lazy(
 
 /** "/" (ux-spec §8): open the switcher menu when the tabs collapsed to it, else focus the first tab. One-shot. */
 function openSwitcher(): void {
-  const nav = document.querySelector(".sf-tabs");
+  // The visible screen's tabs: in History the standup screen is still mounted (hidden), and its tabs come first.
+  const screen = route.value.view === "history" ? document.querySelector(".hs-screen") : document;
+  const nav = screen?.querySelector(".sf-tabs");
   if (!nav) return;
   if (nav.getAttribute("data-mode") === "menu") {
     nav.querySelector<HTMLElement>(".cbx-menu-btn")?.click();
@@ -125,7 +129,7 @@ export function App() {
 
   // The ticket modal is an overlay of the standup screen: leaving that screen (Configure, Connect) closes it.
   useEffect(() => {
-    if (r.view !== "standup" && ticketSession.peek() !== null) closeTicket();
+    if (r.view !== "standup" && r.view !== "history" && ticketSession.peek() !== null) closeTicket();
   }, [r.view]);
 
   useEffect(() => {
@@ -145,11 +149,12 @@ export function App() {
             <StandupScreen />
           </div>
           {r.view === "configure" && <ConfigureScreen />}
+          {r.view === "history" && <HistoryScreen />}
         </>
       )}
-      {r.view === "standup" ? <TicketModalHost /> : null}
+      {r.view === "standup" || r.view === "history" ? <TicketModalHost /> : null}
       <PaletteHost />
-      {r.view === "standup" ? <KeyLegendHost /> : null}
+      {r.view === "standup" || r.view === "history" ? <KeyLegendHost /> : null}
       <ToastStack />
     </>
   );

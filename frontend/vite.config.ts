@@ -20,7 +20,9 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         entryFileNames: "assets/index-[hash].js",
-        chunkFileNames: "assets/lazy-[name]-[hash].js",
+        // Only a real on-demand chunk (a dynamic import's entry) is "lazy-". A shared chunk Rollup splits out (jsx-runtime,
+        // signals, the facade…) is imported by the entry at startup, so it is named and budgeted as the entry.
+        chunkFileNames: (c) => (c.isDynamicEntry ? "assets/lazy-[name]-[hash].js" : "assets/index-[name]-[hash].js"),
         // The entry's CSS stays index-*.css; a lazy chunk's CSS becomes lazy-*.css.
         assetFileNames: (a) => (a.names.some((n) => n.endsWith(".css") && n !== "index.css") ? "assets/lazy-[name]-[hash][extname]" : "assets/[name]-[hash][extname]"),
       },

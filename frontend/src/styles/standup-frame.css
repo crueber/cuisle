@@ -69,6 +69,40 @@
   white-space: nowrap;
 }
 
+/* The mode dropdown (ux-spec §17.1): the wordmark's type on a borderless menu button. */
+.sf-mode .cbx-menu-btn {
+  gap: var(--space-2);
+  border-color: transparent;
+  background: none;
+  padding-inline: var(--space-2);
+  margin-left: calc(-1 * var(--space-2));
+}
+.sf-mode .cbx-popup {
+  min-width: calc(var(--scale) * 21rem);
+}
+.sf-mode__opt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--space-3);
+}
+.sf-mode__name {
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--font-tracking-tag);
+}
+.sf-mode__key {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-micro);
+}
+.sf-mode__desc {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-small);
+  color: var(--color-muted);
+}
+:is([data-active="true"], [aria-selected="true"]) > .sf-mode__opt > .sf-mode__desc {
+  color: inherit; /* the highlighted option's own ink: muted grey fails contrast on it */
+}
+
 .sf-header__rule {
   width: 2px;
   height: 24px;
