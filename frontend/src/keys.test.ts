@@ -352,6 +352,56 @@ describe("handleGlobalKey: resync, configure, legend, switcher", () => {
   });
 });
 
+describe("handleGlobalKey: U forces an update check (ADR 0016 Check now)", () => {
+  const withChannel = async () => {
+    const Up = await import("./state/update");
+    Up.updateStatus.value = { ...Up.NO_UPDATE, channel: "github", currentVersion: "0.8.0" };
+    return Up;
+  };
+
+  it("u and U check once, from the standup, History and Configure, and say the result", async () => {
+    await withChannel();
+    T.fake.update!.checkNow!.mockResolvedValue({ channel: "github", currentVersion: "0.8.0", available: null, phase: "idle" });
+    expect(press("u")).toBe(true);
+    await settle();
+    expect(T.fake.update!.checkNow).toHaveBeenCalledTimes(1);
+    expect(T.U.toasts.value.at(-1)?.message).toBe("You're up to date");
+    T.R.route.value = { view: "configure", standupId: 1 };
+    expect(press("U", { shift: true })).toBe(true);
+    await settle();
+    T.R.route.value = { view: "history", standupId: 1, person: "a" };
+    expect(press("u")).toBe(true);
+    await settle();
+    expect(T.fake.update!.checkNow).toHaveBeenCalledTimes(3);
+    expect(callsOtherThan(T.fake, ["update.checkNow", "standup.list", "sync.status", "history.person", "history.fetch"])).toEqual([]);
+  });
+
+  it("names a newer version when there is one", async () => {
+    await withChannel();
+    T.fake.update!.checkNow!.mockResolvedValue({ channel: "github", currentVersion: "0.8.0", available: { version: "v0.9.0" }, phase: "idle" });
+    press("u");
+    await settle();
+    expect(T.U.toasts.value.at(-1)?.message).toBe("Cuisle v0.9.0 is available");
+  });
+
+  it("a build without a channel never checks and says so", async () => {
+    press("u");
+    await settle();
+    expect(T.fake.update!.checkNow).not.toHaveBeenCalled();
+    expect(T.U.toasts.value.at(-1)?.message).toBe("This build doesn't check for updates");
+  });
+
+  it("is ignored while typing, and on Connect", async () => {
+    await withChannel();
+    const input = el("<input>");
+    expect(press("u", { target: input })).toBe(false);
+    T.R.route.value = { view: "connect" };
+    expect(press("u")).toBe(false);
+    await settle();
+    expect(T.fake.update!.checkNow).not.toHaveBeenCalled();
+  });
+});
+
 describe("handleGlobalKey: Escape", () => {
   it("closes_the_key_legend", () => {
     T.U.keyLegendOpen.value = true;

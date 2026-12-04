@@ -377,6 +377,7 @@ if those sections start below the fold.
 | `T` | Same as `⌘K`, when no field has focus (standup and Configure; not inside the ticket modal) | The palette owns every key while it is open |
 | `/` | Focus the standup switcher (opens the menu in menu mode, else the first tab) | Still the switcher; the palette's prefixes are `>`, `#`, `@` |
 | `,` | Open Configure | |
+| `U` | Check for updates now (ADR 0016 "Check now": ignores the once-a-day gate), with a toast: "Checking for updates…", then "You're up to date", "Cuisle v0.9.0 is available" or the error. A build without a channel says "This build doesn't check for updates" and sends nothing | Every screen but Connect; ignored while typing and behind the modal or palette |
 | `?` | Key legend popover (keys + pulse legend) | |
 | `Esc` | Close popover or menu. In Configure with no popup open, the same as Done. | |
 | `Enter` | On a focused ticket, open the ticket modal (§14) | `O` in the modal opens Jira |

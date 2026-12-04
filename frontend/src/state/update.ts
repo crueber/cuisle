@@ -5,6 +5,7 @@ import { api } from "../api/index";
 import { toAppError } from "../api/errors";
 import { on } from "../api/events";
 import type { UpdateStatus } from "../api/types";
+import { showToast } from "./ui";
 
 /** A build with no channel: no Update button, no checks (also the state before the first Status call returns). */
 export const NO_UPDATE: UpdateStatus = {
@@ -57,6 +58,25 @@ export async function checkNow(): Promise<void> {
   } finally {
     checkingNow.value = false;
   }
+}
+
+/** A forced check (the `U` key and the palette's "Check for updates"): ignores the once-a-day gate, then says what it
+ *  found in a toast. A build without a channel never checks and says so. */
+export async function checkForUpdates(): Promise<void> {
+  if (updateStatus.value.channel === "") {
+    showToast({ message: "This build doesn't check for updates", timeoutMs: 3500 });
+    return;
+  }
+  if (checkingNow.value) return;
+  showToast({ message: "Checking for updates…", timeoutMs: 2000 });
+  await checkNow();
+  const err = checkError.value;
+  if (err) {
+    showToast({ message: err, timeoutMs: 4000 });
+    return;
+  }
+  const v = updateStatus.value.available?.version;
+  showToast({ message: v ? `Cuisle ${v} is available` : "You're up to date", timeoutMs: 3500 });
 }
 
 /** Install and restart. Progress and failures arrive through update:status; a rejection is mirrored there too. */

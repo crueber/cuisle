@@ -92,7 +92,7 @@ scripts/               layercheck/, agent/check-ownership, publish-to-github.sh,
    - The daily update check (ADR 0016), at most one releases-list request per local calendar day (a 23:59 start
      check and the 00:00 rollover check are both allowed): app start when the last check is
      at least 24 h old, and the existing `day:rolled` local-midnight event when no check ran that day. Plus
-     **Check now** and **Install and restart**. Builds without a channel, the fake Jira and `--bench-startup` never
+     **Check now** (Configure, the palette, or `U`) and **Install and restart**. Builds without a channel, the fake Jira and `--bench-startup` never
      check (no updater is built); tests inject a fake releases client.
 3. **Autosave.** Every Configure control persists on change (text 400ms debounce). There's no Save button; **Done**
    returns.

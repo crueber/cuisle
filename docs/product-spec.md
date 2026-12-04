@@ -292,7 +292,7 @@ IDs are referenced from the roadmap and tests.
 - Full keyboard operation.
   - `⌘K`/`Ctrl+K` or `T` opens the command palette (F14),
     ←/→ speakers, `B` whole board, `G` group the board by Assignee or Status, `+` `-` `0` zoom (F15), `H` History and
-    `S` back to Sync up (F16), `1`–`9` standups, `R` resync, `?` key legend, `/` focus the standup switcher, `,` opens
+    `S` back to Sync up (F16), `1`–`9` standups, `R` resync, `U` check for updates now, `?` key legend, `/` focus the standup switcher, `,` opens
     Configure, `Esc` closes popups.
   - Global keys are ignored while typing.
 - WCAG 2.2 AA contrast for text, 44px minimum hit targets for primary controls, real buttons, inputs and labels, and

@@ -16,6 +16,7 @@ const KEYS: [string[], string][] = [
   [["R"], "Resync incremental, from Jira"],
   [["Shift+R"], "Resync full, from Jira"],
   [["⌘K", "T"], "Find a ticket or run a command"],
+  [["U"], "Check for updates now"],
   [["/"], "Focus the standup switcher"],
   [[","], "Open Configure"],
   [["?"], "Show this key legend"],

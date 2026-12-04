@@ -6,7 +6,7 @@ import { leaveConfigure } from "./state/config";
 import { keyLegendOpen, switcherOpen, undoLatestToast } from "./state/ui";
 import { tabStandups } from "./state/app";
 import { ticketSession } from "./state/ticket";
-import { updateDialogOpen } from "./state/update";
+import { checkForUpdates, updateDialogOpen } from "./state/update";
 import { closePalette, openPalette, paletteOpen } from "./state/palette";
 import { resetZoom, zoomBy } from "./state/zoom";
 import {
@@ -95,6 +95,12 @@ export function handleGlobalKey(e: KeyboardEvent): boolean {
       return true;
     }
     return false;
+  }
+
+  // U: a forced update check (ignores the once-a-day gate; ADR 0016 "Check now"), from any screen but Connect.
+  if ((e.key === "u" || e.key === "U") && r.view !== "connect") {
+    void checkForUpdates();
+    return true;
   }
 
   // T: the finder, from the standup or Configure (no field has focus here and the ticket modal has its own keys).

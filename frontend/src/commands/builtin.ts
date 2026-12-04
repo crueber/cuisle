@@ -12,7 +12,7 @@ import { resetZoom, zoomBy, zoomOf, ZOOM_DEFAULT, ZOOM_STEPS } from "../state/zo
 import { refreshTicket } from "../state/ticket";
 import { goHistory, goSyncUp } from "../state/history";
 import { keyLegendOpen, showToast } from "../state/ui";
-import { checkError, checkNow, updateAvailable, updateDialogOpen, updateStatus } from "../state/update";
+import { checkForUpdates, updateAvailable, updateDialogOpen } from "../state/update";
 import { openIssueKey } from "../views/ticket/TicketModal.util";
 import { copyText, openTicketIn } from "./actions";
 import { registerCommands } from "./registry";
@@ -74,16 +74,6 @@ async function copyDiagnostics(): Promise<void> {
   }
 }
 
-async function checkForUpdates(): Promise<void> {
-  await checkNow();
-  const err = checkError.value;
-  if (err) {
-    showToast({ message: err, timeoutMs: 4000 });
-    return;
-  }
-  const v = updateStatus.value.available?.version;
-  showToast({ message: v ? `Cuisle ${v} is available` : "You're up to date", timeoutMs: 3500 });
-}
 
 export const BUILTIN: Command[] = [
   // ── Sync ──
@@ -326,7 +316,8 @@ export const BUILTIN: Command[] = [
     title: "Check for updates",
     category: "App",
     icon: "download",
-    keywords: ["upgrade", "release"],
+    keywords: ["upgrade", "release", "force"],
+    shortcut: "U",
     available: (c) => (c.update.channel === "" ? "not in this build" : true),
     run: checkForUpdates,
   },
