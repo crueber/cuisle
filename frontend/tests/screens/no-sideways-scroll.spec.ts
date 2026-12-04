@@ -110,7 +110,30 @@ for (const [w, h] of SIZES) for (const [styleLabel, styleHooks] of STYLES) {
     test("key legend opens over the screen, inside the window, without scrolling it", async ({ page }) => {
       await expectKeyLegendInPlace(page);
     });
+
+    test("a toast floats at the bottom of the window without scrolling it", async ({ page }) => {
+      await expectToastInPlace(page);
+    });
   });
+}
+
+/** Toasts float over the bottom of the window (the stack once sat in the page flow under the full-height screen, so a
+ *  toast made the window scroll and you had to scroll down to read it). `U` raises one on any screen. */
+async function expectToastInPlace(page: Page): Promise<void> {
+  await page.keyboard.press("u");
+  const toast = page.locator(".toasts .toast").last();
+  await toast.waitFor();
+  expect(await sidewaysScrollers(page)).toEqual([]);
+  const box = await toast.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, st: document.scrollingElement!.scrollTop, vw: innerWidth, vh: innerHeight };
+  });
+  expect(box.st).toBe(0);
+  expect(box.left).toBeGreaterThanOrEqual(0);
+  expect(box.right).toBeLessThanOrEqual(box.vw);
+  expect(box.bottom).toBeLessThanOrEqual(box.vh);
+  expect(box.top).toBeGreaterThan(box.vh / 2); // at the bottom, not under the header
+  await expect(toast).toBeInViewport();
 }
 
 /** The "?" key legend floats over the screen under the header (it once sat in the page flow, so opening it scrolled the
@@ -137,6 +160,26 @@ async function expectKeyLegendInPlace(page: Page): Promise<void> {
   await page.keyboard.press("Escape");
   await expect(legend).toHaveCount(0);
 }
+
+// The same toast on Configure and History, whose screens fill the window too.
+test.describe("1024x640 toast on other screens", () => {
+  test.use({ viewport: { width: 1024, height: 640 } });
+  test.beforeEach(async ({ page }) => {
+    await seed(page, NOW_1421);
+    await stubMedia(page);
+    await openApp(page);
+  });
+  test("on Configure", async ({ page }) => {
+    await page.keyboard.press(",");
+    await page.locator("#sec-mapping .cfg-section").waitFor();
+    await expectToastInPlace(page);
+  });
+  test("on History", async ({ page }) => {
+    await page.keyboard.press("h");
+    await page.locator(".hs-row").first().waitFor();
+    await expectToastInPlace(page);
+  });
+});
 
 // Large text is the tallest legend: at the smallest size it has to scroll inside itself.
 test.describe("1024x640 large text", () => {

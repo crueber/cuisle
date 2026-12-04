@@ -129,7 +129,8 @@ scripts/               layercheck/, agent/check-ownership, publish-to-github.sh,
     sideways). `tests/screens/no-sideways-scroll.spec.ts` checks every screen at five sizes; run `task e2e:webkit` too
     when touching layout, because the app's webview is WebKit and CI's Playwright is Chromium. The window doesn't
     scroll vertically either (panels do): a scroller holding visually hidden labels (`position: absolute`) needs
-    `position: relative`, or the labels escape its clip and stretch the page.
+    `position: relative`, or the labels escape its clip and stretch the page. Anything that floats over a screen
+    (toasts, the key legend) is `position: fixed`, never in the page flow after it.
 
 ## 4. Everyday commands
 
