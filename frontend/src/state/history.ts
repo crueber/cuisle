@@ -1,11 +1,11 @@
 // History mode state (docs/features/history/PLAN.md §2.4, §5; ux-spec §17). The screen paints from what is stored
 // (HistoryService.Person, local) and then runs the full search (HistoryService.Fetch, NETWORK) on every landing: a
-// person, period, step or scope chosen by the user, or Refresh. Quick key presses are debounced, a superseded fetch is
-// cancelled and its late reply dropped. The View toggle (Timeline / Journal) never fetches.
+// person, period or step chosen by the user, or Refresh. History always searches all of Jira. Quick key presses are
+// debounced, a superseded fetch is cancelled and its late reply dropped.
 import { batch, effect, signal } from "@preact/signals";
 import { api, toAppError } from "../api/index";
 import { on } from "../api/events";
-import type { HistoryDisplay, HistoryPeriod, HistoryScope, HistoryUI, PersonHistoryView } from "../api/types";
+import type { HistoryPeriod, HistoryUI, PersonHistoryView } from "../api/types";
 import { navigate, route } from "./route";
 import { views } from "./standup";
 import { openTicket } from "./ticket";
@@ -13,8 +13,6 @@ import { openTicket } from "./ticket";
 export interface HistoryPrefs {
   person: string;
   period: HistoryPeriod;
-  display: HistoryDisplay;
-  scope: HistoryScope;
 }
 
 export interface HistoryStatus {
@@ -29,7 +27,7 @@ export interface HistoryStatus {
 export const PERIODS: HistoryPeriod[] = ["week", "month", "quarter", "year"];
 export const MAX_OFFSET = 50;
 const DEBOUNCE_MS = 300;
-const DEFAULTS: HistoryPrefs = { person: "", period: "month", display: "timeline", scope: "board" };
+const DEFAULTS: HistoryPrefs = { person: "", period: "month" };
 const IDLE: HistoryStatus = { state: "idle", phase: "", done: 0, total: 0, error: "", offline: false };
 
 /** Per-standup choices (standup_ui_state.history_*), seeded from the boot object. */
@@ -47,8 +45,6 @@ export function seedHistoryPrefs(ui: Record<string, HistoryUI | undefined> | und
     m.set(Number(id), {
       person: h.person,
       period: (PERIODS as string[]).includes(h.period) ? (h.period as HistoryPeriod) : "month",
-      display: h.view === "journal" ? "journal" : "timeline",
-      scope: h.scope === "site" ? "site" : "board",
     });
   }
   historyPrefs.value = m;
@@ -62,11 +58,9 @@ export function prefsOf(standupId: number): HistoryPrefs {
 function setPrefs(standupId: number, patch: Partial<HistoryPrefs>): void {
   const next = { ...prefsOf(standupId), ...patch };
   historyPrefs.value = new Map(historyPrefs.value).set(standupId, next);
-  const h: { person?: string; period?: string; view?: string; scope?: string } = {};
+  const h: { person?: string; period?: string } = {};
   if (patch.person !== undefined) h.person = patch.person;
   if (patch.period !== undefined) h.period = patch.period;
-  if (patch.display !== undefined) h.view = patch.display;
-  if (patch.scope !== undefined) h.scope = patch.scope;
   void api().app.setUIState({ standupId, history: h }).catch(() => undefined);
 }
 
@@ -123,17 +117,6 @@ export function stepHistory(delta: 1 | -1): boolean {
   return true;
 }
 
-export function setHistoryScope(scope: HistoryScope): void {
-  const r = route.value;
-  if (r.view === "history" && prefsOf(r.standupId).scope !== scope) setPrefs(r.standupId, { scope });
-}
-
-/** Timeline ⇄ Journal: display only, never a fetch. */
-export function setHistoryDisplay(display: HistoryDisplay): void {
-  const r = route.value;
-  if (r.view === "history" && prefsOf(r.standupId).display !== display) setPrefs(r.standupId, { display });
-}
-
 /** ↑ ↓ in History: the previous or next person in the rail. */
 export function stepHistoryPerson(delta: 1 | -1): boolean {
   const r = route.value;
@@ -146,16 +129,11 @@ export function stepHistoryPerson(delta: 1 | -1): boolean {
   return true;
 }
 
-/** Opens a History ticket in the modal; J/K follow the view on screen (Timeline rows, or Journal cards newest first). */
+/** Opens a History ticket in the modal; J/K follow the Timeline's rows. */
 export function openHistoryTicket(issueId: number): void {
   const v = historyView.value;
   if (!v || issueId <= 0) return;
-  const display = prefsOf(v.standupId).display;
-  const order =
-    display === "journal"
-      ? v.journal.flatMap((b) => b.events.map((e) => v.rows[e.row]?.issueId ?? 0))
-      : v.rows.map((r) => r.issueId);
-  const steps = Array.from(new Set(order.filter((id) => id > 0)));
+  const steps = Array.from(new Set(v.rows.map((r) => r.issueId).filter((id) => id > 0)));
   openTicket(v.standupId, issueId, steps.includes(issueId) ? steps : [issueId]);
 }
 
@@ -166,10 +144,9 @@ interface Landing {
   person: string;
   period: HistoryPeriod;
   offset: number;
-  scope: HistoryScope;
 }
 
-const keyOf = (l: Landing): string => `${l.standupId}|${l.person}|${l.period}|${l.offset}|${l.scope}`;
+const keyOf = (l: Landing): string => `${l.standupId}|${l.person}|${l.period}|${l.offset}`;
 let current: Landing | null = null;
 let seq = 0;
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -192,7 +169,7 @@ function scheduleFetch(l: Landing, now: boolean): void {
     inflight = ctrl;
     historyStatus.value = { ...IDLE, state: "fetching", phase: "search" };
     api()
-      .history.fetch(l.standupId, l.person, l.period, l.offset, l.scope, ctrl.signal)
+      .history.fetch(l.standupId, l.person, l.period, l.offset, ctrl.signal)
       .then((v) => {
         if (mySeq !== seq || ctrl.signal.aborted) return;
         batch(() => {
@@ -219,7 +196,7 @@ function land(l: Landing): void {
   stopFetch();
   historyStatus.value = { ...IDLE, state: "fetching", phase: "search" };
   api()
-    .history.person(l.standupId, l.person, l.period, l.offset, l.scope)
+    .history.person(l.standupId, l.person, l.period, l.offset)
     .then((v) => {
       if (mySeq === seq) historyView.value = v;
     })
@@ -236,7 +213,7 @@ export function refreshHistory(): void {
   scheduleFetch(current, true);
 }
 
-/** Watches the route and choices; lands on every change of person, period, step or scope. Returns the uninstaller. */
+/** Watches the route and choices; lands on every change of person, period or step. Returns the uninstaller. */
 export function installHistory(): () => void {
   const offRoute = effect(() => {
     const r = route.value;
@@ -252,7 +229,7 @@ export function installHistory(): () => void {
     const prefs = prefsOf(r.standupId);
     const person = r.person ?? personFor(r.standupId, null);
     if (!person) return;
-    const l: Landing = { standupId: r.standupId, person, period: prefs.period, offset: historyOffset.value, scope: prefs.scope };
+    const l: Landing = { standupId: r.standupId, person, period: prefs.period, offset: historyOffset.value };
     if (current && keyOf(current) === keyOf(l)) return;
     land(l);
   });
@@ -264,7 +241,7 @@ export function installHistory(): () => void {
     if (!l || inflight || !v || !v.rows.some((r) => r.issueId === p.issueId)) return;
     const mySeq = seq;
     void api()
-      .history.person(l.standupId, l.person, l.period, l.offset, l.scope)
+      .history.person(l.standupId, l.person, l.period, l.offset)
       .then((fresh) => {
         if (mySeq === seq && current === l) historyView.value = fresh;
       })

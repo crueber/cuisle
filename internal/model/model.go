@@ -513,7 +513,6 @@ type PersonHistorySnapshot struct {
 	StandupID      int64
 	Config         EffectiveConfig
 	AccountID      string
-	Scope          string    // board|site
 	Period         string    // week|month|quarter|year
 	Offset         int       // 0 = ending today
 	FromDay, ToDay string    // local YYYY-MM-DD, inclusive
@@ -523,7 +522,7 @@ type PersonHistorySnapshot struct {
 	People         map[string]Person // by AccountID
 	Statuses       map[string]Status // by status id
 	Fetch          HistoryFetchRecord
-	Shown          map[string]int // the stored count per account for this standup, scope, period and days (the rail)
+	Shown          map[string]int // the stored count per account for this standup, period and days (the rail)
 	IssueURLPrefix string
 }
 
@@ -536,7 +535,7 @@ type HistoryIssue struct {
 	Assignee []AssigneeChange
 }
 
-// HistoryFetchRecord is the stored History search for exactly this period and scope. FetchedAt zero = never.
+// HistoryFetchRecord is the stored History search for exactly this period. FetchedAt zero = never.
 type HistoryFetchRecord struct {
 	FetchedAt              time.Time
 	Total, Hydrated, Shown int

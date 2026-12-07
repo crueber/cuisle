@@ -119,17 +119,10 @@ export interface Api {
     range(standupId: number): Promise<T.HistoryRange>;
     viewAsOf(standupId: number, date: string): Promise<T.StandupView>;
     /** History mode from what is stored: local only, no network. fetch.fetchedAt 0 = this exact period never searched. */
-    person(standupId: number, accountId: string, period: T.HistoryPeriod, offset: number, scope: T.HistoryScope): Promise<T.PersonHistoryView>;
-    /** NETWORK, on an explicit trigger (invariant 2): the full History search, hydrate what changed, then the view.
-     *  Aborting `signal` cancels it (a newer landing superseded it). Progress arrives as history:progress. */
-    fetch(
-      standupId: number,
-      accountId: string,
-      period: T.HistoryPeriod,
-      offset: number,
-      scope: T.HistoryScope,
-      signal?: AbortSignal,
-    ): Promise<T.PersonHistoryView>;
+    person(standupId: number, accountId: string, period: T.HistoryPeriod, offset: number): Promise<T.PersonHistoryView>;
+    /** NETWORK, on an explicit trigger (invariant 2): the full History search across all of Jira, hydrate what changed,
+     *  then the view. Aborting `signal` cancels it (a newer landing superseded it). Progress arrives as history:progress. */
+    fetch(standupId: number, accountId: string, period: T.HistoryPeriod, offset: number, signal?: AbortSignal): Promise<T.PersonHistoryView>;
     /** Writes a PNG the History screen drew (base64) to Downloads as "<name>.png" (never overwriting) and opens it.
      *  Local only. Returns the path. */
     saveImage(name: string, pngBase64: string): Promise<string>;
@@ -240,9 +233,9 @@ export const wailsApi: Api = {
   history: {
     range: (id) => as(HistorySvc.Range(id)),
     viewAsOf: (id, d) => as(HistorySvc.ViewAsOf(id, d)),
-    person: (id, acc, p, off, sc) => as(HistorySvc.Person(id, acc, p, off, sc)),
-    fetch: (id, acc, p, off, sc, signal) => {
-      const call = HistorySvc.Fetch(id, acc, p, off, sc);
+    person: (id, acc, p, off) => as(HistorySvc.Person(id, acc, p, off)),
+    fetch: (id, acc, p, off, signal) => {
+      const call = HistorySvc.Fetch(id, acc, p, off);
       signal?.addEventListener("abort", () => call.cancel(), { once: true });
       return as(call);
     },

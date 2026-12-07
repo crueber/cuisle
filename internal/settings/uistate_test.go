@@ -299,19 +299,17 @@ func TestUIState_HistoryChoicesPerStandup(t *testing.T) {
 	e := newW16(t)
 	ids := e.createN(2)
 	e.setUI(UIStatePatch{StandupID: w16p(ids[0]), History: &HistoryUIPatch{Person: w16p("u-iris"), Period: w16p("year")}})
-	e.setUI(UIStatePatch{StandupID: w16p(ids[0]), History: &HistoryUIPatch{View: w16p("journal")}})
-	e.setUI(UIStatePatch{StandupID: w16p(ids[1]), History: &HistoryUIPatch{Scope: w16p("site")}})
+	e.setUI(UIStatePatch{StandupID: w16p(ids[1]), History: &HistoryUIPatch{Period: w16p("week")}})
+	e.setUI(UIStatePatch{StandupID: w16p(ids[0]), History: &HistoryUIPatch{Person: w16p("u-silas")}})
 	st := e.uiState()
-	if got := st.History[ids[0]]; got != (HistoryUI{Person: "u-iris", Period: "year", View: "journal", Scope: "board"}) {
+	if got := st.History[ids[0]]; got != (HistoryUI{Person: "u-silas", Period: "year"}) {
 		t.Errorf("standup 1 history = %+v", got)
 	}
-	if got := st.History[ids[1]]; got != (HistoryUI{Person: "", Period: "month", View: "timeline", Scope: "site"}) {
-		t.Errorf("standup 2 history = %+v (defaults besides the scope)", got)
+	if got := st.History[ids[1]]; got != (HistoryUI{Person: "", Period: "week"}) {
+		t.Errorf("standup 2 history = %+v (default person)", got)
 	}
 	for _, bad := range []UIStatePatch{
 		{StandupID: w16p(ids[0]), History: &HistoryUIPatch{Period: w16p("fortnight")}},
-		{StandupID: w16p(ids[0]), History: &HistoryUIPatch{View: w16p("grid")}},
-		{StandupID: w16p(ids[0]), History: &HistoryUIPatch{Scope: w16p("galaxy")}},
 		{History: &HistoryUIPatch{Period: w16p("week")}},
 	} {
 		if err := e.s.SetUIState(e.ctx, bad); !apperr.Is(err, apperr.Validation) {
@@ -320,5 +318,22 @@ func TestUIState_HistoryChoicesPerStandup(t *testing.T) {
 	}
 	if got := e.uiState().History[ids[0]]; got.Period != "year" {
 		t.Errorf("a refused patch changed the period: %+v", got)
+	}
+}
+
+// A database from v0.8.0–0.8.2 may hold the retired Journal view and board scope (0011's history_view and
+// history_scope); they are ignored, and other choices still load and save (History is always the Timeline over all of
+// Jira since 2026-12-07).
+func TestUIState_HistoryIgnoresRetiredViewAndScope(t *testing.T) {
+	e := newW16(t)
+	ids := e.createN(1)
+	e.setUI(UIStatePatch{StandupID: w16p(ids[0]), History: &HistoryUIPatch{Period: w16p("quarter")}})
+	e.exec(`UPDATE standup_ui_state SET history_view = 'journal', history_scope = 'board' WHERE standup_id = ?`, ids[0])
+	if got := e.uiState().History[ids[0]]; got != (HistoryUI{Period: "quarter"}) {
+		t.Errorf("history = %+v, want the period only", got)
+	}
+	e.setUI(UIStatePatch{StandupID: w16p(ids[0]), History: &HistoryUIPatch{Person: w16p("u-iris")}})
+	if got := e.uiState().History[ids[0]]; got != (HistoryUI{Person: "u-iris", Period: "quarter"}) {
+		t.Errorf("history after a patch = %+v", got)
 	}
 }

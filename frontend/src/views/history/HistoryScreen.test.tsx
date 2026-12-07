@@ -1,5 +1,5 @@
-// History screen (ux-spec §17): the Timeline's groups, chips and rail counts, the Journal's bands, the mode dropdown,
-// History's keys and the header's status text. Rendered against the real mock facade (Iris's Go golden per period).
+// History screen (ux-spec §17): the Timeline's groups, chips and rail counts, the bar (no View or Scope control), the
+// mode dropdown, History's keys and the header's status text. Rendered against the real mock facade (Iris's Go golden per period).
 import { act, fireEvent, render, screen, within } from "@testing-library/preact";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +7,7 @@ import { setApi, wailsApi } from "../../api";
 import { setEventBus, wailsBus } from "../../api/events";
 import { createMockApi, type MockApi } from "../../api/mock";
 import { FIXTURE_HISTORY, FIXTURE_VIEWS } from "../../api/mock-fixtures";
-import type { HistoryBucket, HistoryRow } from "../../api/types";
+import type { HistoryRow } from "../../api/types";
 import { handleGlobalKey } from "../../keys";
 import { historyOffset, historyStatus, historyView, installHistory, prefsOf, seedHistoryPrefs } from "../../state/history";
 import { route } from "../../state/route";
@@ -16,7 +16,6 @@ import { closeTicket, ticketSession } from "../../state/ticket";
 import { historyLabel } from "../standup/headerText";
 import { ModeSwitch } from "../standup/ModeSwitch";
 import { HistoryScreen, countsText } from "./HistoryScreen";
-import { bands, eventText } from "./HistoryJournal";
 import { chipText, laneStory } from "./HistoryTimeline";
 
 let mock: MockApi;
@@ -76,18 +75,16 @@ describe("Timeline", () => {
     expect(mock.calls.filter((c) => c.method === "history.fetch").every((c) => c.args[1] === "iris")).toBe(true);
   });
 
-  it("the period, View and Scope controls change the screen; nothing scrolls sideways in the markup", async () => {
+  it("the period control changes the screen; there is no View or Scope control; axe is clean", async () => {
     const { container } = render(<HistoryScreen />);
     await settle();
     fireEvent.click(screen.getByRole("button", { name: "Year" }));
     await settle();
     expect(prefsOf(1).period).toBe("year");
     expect(screen.getByText(historyView.value!.label)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Journal" }));
-    expect(container.querySelector(".hs-journal")).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "All of Jira" }));
-    await settle();
-    expect(prefsOf(1).scope).toBe("site");
+    for (const gone of ["Journal", "Timeline", "All of Jira"]) expect(screen.queryByRole("button", { name: gone })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Scope" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "View" })).toBeNull();
     vi.useRealTimers(); // axe schedules with real timers
     expect((await axe.run(container, AXE)).violations.map((x) => x.id)).toEqual([]);
   });
@@ -99,7 +96,7 @@ describe("Timeline", () => {
       route.value = { view: "history", standupId: 1, person: "paloma" };
     });
     await settle();
-    expect(screen.getByText(/Nothing was .*'s in this period on this board\./)).toBeTruthy();
+    expect(screen.getByText(/Nothing was .*'s in this period\./)).toBeTruthy();
   });
 
   it("chips and stories read the outcome", () => {
@@ -111,18 +108,6 @@ describe("Timeline", () => {
     expect(laneStory(row({ outcome: "open", statusName: "QA", times: [{ lane: "prog", label: "In Progress", ms: 4 * 86_400_000 }] }))).toBe(
       "In Progress 4d; still open (QA)",
     );
-  });
-});
-
-describe("Journal", () => {
-  it("folds runs of empty bands and names each event", () => {
-    const b = (label: string, n: number) => ({ from: n, to: n + 1, label, finished: 0, started: 0, events: n ? [{ at: 1, kind: "started", row: 0, other: "", otherName: "", otherInitials: "" }] : [] }) as HistoryBucket;
-    const out = bands([b("Wed", 1), b("Tue", 0), b("Mon", 0), b("Sun", 2), b("Sat", 0)]);
-    expect(out.map((x) => (x.kind === "busy" ? x.bucket.label : `${x.to.label}–${x.from.label}`))).toEqual(["Wed", "Mon–Tue", "Sun", "Sat–Sat"]);
-    const e = { at: 0, row: 0, other: "u", otherName: "Silas Webb", otherInitials: "SW" };
-    expect(eventText({ ...e, kind: "handed" })).toBe("Handed to SW");
-    expect(eventText({ ...e, kind: "received" })).toBe("From SW");
-    expect(eventText({ ...e, kind: "finished" })).toBe("Finished");
   });
 });
 
@@ -141,7 +126,7 @@ describe("mode dropdown and keys", () => {
     expect(route.value.view).toBe("history");
   });
 
-  it("W M Q Y pick the period, [ ] step, V flips the view, R searches again", async () => {
+  it("W M Q Y pick the period, [ ] step, R searches again; V does nothing", async () => {
     await settle();
     key("y");
     expect(prefsOf(1).period).toBe("year");
@@ -149,9 +134,11 @@ describe("mode dropdown and keys", () => {
     expect(historyOffset.value).toBe(1);
     key("]");
     expect(historyOffset.value).toBe(0);
-    key("v");
-    expect(prefsOf(1).display).toBe("journal");
     await settle();
+    const calls = mock.calls.length;
+    key("v");
+    await settle();
+    expect(mock.calls.slice(calls).filter((c) => c.method.startsWith("history.") || c.method === "app.setUIState")).toEqual([]);
     const before = mock.calls.filter((c) => c.method === "history.fetch").length;
     key("r");
     await settle(0);
@@ -164,7 +151,7 @@ describe("header status", () => {
     await settle();
     const v = historyView.value!;
     const now = v.fetch.fetchedAt + 5 * 60_000;
-    expect(historyLabel(historyStatus.value, v, now).text).toBe(`${v.fetch.total} from the ${v.boardName} · 5 min ago`);
+    expect(historyLabel(historyStatus.value, v, now).text).toBe(`${v.fetch.total} from all of Jira · 5 min ago`);
     expect(historyLabel({ ...historyStatus.value, state: "fetching", phase: "issues", done: 2, total: 5 }, v, now).text).toBe("Searching Jira · issues 2/5");
     expect(historyLabel({ ...historyStatus.value, state: "failed", offline: true }, v, now)).toEqual({ text: "offline · showing what was stored", alert: true });
     expect(historyLabel(historyStatus.value, { ...v, fetch: { fetchedAt: 0, total: 0, hydrated: 0 } }, now).text).toBe("showing what is local");

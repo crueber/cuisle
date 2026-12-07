@@ -11,9 +11,10 @@ import (
 
 // PlanHistory builds the History search (docs/features/history/PLAN.md §2.3; jira-sync §2.16):
 //
-//	[filter = F AND] assignee WAS "<id>" DURING (startOfDay(-Nd), endOfDay([-Md]))
-//	  AND (updated >= -Nd OR statusCategory != Done) [AND (K)] [AND (X)] ORDER BY updated DESC
+//	assignee WAS "<id>" DURING (startOfDay(-Nd), endOfDay([-Md]))
+//	  AND (updated >= -Nd OR statusCategory != Done) ORDER BY updated DESC
 //
+// It always searches the whole site: no board filter, sub-query or extra filter.
 // WAS also matches a ticket finished long before the period and still assigned to the person. Anything worked on in the
 // period was updated in or after it, and an open ticket counts even when idle, so `(updated >= -Nd OR statusCategory !=
 // Done)` keeps the result near the period without losing either; the core filters exactly. Relative days, never absolute dates: Jira reads absolute JQL dates in the user's profile timezone. One extra
@@ -33,19 +34,6 @@ func (a *Adapter) PlanHistory(in source.HistoryPlanInput) (source.Query, error) 
 		end = "endOfDay(-" + strconv.Itoa(in.ToDays) + "d)"
 	}
 	clause := `assignee WAS "` + acc + `" DURING (startOfDay(-` + strconv.Itoa(from) + `d), ` + end + `) AND (updated >= -` + strconv.Itoa(from) + `d OR statusCategory != Done)`
-	if !in.Site {
-		filter, err := filterIDText(in.Board.Board.Meta["filterId"])
-		if err != nil {
-			return source.Query{}, err
-		}
-		clause = "filter = " + filter + " AND " + clause
-		if sub := metaText(in.Board.Board.Meta, "subQuery"); sub != "" {
-			clause += " AND (" + sub + ")"
-		}
-		if extra := strings.TrimSpace(in.ExtraFilter); extra != "" {
-			clause += " AND (" + extra + ")"
-		}
-	}
 	return source.Query{Name: "history", Role: model.RoleHistory, Expr: clause + " ORDER BY updated DESC"}, nil
 }
 

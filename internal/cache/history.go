@@ -14,11 +14,10 @@ import (
 	"github.com/crueber/cuisle/internal/store"
 )
 
-// HistoryQuery names one History view: the standup, person, scope, period and the local days it covers.
+// HistoryQuery names one History view: the standup, person, period and the local days it covers.
 type HistoryQuery struct {
 	StandupID      int64
 	AccountID      string
-	Scope          string // board|site
 	Period         string
 	Offset         int
 	FromDay, ToDay string    // local YYYY-MM-DD, inclusive
@@ -26,16 +25,20 @@ type HistoryQuery struct {
 	Now            time.Time
 }
 
+// historyScope is the only value History writes to history_fetch.scope and the only one it reads. Until 2026-12-07
+// History could also search just the standup's board ('board'); those rows may still be in a database (0011 keeps the
+// column in the unique key), so every lookup names the scope rather than ignoring the column.
+const historyScope = "site"
+
 // historyFetchTTL is how long a stored History search is kept (operational, like sync runs). The issues stay.
 const historyFetchTTL = 60 * 24 * time.Hour
 
 // LoadPersonHistoryTx reads the person's candidate tickets: every local issue of the standup's connection whose current
-// assignee is the person or whose assignee history names them, created before the period ends. In board scope only
-// issues that were ever members of the standup, or that a board-scope History search of this standup returned, are
-// candidates (a site search or a palette fetch never leaks into the board view). The builder applies the exact rule.
+// assignee is the person or whose assignee history names them, created before the period ends, from any project (History
+// searches all of Jira). The builder applies the exact rule.
 func LoadPersonHistoryTx(ctx context.Context, tx *sql.Tx, cfg model.EffectiveConfig, q HistoryQuery) (model.PersonHistorySnapshot, error) {
 	snap := model.PersonHistorySnapshot{
-		StandupID: cfg.StandupID, Config: cfg, AccountID: q.AccountID, Scope: q.Scope, Period: q.Period, Offset: q.Offset,
+		StandupID: cfg.StandupID, Config: cfg, AccountID: q.AccountID, Period: q.Period, Offset: q.Offset,
 		FromDay: q.FromDay, ToDay: q.ToDay, From: q.From, To: q.To, Now: q.Now,
 		Issues: []model.HistoryIssue{}, People: map[string]model.Person{}, Statuses: map[string]model.Status{}, Shown: map[string]int{},
 	}
@@ -55,7 +58,7 @@ func LoadPersonHistoryTx(ctx context.Context, tx *sql.Tx, cfg model.EffectiveCon
 	err = tx.QueryRowContext(ctx, `
 		SELECT id, fetched_at, total, hydrated, shown FROM history_fetch
 		 WHERE standup_id = ? AND account_id = ? AND scope = ? AND period = ? AND from_day = ? AND to_day = ?`,
-		cfg.StandupID, q.AccountID, q.Scope, q.Period, q.FromDay, q.ToDay).
+		cfg.StandupID, q.AccountID, historyScope, q.Period, q.FromDay, q.ToDay).
 		Scan(&fetchID, &fetchedAt, &snap.Fetch.Total, &snap.Fetch.Hydrated, &snap.Fetch.Shown)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return snap, dbErr(err, "The history could not be read.")
@@ -66,7 +69,7 @@ func LoadPersonHistoryTx(ctx context.Context, tx *sql.Tx, cfg model.EffectiveCon
 	rows, err := tx.QueryContext(ctx, `
 		SELECT account_id, shown FROM history_fetch
 		 WHERE standup_id = ? AND scope = ? AND period = ? AND from_day = ? AND to_day = ?`,
-		cfg.StandupID, q.Scope, q.Period, q.FromDay, q.ToDay)
+		cfg.StandupID, historyScope, q.Period, q.FromDay, q.ToDay)
 	if err != nil {
 		return snap, dbErr(err, "The history could not be read.")
 	}
@@ -82,15 +85,7 @@ func LoadPersonHistoryTx(ctx context.Context, tx *sql.Tx, cfg model.EffectiveCon
 	rows.Close()
 
 	// candidates
-	scopeClause := ``
 	args := []any{connID, q.AccountID, q.AccountID, q.AccountID, fetchID, store.Ms(q.To)}
-	if q.Scope == "board" {
-		scopeClause = `
-		   AND (EXISTS (SELECT 1 FROM standup_issue_span s WHERE s.standup_id = ? AND s.issue_id = i.id)
-		     OR EXISTS (SELECT 1 FROM history_fetch_issue fi JOIN history_fetch f ON f.id = fi.fetch_id
-		                 WHERE f.standup_id = ? AND f.scope = 'board' AND fi.issue_id = i.id))`
-		args = append(args, cfg.StandupID, cfg.StandupID)
-	}
 	rows, err = tx.QueryContext(ctx, `
 		SELECT i.id, i.source_id, i.key, i.summary, i.space_id, i.issue_type_id, i.status_id, i.assignee_account_id,
 		       i.created_at, i.updated_at, i.resolved_at, COALESCE(t.kind, '')
@@ -101,7 +96,7 @@ func LoadPersonHistoryTx(ctx context.Context, tx *sql.Tx, cfg model.EffectiveCon
 		     OR i.id IN (SELECT issue_id FROM assignee_change WHERE to_account_id = ?
 		                 UNION SELECT issue_id FROM assignee_change WHERE from_account_id = ?
 		                 UNION SELECT issue_id FROM history_fetch_issue WHERE fetch_id = ?))
-		   AND i.created_at < ?`+scopeClause+`
+		   AND i.created_at < ?
 		 ORDER BY i.id`, args...)
 	if err != nil {
 		return snap, dbErr(err, "The history could not be read.")
@@ -248,14 +243,14 @@ func loadPeopleByID(ctx context.Context, tx *sql.Tx, connID int64, ids map[strin
 type HistoryFetchSave struct {
 	StandupID       int64
 	AccountID       string
-	Scope, Period   string
+	Period          string
 	FromDay, ToDay  string
 	FetchedAt       time.Time
 	Total, Hydrated int
 	IssueIDs        []int64
 }
 
-// SaveHistoryFetchTx replaces the stored search for the same standup, person, scope, period and days, and trims stored
+// SaveHistoryFetchTx replaces the stored search for the same standup, person, period and days, and trims stored
 // searches older than 60 days (operational rows only; the issues and their history are kept). Returns the fetch id.
 func SaveHistoryFetchTx(ctx context.Context, tx *sql.Tx, s HistoryFetchSave) (int64, error) {
 	var id int64
@@ -265,7 +260,7 @@ func SaveHistoryFetchTx(ctx context.Context, tx *sql.Tx, s HistoryFetchSave) (in
 		ON CONFLICT (standup_id, account_id, scope, period, from_day, to_day)
 		DO UPDATE SET fetched_at = excluded.fetched_at, total = excluded.total, hydrated = excluded.hydrated
 		RETURNING id`,
-		s.StandupID, s.AccountID, s.Scope, s.Period, s.FromDay, s.ToDay, store.Ms(s.FetchedAt), s.Total, s.Hydrated).Scan(&id)
+		s.StandupID, s.AccountID, historyScope, s.Period, s.FromDay, s.ToDay, store.Ms(s.FetchedAt), s.Total, s.Hydrated).Scan(&id)
 	if err != nil {
 		return 0, dbErr(err, "The history could not be saved.")
 	}

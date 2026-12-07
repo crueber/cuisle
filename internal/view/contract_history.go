@@ -1,33 +1,25 @@
 package view
 
-// History mode (docs/features/history/PLAN.md; ux-spec §17): one person's tickets over a rolling period, for the
-// Timeline and Journal views. Go computes every time, lane, outcome, event and bucket here; TS only lays them out.
+// History mode (docs/features/history/PLAN.md; ux-spec §17): one person's tickets across all of Jira over a rolling
+// period, as a Timeline. Go computes every time, lane and outcome here; TS only lays them out.
 
-// History periods, scopes and views.
+// History periods.
 const (
 	PeriodWeek    = "week"
 	PeriodMonth   = "month"
 	PeriodQuarter = "quarter"
 	PeriodYear    = "year"
-
-	ScopeBoard = "board"
-	ScopeSite  = "site"
-
-	HistoryTimeline = "timeline"
-	HistoryJournal  = "journal"
 )
 
 // PeriodDays is the length of each rolling period in local days.
 var PeriodDays = map[string]int{PeriodWeek: 7, PeriodMonth: 30, PeriodQuarter: 91, PeriodYear: 365}
 
-// PersonHistoryView is the History screen for one person, period and scope.
+// PersonHistoryView is the History screen for one person and period.
 type PersonHistoryView struct {
 	StandupID int64         `json:"standupId"`
 	Person    HistoryPerson `json:"person"`
 	Period    string        `json:"period"` // week|month|quarter|year
 	Offset    int           `json:"offset"` // 0 = the period ending today; 1 = the one before it; …
-	Scope     string        `json:"scope"`  // board|site
-	BoardName string        `json:"boardName"`
 	// From and To are the local days the period covers (YYYY-MM-DD, inclusive); FromMs and ToMs the instants that bound
 	// it (local midnight of From, local midnight after To). Label is the period as the title shows it.
 	From   string `json:"from"`
@@ -38,22 +30,19 @@ type PersonHistoryView struct {
 	Label  string `json:"label"`
 	// Resolution is the axis unit: day (week, month), week (quarter) or month (year). Ticks carry every unit start in the
 	// period; TS picks which labels fit.
-	Resolution string        `json:"resolution"`
-	Ticks      []HistoryTick `json:"ticks"`
-	Lanes      []LaneInfo    `json:"lanes"` // the standup's lanes, walk order, with Done last (labels and colours)
-	Rows       []HistoryRow  `json:"rows"`  // Still open, then Done, then Handed off; each by when the person first had it in the period
-	// Journal is every bucket of the period, newest first (empty ones too): a day (week, month), a Monday-started week
-	// (quarter) or a calendar month (year).
-	Journal []HistoryBucket `json:"journal"`
-	Counts  HistoryCounts   `json:"counts"`
-	People  []HistoryPerson `json:"people"` // the rail: the standup's speakers, plus the shown person when not one of them
-	Fetch   HistoryFetch    `json:"fetch"`
+	Resolution string          `json:"resolution"`
+	Ticks      []HistoryTick   `json:"ticks"`
+	Lanes      []LaneInfo      `json:"lanes"` // the standup's lanes, walk order, with Done last (labels and colours)
+	Rows       []HistoryRow    `json:"rows"`  // Still open, then Done, then Handed off; each by when the person first had it in the period
+	Counts     HistoryCounts   `json:"counts"`
+	People     []HistoryPerson `json:"people"` // the rail: the standup's speakers, plus the shown person when not one of them
+	Fetch      HistoryFetch    `json:"fetch"`
 	// IssueURLPrefix + key opens a ticket in the source.
 	IssueURLPrefix string `json:"issueUrlPrefix"`
 }
 
 // HistoryPerson is one person in the rail and the title. Count is the number of tickets their stored fetch for this
-// period and scope shows; -1 = never fetched (the rail draws no number and never fetches for it).
+// period shows; -1 = never fetched (the rail draws no number and never fetches for it).
 type HistoryPerson struct {
 	ID       string `json:"id"`
 	Name     string `json:"name"`
@@ -113,27 +102,6 @@ type HistoryLaneTime struct {
 	Ms    int64  `json:"ms"`
 }
 
-// HistoryBucket is one Journal band.
-type HistoryBucket struct {
-	From     int64          `json:"from"`
-	To       int64          `json:"to"`
-	Label    string         `json:"label"` // "Wed 2 Dec", "Week of 23 Nov", "November 2026"
-	Finished int            `json:"finished"`
-	Started  int            `json:"started"`
-	Events   []HistoryEvent `json:"events"` // newest first
-}
-
-// HistoryEvent is one Journal card. Row indexes PersonHistoryView.Rows.
-type HistoryEvent struct {
-	At   int64  `json:"at"`
-	Kind string `json:"kind"` // started|finished|handed|received|assigned
-	Row  int    `json:"row"`
-	// Other is the other person of a hand-off: who it went to (handed) or came from (received); "" = unassigned.
-	Other         string `json:"other"`
-	OtherName     string `json:"otherName"`
-	OtherInitials string `json:"otherInitials"`
-}
-
 // HistoryCounts are the title's numbers.
 type HistoryCounts struct {
 	Tickets int `json:"tickets"`
@@ -143,7 +111,7 @@ type HistoryCounts struct {
 }
 
 // HistoryFetch describes the stored search this view was built from. FetchedAt 0 = never fetched for exactly this
-// period and scope: the view then shows what is already local, and says so.
+// period: the view then shows what is already local, and says so.
 type HistoryFetch struct {
 	FetchedAt int64 `json:"fetchedAt"`
 	Total     int   `json:"total"`    // issues the search returned

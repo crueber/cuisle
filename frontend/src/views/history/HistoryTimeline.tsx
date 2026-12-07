@@ -21,7 +21,7 @@ const MORE_BAR = 36;
 
 /** How many `sel` items start below the visible part of `el` (above the more bar). Screen geometry, not offsetTop:
  *  the rows sit in positioned groups. */
-export function countBelow(el: HTMLElement | null, sel: string): number {
+function countBelow(el: HTMLElement | null, sel: string): number {
   if (!el) return 0;
   const bottom = el.getBoundingClientRect().bottom - MORE_BAR;
   return Array.from(el.querySelectorAll<HTMLElement>(sel)).filter((r) => r.getBoundingClientRect().top >= bottom).length;

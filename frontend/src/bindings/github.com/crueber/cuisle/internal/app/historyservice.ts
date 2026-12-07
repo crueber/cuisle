@@ -20,24 +20,24 @@ import * as view$0 from "../view/models.js";
 import * as $models from "./models.js";
 
 /**
- * Fetch is a NETWORK call on an explicit trigger: the full History search for the person, period and scope (never
- * trusting what is local), then the hydrate and apply of every issue that is new or changed (PLAN §2.3), then the
- * rebuilt view. Board scope searches the standup's board and extra filter; site scope all of Jira. Emits
+ * Fetch is a NETWORK call on an explicit trigger: the full History search for the person and period across all of Jira
+ * (never trusting what is local), then the hydrate and apply of every issue that is new or changed (PLAN §2.3), then
+ * the rebuilt view. The standup gives the rail, the lanes and the status mapping, never a filter. Emits
  * history:progress while it runs, and ticket:updated / data:changed for re-hydrated issues that are live members.
  * Cancelling the call (a newer landing superseded it) stops the requests; nothing is written then. Errors: validation,
  * not_found, offline, auth_missing, auth_invalid, forbidden, rate_limited, filter_invalid.
  */
-export function Fetch(standupID: number, accountID: string, period: string, offset: number, scope: string): $CancellablePromise<view$0.PersonHistoryView> {
-    return $Call.ByID(2957603999, standupID, accountID, period, offset, scope);
+export function Fetch(standupID: number, accountID: string, period: string, offset: number): $CancellablePromise<view$0.PersonHistoryView> {
+    return $Call.ByID(2957603999, standupID, accountID, period, offset);
 }
 
 /**
- * Person builds the History view for one person, rolling period and scope from what is stored locally: no network.
- * fetch.fetchedAt is 0 when this exact period and scope was never searched (the screen then says it shows what is
- * local). Errors: validation (person, period, offset, scope), not_found (standup).
+ * Person builds the History view for one person and rolling period from what is stored locally: no network.
+ * fetch.fetchedAt is 0 when this exact period was never searched (the screen then says it shows what is local).
+ * Errors: validation (person, period, offset), not_found (standup).
  */
-export function Person(standupID: number, accountID: string, period: string, offset: number, scope: string): $CancellablePromise<view$0.PersonHistoryView> {
-    return $Call.ByID(4167303476, standupID, accountID, period, offset, scope);
+export function Person(standupID: number, accountID: string, period: string, offset: number): $CancellablePromise<view$0.PersonHistoryView> {
+    return $Call.ByID(4167303476, standupID, accountID, period, offset);
 }
 
 export function Range(standupID: number): $CancellablePromise<$models.HistoryRange> {

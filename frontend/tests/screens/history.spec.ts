@@ -2,8 +2,8 @@ import { test, expect, type Page } from "@playwright/test";
 import { JIRA_STYLE, NOW_1421, TIMEZONE, openApp, seed, stubMedia, type MockHooks } from "../ticketHelpers";
 
 // History mode (ux-spec §17; docs/features/history/PLAN.md): the mode dropdown replaces the wordmark; H opens History on
-// the person on screen; the Timeline and the Journal at every period; a row opens the ticket modal and J steps through
-// the screen's order; nothing scrolls sideways and the window never scrolls (invariant 16), in both styles and Large
+// the person on screen; the Timeline (all of Jira; no View or Scope control) at every period; a row opens the ticket
+// modal and J steps through the rows; nothing scrolls sideways and the window never scrolls (invariant 16), in both styles and Large
 // text, at five sizes. Run it in WebKit too (task e2e:webkit), the app's real engine.
 
 test.use({ timezoneId: TIMEZONE });
@@ -49,7 +49,7 @@ for (const [w, h] of [[1920, 1080], [1440, 900], [1280, 720], [1024, 640]] as co
   test.describe(`${w}x${h}`, () => {
     test.use({ viewport: { width: w, height: h } });
 
-    test("Timeline and Journal (month), screenshots", async ({ page }) => {
+    test("Timeline (month), screenshot", async ({ page }) => {
       await seed(page, NOW_1421);
       await stubMedia(page);
       await openApp(page);
@@ -57,10 +57,6 @@ for (const [w, h] of [[1920, 1080], [1440, 900], [1280, 720], [1024, 640]] as co
       expect(await layoutProblems(page)).toEqual([]);
       await page.mouse.move(0, 0);
       await expect(page).toHaveScreenshot(`history-timeline-month-${w}x${h}.png`, { animations: "disabled", maxDiffPixelRatio: 0.02 });
-      await page.keyboard.press("v");
-      await page.locator(".hs-journal").waitFor();
-      expect(await layoutProblems(page)).toEqual([]);
-      await expect(page).toHaveScreenshot(`history-journal-month-${w}x${h}.png`, { animations: "disabled", maxDiffPixelRatio: 0.02 });
     });
   });
 }
@@ -131,7 +127,7 @@ test.describe("1920x1080", () => {
     if (process.env.HISTORY_PNG_OUT) (await import("node:fs")).writeFileSync(process.env.HISTORY_PNG_OUT, Buffer.from(png, "base64"));
   });
 
-  test("the View toggle never searches; a period change searches once", async ({ page }) => {
+  test("V (the retired View toggle) does nothing; a period change searches once", async ({ page }) => {
     await seed(page, NOW_1421);
     await stubMedia(page);
     await openApp(page);
@@ -144,9 +140,9 @@ test.describe("1920x1080", () => {
       );
     const before = await fetches();
     await page.keyboard.press("v");
-    await page.keyboard.press("v");
     await page.waitForTimeout(500);
     expect(await fetches()).toBe(before);
+    await expect(page.locator(".hs-timeline")).toBeVisible();
     await page.keyboard.press("q");
     await page.waitForTimeout(500);
     expect(await fetches()).toBe(before + 1);
@@ -160,7 +156,7 @@ const STYLES: [string, MockHooks | undefined][] = [
 ];
 for (const [style, hooks] of STYLES) {
   for (const [w, h] of [[1920, 1080], [1800, 1190], [1440, 900], [1280, 720], [1024, 640]] as const) {
-    test(`${style} ${w}x${h}: every period in both views never scrolls sideways or scrolls the window`, async ({ page }) => {
+    test(`${style} ${w}x${h}: every period never scrolls sideways or scrolls the window`, async ({ page }) => {
       test.setTimeout(90_000);
       await page.setViewportSize({ width: w, height: h });
       await seed(page, NOW_1421, hooks);
@@ -170,11 +166,8 @@ for (const [style, hooks] of STYLES) {
       for (const p of ["w", "m", "q", "y"]) {
         await page.keyboard.press(p);
         await page.waitForTimeout(150);
-        for (const view of ["timeline", "journal"]) {
-          if ((await page.locator(view === "timeline" ? ".hs-timeline" : ".hs-journal").count()) === 0) await page.keyboard.press("v");
-          await page.locator(view === "timeline" ? ".hs-timeline" : ".hs-journal").waitFor();
-          expect(await layoutProblems(page), `${p} ${view}`).toEqual([]);
-        }
+        await page.locator(".hs-timeline").waitFor();
+        expect(await layoutProblems(page), p).toEqual([]);
       }
     });
   }

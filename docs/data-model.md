@@ -749,9 +749,12 @@ CREATE TABLE history_fetch_issue (fetch_id INTEGER NOT NULL REFERENCES history_f
   `standup_issue` or spans: History issues are never members, and `removed_at` is left alone for them.
 - `history_fetch` says which issues the last search for exactly this view returned. It is replaced on every search and
   rows older than 60 days are trimmed (the issues and their history stay).
-- The History loader's candidates: every issue of the standup's connection whose current assignee is the person or whose
-  assignee history names them (plus the stored search's issues); in board scope only issues that were ever members of the
-  standup or that a board-scope History search of it returned. The builder applies the exact rule (ux-spec §17).
+- The History loader's candidates: every issue of the standup's connection, from any project, whose current assignee is
+  the person or whose assignee history names them (plus the stored search's issues). The builder applies the exact rule
+  (ux-spec §17).
+- **`scope` is always `'site'` since 2026-12-07** (History searches all of Jira only; ADR 0017 amendment). The column and
+  its CHECK stay because it is part of the unique key; every read and write names `'site'`, so `'board'` rows stored by
+  v0.8.0–0.8.2 are never shown (not as the stored search, not as a rail count) and age out with the 60-day trim.
 
 ## 3. Migrations
 
@@ -809,7 +812,8 @@ CREATE TABLE IF NOT EXISTS schema_migration (
     touched, and every speaker starts with none, which is exactly today's person view.
   - `0011_history` (2026-12-03, ADR 0017): History mode. New operational tables `history_fetch` and
     `history_fetch_issue` (§2.9), four `standup_ui_state` columns (`history_person`, `history_period` default 'month',
-    `history_view` default 'timeline', `history_scope` default 'board'), and indexes `assignee_change_to(to_account_id)`
+    `history_view` default 'timeline', `history_scope` default 'board'; both unused since 2026-12-07, when the Journal
+    view and the board scope were removed, and left in place rather than rebuilding the table), and indexes `assignee_change_to(to_account_id)`
     and `assignee_change_from(from_account_id)` for "every ticket this person was ever assigned". Additive: no record row
     is touched.
   - `0006_custom_lanes` (2026-11-25, `-- cuisle:fk-off`): rebuilds `standup_lane`, `standup_column_map` and

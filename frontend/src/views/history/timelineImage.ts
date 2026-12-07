@@ -45,10 +45,10 @@ export function timelineImageLayout(v: PersonHistoryView, width: number): ImageL
   return { width, height: y + IMG.bottom, axisY, bodyY, groups, rows };
 }
 
-/** The file name: "Iris Calloway – Quarter, 25 Aug – 23 Nov 2026" (all of Jira adds "(all of Jira)"). */
+/** The file name: "Iris Calloway – Quarter, 25 Aug – 23 Nov 2026". */
 export function imageName(v: PersonHistoryView): string {
   const period = v.period.charAt(0).toUpperCase() + v.period.slice(1);
-  return `${v.person.name} – ${period}, ${v.label}${v.scope === "site" ? " (all of Jira)" : ""}`;
+  return `${v.person.name} – ${period}, ${v.label}`;
 }
 
 type Tok = (name: string) => string;
@@ -130,7 +130,7 @@ export async function drawTimelinePng(v: PersonHistoryView, width: number, shade
   ctx.fillStyle = muted;
   ctx.font = `500 17px ${sans}`;
   ctx.fillText(countsText(v), x0, IMG.pad + IMG.nameH + IMG.countsH / 2);
-  const period = `${v.label} · ${v.scope === "site" ? "all of Jira" : v.boardName || "board"}`;
+  const period = `${v.label} · all of Jira`;
   ctx.font = `600 16px ${sans}`;
   ctx.fillStyle = fg;
   ctx.textAlign = "right";

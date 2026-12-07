@@ -1,8 +1,8 @@
 // History layout (ux-spec §17): the Timeline's columns fit the main area at every width, axis labels never overlap and
-// keep the majors, rows tighten before the list scrolls, and the Journal's card columns.
+// keep the majors, and rows tighten before the list scrolls.
 import { describe, expect, it } from "vitest";
 import type { HistoryTick } from "../api/types";
-import { axisLabels, dayMonth, fmtSpan, fracOf, historyRowHeight, journalColumns, timelineColumns, weekdayDayMonth } from "./history";
+import { axisLabels, dayMonth, fmtSpan, fracOf, historyRowHeight, timelineColumns } from "./history";
 
 describe("timelineColumns", () => {
   it("fits the main width exactly at every window size, the title giving way before the track", () => {
@@ -42,11 +42,6 @@ describe("density and the Journal", () => {
     expect(historyRowHeight(19, 2, 600)).toBe(28);
     expect(historyRowHeight(150, 3, 600)).toBe(28);
   });
-  it("cards are at least 260 px wide", () => {
-    expect(journalColumns(1176)).toBe(3);
-    expect(journalColumns(700)).toBe(2);
-    expect(journalColumns(400)).toBe(1);
-  });
   it("durations read as hours under a day, then days", () => {
     expect(fmtSpan(20 * 60_000)).toBe("1h");
     expect(fmtSpan(5 * 3_600_000)).toBe("5h");
@@ -57,6 +52,5 @@ describe("density and the Journal", () => {
 describe("dates", () => {
   it("use the app's month names, never the locale's (Sep, not Sept)", () => {
     expect(dayMonth(new Date(2026, 8, 15, 12).getTime())).toBe("15 Sep");
-    expect(weekdayDayMonth(new Date(2026, 11, 1, 12).getTime())).toBe("Tue 1 Dec");
   });
 });

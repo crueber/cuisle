@@ -1,7 +1,7 @@
 package view
 
-// History mode builder (docs/features/history/PLAN.md §4): which tickets count, outcomes, segments, hand-offs, Journal
-// events and buckets, the axis, and the rolling window.
+// History mode builder (docs/features/history/PLAN.md §4): which tickets count, outcomes, segments, hand-offs, the
+// axis, and the rolling window.
 
 import (
 	"reflect"
@@ -42,7 +42,7 @@ func histSnap(t *testing.T, period string, offset int, issues ...histIssue) mode
 		t.Fatal("HistoryWindow refused")
 	}
 	s := model.PersonHistorySnapshot{
-		StandupID: 7, Config: baseConfig(), AccountID: "a1", Scope: ScopeBoard, Period: period, Offset: offset,
+		StandupID: 7, Config: baseConfig(), AccountID: "a1", Period: period, Offset: offset,
 		FromDay: fromDay, ToDay: toDay, From: from, To: to, Now: histNow,
 		People: map[string]model.Person{
 			"a1": {AccountID: "a1", DisplayName: "Iris Calloway"}, "a2": {AccountID: "a2", DisplayName: "Silas Webb"},
@@ -160,38 +160,6 @@ func TestBuildPersonHistory_WhatCountsAndOutcomes(t *testing.T) {
 	}
 }
 
-func TestBuildPersonHistory_JournalEventsAndBuckets(t *testing.T) {
-	v := BuildPersonHistory(histSnap(t, PeriodWeek, 0,
-		histIssue{id: 2, key: "M-2", created: hday(26, 9), status: sDone, assignee: "a2",
-			ac: []model.AssigneeChange{ac(hday(26, 9), "", "a1"), ac(hday(28, 12), "a1", "a2")},
-			sc: []model.StatusChange{sc(hday(27, 9), sTodo, sProg), sc(hday(28, 10), sProg, sReview), sc(hday(30, 9), sReview, sDone)}},
-		histIssue{id: 3, key: "M-3", created: hday(26, 9), status: sDone, assignee: "a1",
-			ac: []model.AssigneeChange{ac(hday(26, 9), "", "a6"), ac(hday(29, 9), "a6", "a1")},
-			sc: []model.StatusChange{sc(hday(27, 9), sTodo, sProg), sc(time.Date(2026, 12, 1, 9, 0, 0, 0, histLoc), sProg, sDone)}},
-	))
-	if len(v.Journal) != 7 || v.Journal[0].Label != "Wed 2 Dec" || v.Journal[6].Label != "Thu 26 Nov" {
-		t.Fatalf("journal = %d buckets, first %q last %q; want 7 days, newest first", len(v.Journal), v.Journal[0].Label, v.Journal[6].Label)
-	}
-	kinds := map[string][]string{}
-	for _, bk := range v.Journal {
-		for _, e := range bk.Events {
-			kinds[bk.Label] = append(kinds[bk.Label], v.Rows[e.Row].Key+":"+e.Kind+":"+e.OtherInitials)
-		}
-	}
-	want := map[string][]string{
-		"Fri 27 Nov": {"M-2:started:"}, // M-3 was started by Noor: not Iris's start
-		"Sat 28 Nov": {"M-2:handed:SW"},
-		"Sun 29 Nov": {"M-3:received:NA"},
-		"Tue 1 Dec":  {"M-3:finished:"}, // M-2 was finished by Silas on 30 Nov: not Iris's
-	}
-	if !reflect.DeepEqual(kinds, want) {
-		t.Errorf("events = %v\nwant %v", kinds, want)
-	}
-	if v.Journal[1].Finished != 1 || v.Journal[1].Label != "Tue 1 Dec" {
-		t.Errorf("Tue 1 Dec bucket = %+v", v.Journal[1])
-	}
-}
-
 func TestBuildPersonHistory_AxisPeopleAndUnmappedStatuses(t *testing.T) {
 	for _, c := range []struct {
 		period string
@@ -203,10 +171,6 @@ func TestBuildPersonHistory_AxisPeopleAndUnmappedStatuses(t *testing.T) {
 		v := BuildPersonHistory(histSnap(t, c.period, 0))
 		if v.Resolution != c.res || len(v.Ticks) != c.ticks {
 			t.Errorf("%s: %s axis with %d ticks, want %s with %d", c.period, v.Resolution, len(v.Ticks), c.res, c.ticks)
-		}
-		buckets := map[string]int{PeriodWeek: 7, PeriodMonth: 30, PeriodQuarter: 14, PeriodYear: 13}[c.period]
-		if len(v.Journal) != buckets {
-			t.Errorf("%s: %d journal buckets, want %d", c.period, len(v.Journal), buckets)
 		}
 	}
 	v := BuildPersonHistory(histSnap(t, PeriodYear, 0))
@@ -221,9 +185,8 @@ func TestBuildPersonHistory_AxisPeopleAndUnmappedStatuses(t *testing.T) {
 	if !reflect.DeepEqual(ids, []string{"a1", "a2", "a4"}) || v.People[1].Count != 4 || v.People[2].Count != -1 || v.People[0].Count != 0 {
 		t.Errorf("people = %+v", v.People)
 	}
-	// a status the board doesn't map (all of Jira) falls back to its category
+	// a status the board doesn't map (another project) falls back to its category
 	s := histSnap(t, PeriodWeek, 0, histIssue{id: 9, key: "W-9", created: hday(27, 9), status: "77", assignee: "a1"})
-	s.Scope = ScopeSite
 	s.Statuses["77"] = model.Status{ID: "77", Name: "Building", Category: "indeterminate"}
 	v = BuildPersonHistory(s)
 	if len(v.Rows) != 1 || v.Rows[0].Lane != model.LaneProg || v.Rows[0].StatusName != "Building" {

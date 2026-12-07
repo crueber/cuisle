@@ -2,7 +2,7 @@ package sync
 
 // History mode (docs/features/history/PLAN.md §2.3): one person's search over a period, run in full every time, then
 // the same hydrate and per-issue apply as a sync for whatever is new or changed. The issues are stored like any synced
-// issue (record tables, never pruned) but never become standup members; a scope record says what the search returned.
+// issue (record tables, never pruned) but never become standup members; a history_fetch record says what the search returned.
 
 import (
 	"context"
@@ -18,7 +18,7 @@ import (
 type HistoryFetchInput struct {
 	StandupID, ConnectionID int64
 	AccountID               string
-	Scope, Period           string // board|site; week|month|quarter|year
+	Period                  string // week|month|quarter|year
 	FromDay, ToDay          string // local YYYY-MM-DD, inclusive
 	Query                   source.Query
 }
@@ -34,7 +34,7 @@ type HistoryFetched struct {
 }
 
 // FetchHistory scans in.Query in full (never trusting what is local), hydrates the issues that are new or whose updated
-// differs from the stored row, and applies them in one write transaction with the scope record. progress gets phases
+// differs from the stored row, and applies them in one write transaction with the history_fetch record. progress gets phases
 // search|issues|changelog|content|apply. Nothing is written when the scan or the hydrate fails.
 func (o *Orchestrator) FetchHistory(ctx context.Context, src source.Source, in HistoryFetchInput, progress source.ProgressFunc) (HistoryFetched, error) {
 	report := func(phase string, done, total int) {
@@ -122,7 +122,7 @@ func (o *Orchestrator) FetchHistory(ctx context.Context, src source.Source, in H
 			}
 		}
 		out.FetchID, err = cache.SaveHistoryFetchTx(ctx, tx, cache.HistoryFetchSave{
-			StandupID: in.StandupID, AccountID: in.AccountID, Scope: in.Scope, Period: in.Period,
+			StandupID: in.StandupID, AccountID: in.AccountID, Period: in.Period,
 			FromDay: in.FromDay, ToDay: in.ToDay, FetchedAt: now, Total: out.Total, Hydrated: out.Hydrated, IssueIDs: out.IssueIDs,
 		})
 		return err

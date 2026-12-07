@@ -243,7 +243,7 @@ Also cover:
   through its states.
 - **Nothing hidden:** at 1024×640, the person view's DOM contains every ticket in the fixture for that person, and the
   more bar text matches `belowFold`.
-- **axe:** zero violations on the person view, board, History (Timeline, Journal and the open mode menu), Configure (all
+- **axe:** zero violations on the person view, board, History (the Timeline and the open mode menu), Configure (all
   sections expanded), Connect, the ticket modal and the lightbox, in both themes of both styles (Cuisle and Jira). Token contrast (`tests/a11y/contrast.spec.ts`) covers
   every style's palettes, and `no-sideways-scroll` and `style-switch` run every screen in the Jira style too.
 - **The window never scrolls:** `no-sideways-scroll.spec.ts` also fails when the page itself is taller than the
@@ -273,20 +273,19 @@ Also cover:
   rail count, the mock; Go: `SetSpeakerLanes` validation, cascades, Duplicate, the effective walk order, `Shown`, the
   config fingerprint (unchanged when empty) and the no-network table.
 - **History mode (ux-spec §17, ADR 0017):** `tests/screens/history.spec.ts` — `H` opens History on the person on screen;
-  the Timeline and Journal for a month at 1920×1080, 1440×900, 1280×720 and 1024×640 (screenshots
-  `history-timeline-month-*`, `history-journal-month-*`), the year (`history-timeline-year-1920x1080`) and the open mode
+  the Timeline for a month at 1920×1080, 1440×900, 1280×720 and 1024×640 (screenshots `history-timeline-month-*`; no
+  View or Scope control since 2026-12-07), the year (`history-timeline-year-1920x1080`) and the open mode
   dropdown (`history-mode-menu-1920x1080`); a row opens the ticket modal and `J` steps to the next row; picking Sync up
-  returns to the person; the View toggle never calls `history.fetch` and a period change calls it once; **Save PNG** on
+  returns to the person; `V` (the retired View toggle) does nothing and a period change calls `history.fetch` once; **Save PNG** on
   the year saves an image (decoded in the page) at 2× that is taller than every row, with the toast naming the file
   (Chromium and WebKit). Go: `SaveImage` writes only PNGs, never overwrites, keeps a hostile name inside Downloads, opens
-  the file and makes no request. Vitest: the image layout holds every row under the header, and its file name. Every period in
-  both views never scrolls sideways, never scrolls the window and keeps every row, card and axis label inside the main
-  area, at five sizes in both styles and Large text (Chromium and `--browser=webkit`).
+  the file and makes no request. Vitest: the image layout holds every row under the header, and its file name. Every period
+  never scrolls sideways, never scrolls the window and keeps every row and axis label inside the main area, at five sizes in both styles and Large text (Chromium and `--browser=webkit`).
   Go: the fake's `assignee WAS … DURING`, `statusCategory` and `ORDER BY updated`, and its archive (deterministic,
-  invisible to every standup query); `PlanHistory`'s JQL per scope and past periods; migration 0011; the UI-state
-  choices; `BuildPersonHistory` (the window maths, what counts, outcomes, segments, hand-offs, Journal events and
-  buckets, the axis, the rail, unmapped statuses); and end to end over the fake (`internal/app/history_test.go`): a year
-  stored without touching any standup, a second search hydrates nothing, a site search never leaks into the board view,
+  invisible to every standup query); `PlanHistory`'s site-wide JQL and past periods; migration 0011; the UI-state
+  choices (the retired view and scope columns ignored); `BuildPersonHistory` (the window maths, what counts, outcomes, segments, hand-offs, the axis, the rail, unmapped statuses); and end to end over the fake (`internal/app/history_test.go`): a year
+  stored without touching any standup, tickets from other projects (all of Jira), a second search hydrates nothing, board-scope rows from v0.8.0–0.8.2
+  ignored,
   `Person` makes no request, refusals make no request, and goldens per period (`history_iris_*.golden.json`, copied to
   the mock by `node tests/fixtures/historyFixture.mjs`). Vitest: the state (landing, debounce, cancel, persistence,
   stepping, J/K order), the layout functions, the screen, the mode dropdown, the keys and the header text.

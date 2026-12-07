@@ -125,20 +125,18 @@ type UIState struct {
 	Window  *WindowState        `json:"window"` // nil = never saved
 }
 
-// HistoryUI is one standup's History choices (standup_ui_state.history_*; docs/features/history/PLAN.md).
+// HistoryUI is one standup's History choices (standup_ui_state.history_person/history_period;
+// docs/features/history/PLAN.md). The history_view and history_scope columns from 0011 are no longer read or written:
+// History is always the Timeline over all of Jira (2026-12-07).
 type HistoryUI struct {
 	Person string `json:"person"` // accountId; "" = the first speaker
 	Period string `json:"period"` // week|month|quarter|year (default month)
-	View   string `json:"view"`   // timeline|journal (default timeline)
-	Scope  string `json:"scope"`  // board|site (default board)
 }
 
 // HistoryUIPatch changes some of a standup's History choices.
 type HistoryUIPatch struct {
 	Person *string `json:"person,omitempty"`
 	Period *string `json:"period,omitempty"`
-	View   *string `json:"view,omitempty"`
-	Scope  *string `json:"scope,omitempty"`
 }
 
 // Whole-board grouping values (standup_ui_state.board_group).
@@ -164,11 +162,11 @@ type WindowState struct {
 // UIStatePatch is the bound patch type (nil = unchanged). StandupID+LastPerson set one standup's last person
 // (LastPerson "" = whole board). StandupID+BoardGroup set one standup's Whole-board grouping (assignee|status); StandupID+Zoom set its zoom (F15).
 type UIStatePatch struct {
-	LastStandupID *int64       `json:"lastStandupId,omitempty"`
-	LastView      *string      `json:"lastView,omitempty"`
-	StandupID     *int64       `json:"standupId,omitempty"`
-	LastPerson    *string      `json:"lastPerson,omitempty"`
-	BoardGroup    *string      `json:"boardGroup,omitempty"`
+	LastStandupID *int64          `json:"lastStandupId,omitempty"`
+	LastView      *string         `json:"lastView,omitempty"`
+	StandupID     *int64          `json:"standupId,omitempty"`
+	LastPerson    *string         `json:"lastPerson,omitempty"`
+	BoardGroup    *string         `json:"boardGroup,omitempty"`
 	Zoom          *int            `json:"zoom,omitempty"`
 	History       *HistoryUIPatch `json:"history,omitempty"`
 	Window        *WindowState    `json:"window,omitempty"`

@@ -274,17 +274,19 @@ IDs are referenced from the roadmap and tests.
 ### F16. History mode: one person's tickets over a period (ADR 0017; ux-spec §17)
 - The top-left mode dropdown (it replaced the `CUISLE` wordmark) switches between **SYNC UP**, the standup screen, and
   **HISTORY**: one person's tickets over a rolling **week, month, quarter or year** (ending today; `‹ ›` step back).
-- Two views behind a toggle: **Timeline** (one row per ticket, its lanes drawn across the period, grouped Still open /
-  Done / Handed off; the parts someone else had are hatched) and **Journal** (what happened, newest first, per day, week
-  or month: Started, Finished, Handed to, From). Every ticket opens the ticket modal; `J`/`K` follow the screen.
+- One view, the **Timeline**: one row per ticket, its lanes drawn across the period, grouped Still open / Done / Handed
+  off; the parts someone else had are hatched. Every ticket opens the ticket modal; `J`/`K` follow the rows. (A Journal
+  view and a board-only scope existed until 2026-12-07 and were removed: not worth their weight.)
 - A ticket counts when the person was its assignee at some point in the period while it was not done.
-- **Scope:** the standup's board by default; **All of Jira** only when the user switches to it.
-- **Synced like everything else, searched in full every time:** each landing on a person, period or scope runs the whole
+- **Scope:** always **all of Jira**, whatever board the standup syncs. The standup gives the rail (its speakers), the
+  lanes and the status mapping; a status it doesn't map shows by its Jira category.
+- **Synced like everything else, searched in full every time:** each landing on a person, period or step runs the whole
   Jira search, then fetches only the tickets that are new or changed. The tickets are kept (record tables) but never join
-  a standup. The View toggle never searches; the rail shows a count only for people already searched.
-- **AC:** the year search for a person stores their year of work and leaves every standup view unchanged; a second
-  search hydrates nothing when nothing changed; a site search never leaks into the board view; Person (the local build)
-  makes no request; nothing scrolls sideways and the window never scrolls at five sizes, both styles and Large text.
+  a standup. The rail shows a count only for people already searched.
+- **AC:** the year search for a person stores their year of work across projects and leaves every standup view
+  unchanged; a second search hydrates nothing when nothing changed; Person (the local build) makes no request; stored
+  board-scope searches from v0.8.0–0.8.2 are ignored; nothing scrolls sideways and the window never scrolls at five
+  sizes, both styles and Large text.
 
 ### F9. Display and accessibility
 - **Theme:** Light / Dark / System (default System). **Style:** Cuisle / Jira (default Cuisle). Jira matches Jira

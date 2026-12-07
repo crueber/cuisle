@@ -372,12 +372,12 @@ one attempt only, so an action is never sent twice):
 local days back to the period's first day plus one (for Jira's own midnight), `M` = the days back to its last day:
 
 ```
-[filter = {F} AND] assignee WAS "<accountId>" DURING (startOfDay(-Nd), endOfDay([-Md]))
-  AND (updated >= -Nd OR statusCategory != Done) [AND ({K})] [AND ({X})] ORDER BY updated DESC
+assignee WAS "<accountId>" DURING (startOfDay(-Nd), endOfDay([-Md]))
+  AND (updated >= -Nd OR statusCategory != Done) ORDER BY updated DESC
 ```
 
-- Board scope keeps the standup's filter `{F}`, kanban sub-query `{K}` and extra filter `{X}`; **All of Jira** drops all
-  three and is only ever sent after the user switched to it.
+- Always the whole site: no board filter, kanban sub-query or extra filter (a board scope existed until 2026-12-07;
+  ADR 0017 amendment).
 - `WAS` also matches a ticket finished long ago and still assigned to the person; `updated >= -Nd` (anything worked on in
   the period was updated in or after it) and `statusCategory != Done` (an idle open ticket still counts) keep the result
   near the period without losing either. The core filters exactly (ux-spec §17).
@@ -734,7 +734,7 @@ client — pagination tokens, 429 handling, decoding — is what gets exercised.
   order (array order = rank). `people[]` → users.
 - **Archive** (`Options.Archive`, on under `--fake-jira` and in the History tests): a deterministic year of finished
   tickets for every assignee on the MOB and WEB boards (some handed on or picked up mid-way), plus a few WEB tickets for
-  Iris, so History has something to find and All of Jira finds more than the board. Every archived ticket is done, in no
+  Iris, so History has something to find beyond the standup's board. Every archived ticket is done, in no
   sprint and last updated more than 15 days ago, so no standup query (§2.8) ever returns one.
 - **Behaviour implemented**: Basic-auth check (any email, token `fake-token`; anything else → 401); project and board
   search with `query`/`name` filtering; board configuration; active sprint; `search/jql` with a **small JQL subset**

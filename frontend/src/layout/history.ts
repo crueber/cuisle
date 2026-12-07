@@ -72,11 +72,6 @@ export function axisLabels(ticks: HistoryTick[], fromMs: number, toMs: number, t
   return out;
 }
 
-/** Journal card columns: as many 260 px (minimum) cards as fit beside the 170 px date column. */
-export function journalColumns(mainW: number): number {
-  return Math.max(1, Math.floor((mainW - 170 + 8) / (260 + 8)));
-}
-
 /** "5h", "4d" for a duration (ms): hours under a day, else whole days (at least 1h). */
 export function fmtSpan(ms: number): string {
   const h = ms / 3_600_000;
@@ -84,14 +79,7 @@ export function fmtSpan(ms: number): string {
   return `${Math.round(h / 24)}d`;
 }
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
 /** "16 Nov" in local time, with the app's month names (Go's labels say "Sep", never the locale's "Sept"). */
 export function dayMonth(ms: number): string {
   return shortDay(ms);
-}
-
-/** "Tue 1 Dec" in local time. */
-export function weekdayDayMonth(ms: number): string {
-  return `${WEEKDAYS[new Date(ms).getDay()]} ${dayMonth(ms)}`;
 }

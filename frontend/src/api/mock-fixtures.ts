@@ -16,7 +16,6 @@ import historyWeek from "./fixtures/history_week.json";
 import historyMonth from "./fixtures/history_month.json";
 import historyQuarter from "./fixtures/history_quarter.json";
 import historyYear from "./fixtures/history_year.json";
-import historyQuarterSite from "./fixtures/history_quarter_site.json";
 
 export interface MockBoard extends T.BoardOption {
   spaceKey: string;
@@ -60,13 +59,12 @@ export const FIXTURE_TICKETS: T.TicketDetail[] = [ticketMob1421, ticketMob1429];
 /** The mockup-data MOB-1421 (MockOptions.handBuiltTickets): the T7 component tests assert its attachments, parent and bounds. */
 export const FIXTURE_TICKETS_HANDBUILT: T.TicketDetail[] = [ticketMob1421Handbuilt, ticketMob1429];
 
-// History mode: Iris's PersonHistoryView per period on the MOB board (and the quarter across all of Jira), the Go goldens
+// History mode: Iris's PersonHistoryView per period across all of Jira, the Go goldens
 // internal/app/testdata/history_iris_*.golden.json with ids normalised to the mock's by tests/fixtures/historyFixture.mjs.
 const hWeek: T.PersonHistoryView = historyWeek;
 const hMonth: T.PersonHistoryView = historyMonth;
 const hQuarter: T.PersonHistoryView = historyQuarter;
 const hYear: T.PersonHistoryView = historyYear;
-const hQuarterSite: T.PersonHistoryView = historyQuarterSite;
 export const FIXTURE_HISTORY: Record<string, T.PersonHistoryView> = {
-  week: hWeek, month: hMonth, quarter: hQuarter, year: hYear, quarter_site: hQuarterSite,
+  week: hWeek, month: hMonth, quarter: hQuarter, year: hYear,
 };

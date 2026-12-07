@@ -279,8 +279,7 @@ type Source interface {
 // (ids and updated only, never the dev field) and is never membership.
 type HistoryPlanner interface { PlanHistory(in HistoryPlanInput) (Query, error) }
 type HistoryPlanInput struct {
-    Board model.BoardConfig; ExtraFilter string // board scope only
-    Site bool; AccountID string; FromDays, ToDays int // local days back from today the period covers
+    AccountID string; FromDays, ToDays int // the whole site (no board filter); local days back from today the period covers
 }
 
 type PlanInput struct {
@@ -528,12 +527,12 @@ func (s *SinkService) Outbox(ctx context.Context, sinkID int64, limit int) ([]Ou
 func (s *SinkService) Retry(ctx context.Context, outboxID int64) error
 
 // ── HistoryService. History mode (F16, ADR 0017; ux-spec §17): period week|month|quarter|year, offset 0..50 whole
-//    periods back, scope board|site. Person is local only; Fetch is the NETWORK call (invariant 2: an explicit landing or
+//    periods back, always across all of Jira (2026-12-07). Person is local only; Fetch is the NETWORK call (invariant 2: an explicit landing or
 //    Refresh): the full search (Source.PlanHistory, Scan), the hydrate of new or changed issues and their apply (record
-//    tables, never membership), the scope record (history_fetch), then the rebuilt view. Emits history:progress; a
+//    tables, never membership), the history_fetch record, then the rebuilt view. Emits history:progress; a
 //    re-hydrated live member also emits ticket:updated and data:changed. Cancelling the call aborts the requests. ──
-func (s *HistoryService) Person(ctx context.Context, standupID int64, accountID, period string, offset int, scope string) (view.PersonHistoryView, error)
-func (s *HistoryService) Fetch(ctx context.Context, standupID int64, accountID, period string, offset int, scope string) (view.PersonHistoryView, error)
+func (s *HistoryService) Person(ctx context.Context, standupID int64, accountID, period string, offset int) (view.PersonHistoryView, error)
+func (s *HistoryService) Fetch(ctx context.Context, standupID int64, accountID, period string, offset int) (view.PersonHistoryView, error)
 func (s *HistoryService) SaveImage(ctx context.Context, name, pngBase64 string) (string, error) // History's "Save PNG": a PNG only, written atomically to Deps.Downloads (default ~/Downloads) under a sanitised, never-overwriting name, then opened (Deps.OpenFile); returns the path. Local only
 // PLACEHOLDERS for the later "standup as of a date" view (F11); return `not_implemented`.
 func (s *HistoryService) Range(ctx context.Context, standupID int64) (HistoryRange, error)            // {From, To "YYYY-MM-DD"} from standup_sync_state.history_from

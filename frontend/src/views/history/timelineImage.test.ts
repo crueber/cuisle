@@ -1,5 +1,5 @@
 // History "Save PNG" (ux-spec §17.7): the image's layout holds every row (not just what fits the window) under the name
-// and counts, groups in screen order; the file name names the person, period and scope.
+// and counts, groups in screen order; the file name names the person and period.
 import { describe, expect, it } from "vitest";
 import { FIXTURE_HISTORY } from "../../api/mock-fixtures";
 import type { PersonHistoryView } from "../../api/types";
@@ -23,9 +23,8 @@ describe("timelineImageLayout", () => {
 });
 
 describe("imageName", () => {
-  it("names the person, period and scope", () => {
+  it("names the person and period", () => {
     const v = FIXTURE_HISTORY.quarter!;
     expect(imageName(v)).toBe(`Iris Calloway – Quarter, ${v.label}`);
-    expect(imageName({ ...v, scope: "site" })).toBe(`Iris Calloway – Quarter, ${v.label} (all of Jira)`);
   });
 });

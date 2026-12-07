@@ -1,6 +1,6 @@
 # ADR 0017 — History mode: one person's tickets over a rolling period, searched in full on every landing
 
-Status: Accepted (2026-12-03). Plan and mockups: `docs/features/history/PLAN.md`, `design/mockups/history/`.
+Status: Accepted (2026-12-03); amended 2026-12-07 (below). Plan and mockups: `docs/features/history/PLAN.md`, `design/mockups/history/`.
 
 ## Context
 Chris wants to focus on one person and trace back their tickets for a week, a month, a quarter or a year, on a timeline
@@ -36,3 +36,19 @@ nothing missing locally is missed.
   and whether an All-of-Jira search is accepted without a project bound. The fake Jira only proves our own parser.
 - The F11 placeholders (`HistoryService.Range` / `ViewAsOf`, a standup "as of a date") remain a separate future feature.
 - History shows no commit or PR marks (no dev-activity fetch for history issues).
+
+## Amendment (2026-12-07): all of Jira only, Timeline only
+Chris: the board scope isn't needed, History should always be all of Jira; and only the Timeline is wanted, the Journal
+isn't worth anything to him. So decisions 3, 7 and 8 change:
+
+- **3. Scope:** always all of Jira. `HistoryPlanInput` is the person and the days only (no board, sub-query or extra
+  filter), `PlanHistory` emits the `assignee WAS …` clause alone, and `HistoryService.Person` / `Fetch` lose their scope
+  argument. Fetch no longer needs the standup to have been synced once; the standup only gives the rail, lanes and
+  status mapping.
+- **7, 8. One view:** the Timeline. `PersonHistoryView` loses `journal`, `scope` and `boardName`; `HistoryBucket`,
+  `HistoryEvent`, `HistoryJournal.tsx`, the View and Scope controls and the `V` key are gone.
+- **Schema:** no new migration. `history_fetch.scope` stays (it is in the unique key); History writes and reads only
+  `'site'`, so board rows stored by v0.8.0–0.8.2 are ignored (never the stored search, never a rail count) and age out
+  with the 60-day trim. `standup_ui_state.history_view` / `history_scope` stay unread and unwritten.
+- **Consequence:** every landing searches the whole site (before, the board was the default and the site search was
+  opt-in). The UAT item about an All-of-Jira search without a project bound is now the main path.

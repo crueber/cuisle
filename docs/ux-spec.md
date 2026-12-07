@@ -947,28 +947,30 @@ getting bigger. Designed with Chris (2026-11-25); mockups `design/mockups/zoom-*
 
 ## 17. History mode (F16, ADR 0017)
 
-One person's tickets over a rolling week, month, quarter or year. Mockups: `design/mockups/history/` (round two; the
-packed layout C was dropped). A lazy chunk (`views/history/`, `layout/history.ts`, `state/history.ts`).
+One person's tickets across all of Jira over a rolling week, month, quarter or year, as a Timeline. Mockups:
+`design/mockups/history/` (round two; the packed layout C was dropped). Since 2026-12-07 there is no Journal view (B) and
+no board scope: History always searches all of Jira and always shows the Timeline (ADR 0017, amended). A lazy chunk (`views/history/`, `layout/history.ts`, `state/history.ts`).
 
 ### 17.1 Mode dropdown and header
 - The top left of the standup and History headers is the mode dropdown: **SYNC UP** (the standup screen) or **HISTORY**,
   each option with a one-line description and its key (`S`, `H`). Configure keeps its own "CUISLE │ Configure" header.
 - In History the header keeps the tabs (they switch the standup and stay in History) and the date. The status reads
-  "Searching Jira…" (then "· issues 3/5" while hydrating), "71 from the MOB board · 2 min ago" (or "from all of Jira"),
+  "Searching Jira…" (then "· issues 3/5" while hydrating), "79 from all of Jira · 2 min ago",
   "showing what is local" before the first search of a period, and, failed, "offline · showing what was stored" (alert).
   **Refresh** (`R`) replaces Resync and runs the search again at once.
 
 ### 17.2 Frame
 - Rail: **People**: the standup's included speakers in speaking order, plus the shown person when they are not one of
-  them, each with the count their stored search for this period and scope shows (no number when never searched: the rail
+  them, each with the count their stored search for this period shows (no number when never searched: the rail
   never searches). Full rail only: a "+ Anyone…" field (the assignable-users search, a Jira-backed combobox) and the key
   hints.
 - Title row: the person's name, then Week | Month | Quarter | Year (a Segmented), then `‹` the period `›` ("25 Oct –
   23 Nov 2026"; across a year end both years). `›` is disabled on the period ending today; at most 50 periods back.
-- Bar: the counts ("71 tickets · 50 done · 14 still open · 7 handed off"), then View (Timeline | Journal) and Scope
-  ("MOB board" | "All of Jira").
-- Empty period: "Nothing was Iris's in this period on this board." (or "…in this period." for all of Jira); while the
-  first search runs: "Searching Jira for Iris's tickets…".
+- Bar: the counts ("71 tickets · 50 done · 14 still open · 7 handed off"), then **Save PNG** (§17.7) on the right.
+- Empty period: "Nothing was Iris's in this period."; while the first search runs: "Searching Jira for Iris's
+  tickets…".
+- Tickets from any project count. A status the standup's board doesn't map falls back to its Jira status category
+  (To Do / In Progress / Done) for its lane colour.
 
 ### 17.3 Timeline
 - Columns: type icon, key, title (30% of the free width, 160–420px, the first to give way), the track (at least 240px),
@@ -986,23 +988,18 @@ packed layout C was dropped). A lazy chunk (`views/history/`, `layout/history.ts
 - Hover (title) and the row's accessible description: the time in each lane in the period and how it ended ("In Progress
   4d · In Review 2d · QA 1d; done 16 Dec").
 
-### 17.4 Journal
-- Newest first, one band per day (week, month), Monday-started week (quarter) or calendar month (year): the label ("Wed 2
-  Dec", "Week of 23 Nov", "November 2026") and "N finished · N started", then the cards in as many 260px+ columns as fit.
-- A card per event: **Started** (first move past To Do while theirs), **Finished** (into Done while theirs), **Handed to
-  SW**, **From NA** (picked up), **Assigned** (from unassigned, after creation). A ticket created already assigned is no
-  event. The card: the event and its date, type icon, key and title, and a small bar of the ticket's lanes in the period.
-- Runs of empty bands fold into one quiet line ("Mon 16 Nov – Tue 17 Nov · Nothing for Iris"). The more bar as above.
+### 17.4 Journal (retired)
+Removed on 2026-12-07; the number is kept so the later sections keep theirs.
 
 ### 17.5 Landing and network (invariant 2)
-- Every landing on a person, period, step or scope paints at once from what is stored (`HistoryService.Person`, local),
+- Every landing on a person, period or step paints at once from what is stored (`HistoryService.Person`, local),
   then runs the full search (`HistoryService.Fetch`) after a 300ms debounce; a newer landing cancels the older search and
-  drops its reply. Refresh searches at once. The View toggle, the rail and the ticket modal never search.
-- Choices are remembered per standup (person, period, view, scope); the step back is not.
+  drops its reply. Refresh searches at once. The rail and the ticket modal never search.
+- Choices are remembered per standup (person, period); the step back is not.
 
 ### 17.7 Save PNG
-- In the Timeline, a **Save PNG** button in the bar draws the whole Timeline as one image: the person's name, the counts
-  ("173 tickets · 150 done · 18 still open · 5 handed off") and the period and scope above it, then the axis and every
+- A **Save PNG** button in the bar draws the whole Timeline as one image: the person's name, the counts
+  ("173 tickets · 150 done · 18 still open · 5 handed off") and the period ("· all of Jira") above it, then the axis and every
   row of every group, not only what fits the window. Drawn on a canvas at 2× from the view model in the current theme's
   tokens (`views/history/timelineImage.ts`, in History's lazy chunk), 1100–1800px wide like the screen.
 - `HistoryService.SaveImage` writes it to Downloads as "Iris Calloway – Year, 24 Nov 2025 – 23 Nov 2026.png" (adding
@@ -1015,7 +1012,6 @@ packed layout C was dropped). A lazy chunk (`views/history/`, `layout/history.ts
 | `↑` / `↓` | Previous / next person in the rail |
 | `W` `M` `Q` `Y` | Week, month, quarter, year (back to the period ending today) |
 | `[` / `]` | One period earlier / later |
-| `V` | Timeline ⇄ Journal |
 | `R` | Refresh (the full search again) |
 | `←` `→`, `1`–`9`, `,`, `/`, `?`, `⌘K`/`T` | As on the standup screen |
-| `Enter` / click | Open the ticket modal; `J`/`K` step in the screen's order (Timeline rows, or Journal cards newest first) |
+| `Enter` / click | Open the ticket modal; `J`/`K` step through the Timeline's rows |

@@ -1,7 +1,7 @@
 package view
 
 // History mode (docs/features/history/PLAN.md §4): BuildPersonHistory turns one person's candidate tickets into the
-// Timeline rows and the Journal buckets. Pure: no I/O, deterministic for a snapshot.
+// Timeline rows. Pure: no I/O, deterministic for a snapshot.
 
 import (
 	"sort"
@@ -71,18 +71,17 @@ func BuildPersonHistory(s model.PersonHistorySnapshot) PersonHistoryView {
 	}
 
 	v := PersonHistoryView{
-		StandupID: s.StandupID, Period: s.Period, Offset: s.Offset, Scope: s.Scope, BoardName: s.Config.BoardName,
+		StandupID: s.StandupID, Period: s.Period, Offset: s.Offset,
 		From: s.FromDay, To: s.ToDay, FromMs: s.From.UnixMilli(), ToMs: s.To.UnixMilli(), NowMs: s.Now.UnixMilli(),
-		Label: periodLabel(s.From, s.To), Lanes: lanes, Rows: []HistoryRow{}, Journal: []HistoryBucket{},
+		Label: periodLabel(s.From, s.To), Lanes: lanes, Rows: []HistoryRow{},
 		People: []HistoryPerson{}, IssueURLPrefix: s.IssueURLPrefix,
 	}
 	v.Person = b.person(s.AccountID, false)
 	v.Resolution, v.Ticks = historyTicks(s.Period, s.From, s.To)
 
 	type built struct {
-		row    HistoryRow
-		events []HistoryEvent
-		group  int
+		row   HistoryRow
+		group int
 	}
 	var all []built
 	for _, h := range s.Issues {
@@ -92,7 +91,7 @@ func BuildPersonHistory(s model.PersonHistorySnapshot) PersonHistoryView {
 		}
 		row := b.row(h, iv)
 		group := map[string]int{"open": 0, "done": 1, "handed": 2}[row.Outcome]
-		all = append(all, built{row: row, events: b.events(h, iv), group: group})
+		all = append(all, built{row: row, group: group})
 	}
 	sort.SliceStable(all, func(i, j int) bool {
 		if all[i].group != all[j].group {
@@ -103,8 +102,7 @@ func BuildPersonHistory(s model.PersonHistorySnapshot) PersonHistoryView {
 		}
 		return all[i].row.Key < all[j].row.Key
 	})
-	var events []HistoryEvent
-	for i, x := range all {
+	for _, x := range all {
 		v.Rows = append(v.Rows, x.row)
 		switch x.row.Outcome {
 		case "open":
@@ -114,13 +112,8 @@ func BuildPersonHistory(s model.PersonHistorySnapshot) PersonHistoryView {
 		default:
 			v.Counts.Handed++
 		}
-		for _, e := range x.events {
-			e.Row = i
-			events = append(events, e)
-		}
 	}
 	v.Counts.Tickets = len(v.Rows)
-	v.Journal = b.journal(events)
 
 	// the rail: speakers in speaking order, then the shown person when they are not one of them
 	seen := map[string]bool{}
@@ -400,45 +393,6 @@ func localDays(a, b time.Time) int {
 	return n
 }
 
-// events are the ticket's Journal cards within the period (Row is set by the caller).
-func (b *historyBuilder) events(h model.HistoryIssue, iv []histInterval) []HistoryEvent {
-	me := b.s.AccountID
-	in := func(t time.Time) bool { return !t.Before(b.s.From) && t.Before(b.end) }
-	var out []HistoryEvent
-	started := false
-	for i := 1; i < len(iv); i++ {
-		prev, cur := iv[i-1], iv[i]
-		a, c := b.lane(prev.status), b.lane(cur.status)
-		if a != c {
-			if !started && isStarted(a, c) {
-				started = true
-				if in(cur.from) && cur.owner == me {
-					out = append(out, HistoryEvent{At: cur.from.UnixMilli(), Kind: "started"})
-				}
-			}
-			if c == model.LaneDone && in(cur.from) && prev.owner == me {
-				out = append(out, HistoryEvent{At: cur.from.UnixMilli(), Kind: "finished"})
-			}
-		}
-		if prev.owner != cur.owner && in(cur.from) {
-			switch {
-			case prev.owner == me:
-				out = append(out, b.handoff(cur.from, "handed", cur.owner))
-			case cur.owner == me && prev.owner == "":
-				out = append(out, b.handoff(cur.from, "assigned", ""))
-			case cur.owner == me:
-				out = append(out, b.handoff(cur.from, "received", prev.owner))
-			}
-		}
-	}
-	// (a ticket created already assigned to the person is no event: the Journal shows work, not ticket creation)
-	return out
-}
-
-func (b *historyBuilder) handoff(t time.Time, kind, other string) HistoryEvent {
-	return HistoryEvent{At: t.UnixMilli(), Kind: kind, Other: other, OtherName: b.name(other), OtherInitials: b.initials(other)}
-}
-
 func (b *historyBuilder) name(acc string) string {
 	if acc == "" {
 		return ""
@@ -466,75 +420,6 @@ func (b *historyBuilder) laneLabel(lane string) string {
 		return l
 	}
 	return b.s.Config.LaneLabel(lane)
-}
-
-// journal puts the events into the period's buckets, newest first; every bucket is listed, empty ones too.
-func (b *historyBuilder) journal(events []HistoryEvent) []HistoryBucket {
-	starts := bucketStarts(b.s.Period, b.s.From, b.s.To)
-	out := make([]HistoryBucket, 0, len(starts))
-	for i := len(starts) - 1; i >= 0; i-- {
-		from := starts[i]
-		to := b.s.To
-		if i+1 < len(starts) {
-			to = starts[i+1]
-		}
-		bk := HistoryBucket{From: from.UnixMilli(), To: to.UnixMilli(), Label: bucketLabel(b.s.Period, from), Events: []HistoryEvent{}}
-		for _, e := range events {
-			if e.At >= bk.From && e.At < bk.To {
-				bk.Events = append(bk.Events, e)
-				switch e.Kind {
-				case "finished":
-					bk.Finished++
-				case "started":
-					bk.Started++
-				}
-			}
-		}
-		sort.SliceStable(bk.Events, func(x, y int) bool {
-			if bk.Events[x].At != bk.Events[y].At {
-				return bk.Events[x].At > bk.Events[y].At
-			}
-			return bk.Events[x].Row < bk.Events[y].Row
-		})
-		out = append(out, bk)
-	}
-	return out
-}
-
-// bucketStarts are the Journal's bucket starts: every day (week, month), Monday (quarter) or month 1st (year) inside
-// the period, with the period's first day as the first start.
-func bucketStarts(period string, from, to time.Time) []time.Time {
-	out := []time.Time{from}
-	loc := from.Location()
-	for d := 1; ; d++ {
-		y, m, dd := from.Date()
-		t := time.Date(y, m, dd+d, 0, 0, 0, 0, loc)
-		if !t.Before(to) {
-			break
-		}
-		switch period {
-		case PeriodQuarter:
-			if t.Weekday() != time.Monday {
-				continue
-			}
-		case PeriodYear:
-			if t.Day() != 1 {
-				continue
-			}
-		}
-		out = append(out, t)
-	}
-	return out
-}
-
-func bucketLabel(period string, t time.Time) string {
-	switch period {
-	case PeriodQuarter:
-		return "Week of " + t.Format("2 Jan")
-	case PeriodYear:
-		return t.Format("January 2006")
-	}
-	return t.Format("Mon 2 Jan")
 }
 
 // historyTicks are the axis unit starts: every day (week, month), Monday (quarter) or month 1st (year).

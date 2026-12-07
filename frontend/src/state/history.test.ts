@@ -1,6 +1,6 @@
 // History mode state (docs/features/history/PLAN.md §2.4, §5): every landing paints from what is stored, then runs the
-// full search after a short debounce; a quick second landing cancels the first; the View toggle never fetches; choices
-// persist per standup; J/K follow the screen.
+// full search across all of Jira after a short debounce; a quick second landing cancels the first; choices persist per
+// standup; J/K follow the Timeline.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setApi, wailsApi } from "../api";
 import { setEventBus, wailsBus } from "../api/events";
@@ -17,10 +17,8 @@ import {
   prefsOf,
   refreshHistory,
   seedHistoryPrefs,
-  setHistoryDisplay,
   setHistoryPeriod,
   setHistoryPerson,
-  setHistoryScope,
   stepHistory,
   stepHistoryPerson,
 } from "./history";
@@ -65,7 +63,7 @@ describe("landing", () => {
     expect(historyView.value?.fetch.fetchedAt).toBe(0);
     expect(historyStatus.value.state).toBe("fetching");
     await settle(400);
-    expect(calls("history.fetch").map((c) => c.args)).toEqual([[1, "iris", "month", 0, "board"]]);
+    expect(calls("history.fetch").map((c) => c.args)).toEqual([[1, "iris", "month", 0]]);
     expect(historyView.value?.rows.length).toBeGreaterThan(0);
     expect(historyView.value?.fetch.fetchedAt).toBeGreaterThan(0);
     expect(historyStatus.value.state).toBe("idle");
@@ -78,11 +76,11 @@ describe("landing", () => {
     const first = FIXTURE_VIEWS[0]!.speakers.find((s) => s.included && !s.unassigned)!.id;
     expect(calls("history.fetch")[0]?.args[1]).toBe(first);
     goSyncUp();
-    seedHistoryPrefs({ "1": { person: "paloma", period: "year", view: "journal", scope: "site" } });
+    seedHistoryPrefs({ "1": { person: "paloma", period: "year" } });
     route.value = { view: "standup", standupId: 1, person: null };
     goHistory();
     await settle(400);
-    expect(calls("history.fetch").at(-1)?.args).toEqual([1, "paloma", "year", 0, "site"]);
+    expect(calls("history.fetch").at(-1)?.args).toEqual([1, "paloma", "year", 0]);
   });
 
   it("quick changes are debounced into one search for where you land", async () => {
@@ -94,27 +92,19 @@ describe("landing", () => {
     await settle(100);
     stepHistory(1);
     await settle(400);
-    expect(calls("history.fetch").map((c) => c.args)).toEqual([[1, "iris", "quarter", 1, "board"]]);
+    expect(calls("history.fetch").map((c) => c.args)).toEqual([[1, "iris", "quarter", 1]]);
     expect(calls("history.person")).toHaveLength(4); // every landing paints at once
   });
 
-  it("the View toggle never searches; scope and person do", async () => {
+  it("a new person searches and is remembered for the standup", async () => {
     goHistory();
     await settle(400);
     mock.resetCalls();
-    setHistoryDisplay("journal");
-    await settle(400);
-    expect(mock.calls.filter((c) => c.method.startsWith("history."))).toEqual([]);
-    expect(calls("app.setUIState").map((c) => c.args[0])).toContainEqual({ standupId: 1, history: { view: "journal" } });
-    setHistoryScope("site");
-    await settle(400);
     setHistoryPerson("paloma");
     await settle(400);
-    expect(calls("history.fetch").map((c) => c.args)).toEqual([
-      [1, "iris", "month", 0, "site"],
-      [1, "paloma", "month", 0, "site"],
-    ]);
-    expect(prefsOf(1)).toEqual({ person: "paloma", period: "month", display: "journal", scope: "site" });
+    expect(calls("history.fetch").map((c) => c.args)).toEqual([[1, "paloma", "month", 0]]);
+    expect(calls("app.setUIState").map((c) => c.args[0])).toContainEqual({ standupId: 1, history: { person: "paloma" } });
+    expect(prefsOf(1)).toEqual({ person: "paloma", period: "month" });
   });
 
   it("Refresh searches again at once; leaving History stops a pending search", async () => {
@@ -194,16 +184,12 @@ describe("after a write in the ticket modal", () => {
 });
 
 describe("openHistoryTicket", () => {
-  it("J/K follow the Timeline rows, or the Journal cards newest first", async () => {
+  it("J/K follow the Timeline rows", async () => {
     goHistory();
     await settle(400);
     const v = historyView.value!;
     const id = v.rows[2]!.issueId;
     openHistoryTicket(id);
     expect(ticketSession.value).toMatchObject({ standupId: 1, issueId: id, steps: v.rows.map((r) => r.issueId) });
-    setHistoryDisplay("journal");
-    openHistoryTicket(id);
-    const journal = Array.from(new Set(v.journal.flatMap((b) => b.events.map((e) => v.rows[e.row]!.issueId))));
-    expect(ticketSession.value?.steps).toEqual(journal);
   });
 });

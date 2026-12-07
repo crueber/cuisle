@@ -43,8 +43,7 @@ export function historyLabel(st: HistoryStatus, v: PersonHistoryView | null, now
     return { text: st.error || "The search failed", alert: true };
   }
   if (!v || fetched <= 0) return { text: "showing what is local", alert: false };
-  const where = v.scope === "site" ? "all of Jira" : `the ${v.boardName || "board"}`;
-  return { text: `${v.fetch.total} from ${where} · ${ageText(now, fetched)} ago`, alert: false };
+  return { text: `${v.fetch.total} from all of Jira · ${ageText(now, fetched)} ago`, alert: false };
 }
 
 /** 1 → "1st", 2 → "2nd", 3 → "3rd", 11–13 → "11th"…"13th", 21 → "21st", 24 → "24th". */

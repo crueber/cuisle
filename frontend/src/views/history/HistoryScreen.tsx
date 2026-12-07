@@ -1,9 +1,9 @@
-// History mode (ux-spec §17; docs/features/history/PLAN.md): one person's tickets over a rolling week, month, quarter
-// or year, as a Timeline (one row per ticket) or a Journal (what happened per day, week or month). A lazy chunk. The
-// screen paints from what is stored and the full search replaces it when it lands (state/history).
+// History mode (ux-spec §17; docs/features/history/PLAN.md): one person's tickets across all of Jira over a rolling
+// week, month, quarter or year, as a Timeline (one row per ticket). A lazy chunk. The screen paints from what is stored
+// and the full search replaces it when it lands (state/history).
 import "../../styles/standup-frame.css";
 import "./history.css";
-import type { HistoryDisplay, HistoryPeriod, HistoryPerson, HistoryScope, PersonHistoryView, UserOption } from "../../api/types";
+import type { HistoryPeriod, HistoryPerson, PersonHistoryView, UserOption } from "../../api/types";
 import { api, toAppError } from "../../api/index";
 import { showToast } from "../../state/ui";
 import { countsText } from "./countsText";
@@ -19,17 +19,14 @@ import {
   historyStatus,
   historyView,
   prefsOf,
-  setHistoryDisplay,
   setHistoryPeriod,
   setHistoryPerson,
-  setHistoryScope,
   stepHistory,
 } from "../../state/history";
 import { route } from "../../state/route";
 import { currentView } from "../../state/standup";
 import { Header } from "../standup/Header";
 import { useViewport } from "../useViewport";
-import { HistoryJournal } from "./HistoryJournal";
 import { HistoryTimeline } from "./HistoryTimeline";
 
 const PERIOD_OPTIONS: { value: HistoryPeriod; label: string }[] = [
@@ -61,7 +58,7 @@ function HistoryRail({ v, mode }: { v: PersonHistoryView | null; mode: "full" | 
   const count = (p: HistoryPerson) => (p.count >= 0 ? String(p.count) : "");
   return (
     <nav aria-label="People" class={`sf-rail sf-rail--${mode} hs-rail`}>
-      {full ? <div class="sf-rail__caps">{v?.scope === "site" ? "People · all of Jira" : "People"}</div> : null}
+      {full ? <div class="sf-rail__caps">People</div> : null}
       {people.map((p) => (
         <button
           key={p.id}
@@ -94,7 +91,7 @@ function HistoryRail({ v, mode }: { v: PersonHistoryView | null; mode: "full" | 
       ) : null}
       {full ? (
         <div class="sf-rail__hint">
-          <span>↑ ↓ person</span> <span>W M Q Y period</span> <span>[ ] earlier · later</span> <span>V timeline ⇄ journal</span>{" "}
+          <span>↑ ↓ person</span> <span>W M Q Y period</span> <span>[ ] earlier · later</span>{" "}
           <span>S sync up</span>
         </div>
       ) : null}
@@ -114,9 +111,6 @@ export function HistoryScreen() {
   const mainW = mainWidth(cvw);
   const pad = mainPadding(cvw, cvh);
   const offset = historyOffset.value;
-  const display: HistoryDisplay = prefs.display;
-  const scope: HistoryScope = prefs.scope;
-  const boardLabel = shown?.boardName ? shown.boardName.replace(/ board$/i, "") + " board" : "Board";
   const name = shown?.person.name ?? "";
   const shade = currentView.value?.options.shadeWeekends ?? true;
   const [saving, setSaving] = useState(false);
@@ -151,7 +145,7 @@ export function HistoryScreen() {
           <div class="hs-bar">
             <span class="hs-counts">{shown ? countsText(shown) : ""}</span>
             <span class="hs-spacer" />
-            {display === "timeline" && shown && shown.rows.length > 0 ? (
+            {shown && shown.rows.length > 0 ? (
               <button
                 type="button"
                 class="hs-save"
@@ -166,34 +160,6 @@ export function HistoryScreen() {
                 {saving ? "Saving…" : "Save PNG"}
               </button>
             ) : null}
-            <span class="hs-bar__label" aria-hidden="true">
-              View
-            </span>
-            <Segmented<HistoryDisplay>
-              id="history-view"
-              label="View"
-              value={display}
-              options={[
-                { value: "timeline", label: "Timeline" },
-                { value: "journal", label: "Journal" },
-              ]}
-              onChange={(d) => setHistoryDisplay(d)}
-              toggle
-            />
-            <span class="hs-bar__label" aria-hidden="true">
-              Scope
-            </span>
-            <Segmented<HistoryScope>
-              id="history-scope"
-              label="Scope"
-              value={scope}
-              options={[
-                { value: "board", label: boardLabel },
-                { value: "site", label: "All of Jira" },
-              ]}
-              onChange={(s) => setHistoryScope(s)}
-              toggle
-            />
           </div>
           {!shown ? (
             <p class="hs-empty">{status.state === "failed" ? status.error : "Loading…"}</p>
@@ -201,10 +167,8 @@ export function HistoryScreen() {
             <p class="hs-empty">
               {status.state === "fetching"
                 ? `Searching Jira for ${shown.person.first}'s tickets…`
-                : `Nothing was ${shown.person.first}'s in this period${shown.scope === "board" ? " on this board" : ""}.`}
+                : `Nothing was ${shown.person.first}'s in this period.`}
             </p>
-          ) : display === "journal" ? (
-            <HistoryJournal v={shown} mainW={mainW} />
           ) : (
             <HistoryTimeline v={shown} mainW={mainW} vh={cvh} shadeWeekends={shade} />
           )}

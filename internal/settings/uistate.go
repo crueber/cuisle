@@ -21,7 +21,7 @@ func (s *Store) UIState(ctx context.Context) (UIState, error) {
 			return err
 		}
 		rows, err := tx.QueryContext(ctx, `SELECT standup_id, COALESCE(last_person, ''), board_group, zoom,
-			COALESCE(history_person, ''), history_period, history_view, history_scope FROM standup_ui_state`)
+			COALESCE(history_person, ''), history_period FROM standup_ui_state`)
 		if err != nil {
 			return dbErr(err)
 		}
@@ -35,7 +35,7 @@ func (s *Store) UIState(ctx context.Context) (UIState, error) {
 			var who, group string
 			var zoom int
 			var h HistoryUI
-			if err := rows.Scan(&id, &who, &group, &zoom, &h.Person, &h.Period, &h.View, &h.Scope); err != nil {
+			if err := rows.Scan(&id, &who, &group, &zoom, &h.Person, &h.Period); err != nil {
 				return dbErr(err)
 			}
 			st.LastPerson[id] = who
@@ -104,12 +104,6 @@ func (s *Store) SetUIState(ctx context.Context, p UIStatePatch) error {
 			}
 			if h.Period != nil && !slices.Contains([]string{"week", "month", "quarter", "year"}, *h.Period) {
 				return apperr.Validationf("history.period", "The period must be week, month, quarter or year.")
-			}
-			if h.View != nil && *h.View != "timeline" && *h.View != "journal" {
-				return apperr.Validationf("history.view", "The view must be timeline or journal.")
-			}
-			if h.Scope != nil && *h.Scope != "board" && *h.Scope != "site" {
-				return apperr.Validationf("history.scope", "The scope must be board or site.")
 			}
 		}
 		if p.LastStandupID != nil && *p.LastStandupID != 0 {
@@ -198,8 +192,6 @@ func (s *Store) SetUIState(ctx context.Context, p UIStatePatch) error {
 				}
 				set("history_person", h.Person, true)
 				set("history_period", h.Period, false)
-				set("history_view", h.View, false)
-				set("history_scope", h.Scope, false)
 			}
 			cols = append(cols, "updated_at")
 			vals = append(vals, "?")

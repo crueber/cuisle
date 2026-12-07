@@ -106,16 +106,13 @@ type HistoryPlanner interface {
 	PlanHistory(in HistoryPlanInput) (Query, error)
 }
 
-// HistoryPlanInput describes one History search: the person, the local days the period covers counted back from today
-// (FromDays ≥ ToDays ≥ 0; 0 = today), and the scope. The search may return more than the period strictly needs (the
-// core filters exactly); it must not return less.
+// HistoryPlanInput describes one History search across the whole site: the person, and the local days the period covers
+// counted back from today (FromDays ≥ ToDays ≥ 0; 0 = today). The search may return more than the period strictly needs
+// (the core filters exactly); it must not return less.
 type HistoryPlanInput struct {
-	Board       model.BoardConfig // the standup's board; ignored when Site
-	ExtraFilter string            // the standup's extra filter; board scope only
-	Site        bool              // search the whole site, not just the board
-	AccountID   string
-	FromDays    int
-	ToDays      int
+	AccountID string
+	FromDays  int
+	ToDays    int
 }
 
 type PlanInput struct {

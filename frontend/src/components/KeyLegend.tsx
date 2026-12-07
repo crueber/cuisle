@@ -10,7 +10,7 @@ const KEYS: [string[], string][] = [
   [["G"], "Whole board: group by Assignee or Status"],
   [["H", "S"], "History (one person over time); back to Sync up"],
   [["W", "M", "Q", "Y"], "History: a week, month, quarter or year"],
-  [["[", "]"], "History: an earlier or later period; V timeline ⇄ journal"],
+  [["[", "]"], "History: an earlier or later period"],
   [["+", "−", "0"], "Zoom the screen in, out, or back to 100% (also ⌘/Ctrl with them)"],
   [["1–9"], "Switch standup by position"],
   [["R"], "Resync incremental, from Jira"],

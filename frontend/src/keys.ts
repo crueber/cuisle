@@ -12,9 +12,7 @@ import { resetZoom, zoomBy } from "./state/zoom";
 import {
   goHistory,
   goSyncUp,
-  prefsOf,
   refreshHistory,
-  setHistoryDisplay,
   setHistoryPeriod,
   stepHistory,
   stepHistoryPerson,
@@ -109,7 +107,7 @@ export function handleGlobalKey(e: KeyboardEvent): boolean {
     return true;
   }
 
-  if (r.view === "history") return historyKey(e, r.standupId);
+  if (r.view === "history") return historyKey(e);
   if (!onStandup) return false;
   const current = r.standupId;
 
@@ -174,7 +172,7 @@ export function handleGlobalKey(e: KeyboardEvent): boolean {
 const PERIOD_KEYS: Record<string, HistoryPeriod> = { w: "week", m: "month", q: "quarter", y: "year" };
 
 /** History mode's keys (ux-spec §17.6). Shared with the standup: ← → standup, 1–9, R, comma, /, ?. */
-function historyKey(e: KeyboardEvent, standupId: number): boolean {
+function historyKey(e: KeyboardEvent): boolean {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const period = PERIOD_KEYS[k];
   if (period) {
@@ -197,9 +195,6 @@ function historyKey(e: KeyboardEvent, standupId: number): boolean {
       return stepHistory(1);
     case "]":
       return stepHistory(-1);
-    case "v":
-      setHistoryDisplay(prefsOf(standupId).display === "timeline" ? "journal" : "timeline");
-      return true;
     case "r":
       refreshHistory();
       return true;

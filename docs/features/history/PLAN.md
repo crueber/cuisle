@@ -4,6 +4,10 @@ Status: **implemented** (2026-12-03), pending UAT on a real site. The specs now 
 product-spec F16, architecture §3.2, data-model §2.9 and jira-sync §2.16; this file is the design record. Mockups: `design/mockups/history/` (mockup.html, shoot.mjs, PNGs
 at 1440×900). Every open question is decided (§9).
 
+> **Changed 2026-12-07 (ADR 0017 amendment):** History is **all of Jira only** and **Timeline only**. The board scope
+> (§2.2), the Journal view (§3 B), the View and Scope toggles and the `V` key were removed. The sections below are kept as
+> the original design record; where they mention a scope or the Journal, read the amendment and ux-spec §17 instead.
+
 ## 1. What it is
 
 A second mode beside today's standup screen. You pick a person and a period (1 week, 1 month, 1 quarter, 1 year). You
@@ -21,8 +25,10 @@ had it. Every ticket opens the existing ticket modal.
   already have (jira-sync §2.12).
 - **Period.** A `Segmented` control: Week / Month / Quarter / Year. The period is rolling and ends today; `‹ ›` step one
   period earlier or later.
-- **View (Decided): Timeline or Journal**, a `Segmented` toggle remembered per standup (§3).
-- **Scope (Decided): `<board> board` or `All of Jira`**, a `Segmented` toggle (§2.2).
+- **View (Decided): Timeline or Journal**, a `Segmented` toggle remembered per standup (§3). *Superseded 2026-12-07:
+  Timeline only.*
+- **Scope (Decided): `<board> board` or `All of Jira`**, a `Segmented` toggle (§2.2). *Superseded 2026-12-07: all of
+  Jira only.*
 - **Layout rules.** Nothing is hidden (invariant 1): rows tighten,
   then scroll with the more bar. Nothing scrolls sideways (invariant 16): the axis changes resolution with the period
   (days, days, weeks, months).
@@ -36,7 +42,7 @@ A ticket counts when the person was its **assignee at any time in the period**. 
 `assignee WAS "<accountId>" DURING ("<from>", "<to>")`. That covers tickets they finished, still have, handed on or
 picked up. The timeline shows the parts of a ticket's life when someone else had it hatched, with that person's initials.
 
-### 2.2 Scope (Decided: a toggle, the board by default)
+### 2.2 Scope (Decided: a toggle, the board by default; superseded 2026-12-07: always all of Jira)
 - **Board (default):** `filter = {F} AND assignee WAS … {X}`. The standup's status→lane map colours the segments, and the
   tabs switch the board. Only these tickets are retrieved until the user switches scope.
 - **All of Jira:** drops the board filter (`assignee WAS … DURING …` alone). It is fetched **only** after the user
@@ -83,7 +89,7 @@ period, stepping `‹ ›`, switching scope, or pressing Refresh / `R`. Each is 
 Jira reads absolute dates in JQL in the Jira user's profile timezone (jira-sync §2.8). The search uses relative days
 (`-7d`, `-30d`, `-91d`, `-365d`) plus a day of margin. Go then filters exactly by local day.
 
-## 3. Views (Decided: A and B behind a View toggle; C dropped)
+## 3. Views (Decided: A and B behind a View toggle; C dropped; superseded 2026-12-07: A only)
 Both share the mode dropdown, the people rail, Week/Month/Quarter/Year, `‹ ›`, the View and Scope toggles, Refresh and
 the fetch status.
 
@@ -158,5 +164,9 @@ the fetch status.
 - Scope: a toggle, the standup's board by default; all of Jira only when switched to.
 - Fetch: a full search on every load; hydrate new or changed issues.
 - Budget: lazy JS 20 → 30 KB, lazy CSS 3 → 6 KB (ADR 0014 amendment).
+
+## 10. Decisions (Chris, 2026-12-07)
+- Scope: no board scope; History always searches all of Jira.
+- Views: the Timeline only; the Journal is removed.
 - Periods: rolling, ending today, with `‹ ›` stepping a whole period.
 - People: the standup's speakers, plus anyone assignable in the space.

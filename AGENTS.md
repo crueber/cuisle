@@ -84,9 +84,9 @@ scripts/               layercheck/, agent/check-ownership, publish-to-github.sh,
    - Resync, the sync-on-open policy, and leaving Configure after source changes.
    - Jira-backed combobox typing, board pick and filter validation, and Connect.
    - Explicit sink sends or after-sync sends.
-   - History mode (ADR 0017): landing on a person, period, step or scope runs the full History search (debounced, the
-     superseded one cancelled), and **Refresh**. The View toggle, the rail and the local `HistoryService.Person` never
-     touch the network; All of Jira is searched only after the user switched to it.
+   - History mode (ADR 0017): landing on a person, period or step runs the full History search across all of Jira
+     (debounced, the superseded one cancelled), and **Refresh**. The rail and the local `HistoryService.Person` never
+     touch the network.
    - In the ticket modal: opening the Status combobox (transitions), the four writes, **Refresh this ticket**, and
      opening an attachment or a full image not yet cached. Opening the modal itself is offline. A test asserts this with the fake Jira request log. No tickers, no polling, no retry timers.
    - The daily update check (ADR 0016), at most one releases-list request per local calendar day (a 23:59 start
@@ -241,6 +241,10 @@ Follow [docs/agent-plan.md](docs/agent-plan.md):
 - **Escalate** a WP to Sonnet after two failed Haiku attempts.
 
 ## 10. Open items and decisions log
+- **Decided 2026-12-07:** History is **all of Jira only** and **Timeline only** (ADR 0017 amendment). The board scope,
+  the Journal view, the View and Scope controls and the `V` key are gone; `HistoryService.Person`/`Fetch` take no scope.
+  No migration: `history_fetch.scope` is always `'site'` (board rows from v0.8.0–0.8.2 are ignored and age out), and
+  `standup_ui_state.history_view`/`history_scope` are no longer read or written.
 - **Decided 2026-12-03:** **History mode** (ADR 0017; ux-spec §17; docs/features/history/PLAN.md). The `CUISLE` wordmark
   became the mode dropdown: **SYNC UP** (the standup screen) or **HISTORY**: one person's tickets over a rolling week,
   month, quarter or year (`‹ ›` step back), as a **Timeline** (one row per ticket, lanes across the period, hand-offs

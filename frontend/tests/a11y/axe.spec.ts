@@ -106,8 +106,8 @@ for (const theme of THEMES) {
       });
     }
 
-    // History mode (ux-spec §17): the Timeline (with hand-offs hatched, a year) and the Journal, and the open mode menu.
-    test("history, timeline and journal", async ({ page }) => {
+    // History mode (ux-spec §17): the Timeline (with hand-offs hatched, a year), and the open mode menu.
+    test("history timeline", async ({ page }) => {
       await waitForStandupScreen(page);
       await page.keyboard.press("h");
       await page.locator(".hs-row").first().waitFor();
@@ -115,9 +115,6 @@ for (const theme of THEMES) {
       await page.waitForTimeout(450);
       await setTheme(page, theme);
       await scanAndExpect(page, `history timeline (${theme[2]})`);
-      await page.keyboard.press("v");
-      await page.locator(".hs-card").first().waitFor();
-      await scanAndExpect(page, `history journal (${theme[2]})`);
       await page.getByRole("button", { name: /^Mode: History/ }).last().click();
       await page.getByRole("option", { name: /Sync up/ }).waitFor();
       await scanAndExpect(page, `mode menu (${theme[2]})`);

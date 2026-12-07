@@ -185,26 +185,6 @@ export interface FilterCheck {
 }
 
 /**
- * HistoryBucket is one Journal band.
- */
-export interface HistoryBucket {
-    "from": number;
-    "to": number;
-
-    /**
-     * "Wed 2 Dec", "Week of 23 Nov", "November 2026"
-     */
-    "label": string;
-    "finished": number;
-    "started": number;
-
-    /**
-     * newest first
-     */
-    "events": HistoryEvent[] | null;
-}
-
-/**
  * HistoryCounts are the title's numbers.
  */
 export interface HistoryCounts {
@@ -215,28 +195,8 @@ export interface HistoryCounts {
 }
 
 /**
- * HistoryEvent is one Journal card. Row indexes PersonHistoryView.Rows.
- */
-export interface HistoryEvent {
-    "at": number;
-
-    /**
-     * started|finished|handed|received|assigned
-     */
-    "kind": string;
-    "row": number;
-
-    /**
-     * Other is the other person of a hand-off: who it went to (handed) or came from (received); "" = unassigned.
-     */
-    "other": string;
-    "otherName": string;
-    "otherInitials": string;
-}
-
-/**
  * HistoryFetch describes the stored search this view was built from. FetchedAt 0 = never fetched for exactly this
- * period and scope: the view then shows what is already local, and says so.
+ * period: the view then shows what is already local, and says so.
  */
 export interface HistoryFetch {
     "fetchedAt": number;
@@ -263,7 +223,7 @@ export interface HistoryLaneTime {
 
 /**
  * HistoryPerson is one person in the rail and the title. Count is the number of tickets their stored fetch for this
- * period and scope shows; -1 = never fetched (the rail draws no number and never fetches for it).
+ * period shows; -1 = never fetched (the rail draws no number and never fetches for it).
  */
 export interface HistoryPerson {
     "id": string;
@@ -472,7 +432,7 @@ export interface Mention {
 }
 
 /**
- * PersonHistoryView is the History screen for one person, period and scope.
+ * PersonHistoryView is the History screen for one person and period.
  */
 export interface PersonHistoryView {
     "standupId": number;
@@ -487,12 +447,6 @@ export interface PersonHistoryView {
      * 0 = the period ending today; 1 = the one before it; …
      */
     "offset": number;
-
-    /**
-     * board|site
-     */
-    "scope": string;
-    "boardName": string;
 
     /**
      * From and To are the local days the period covers (YYYY-MM-DD, inclusive); FromMs and ToMs the instants that bound
@@ -525,12 +479,6 @@ export interface PersonHistoryView {
      * Still open, then Done, then Handed off; each by when the person first had it in the period
      */
     "rows": HistoryRow[] | null;
-
-    /**
-     * Journal is every bucket of the period, newest first (empty ones too): a day (week, month), a Monday-started week
-     * (quarter) or a calendar month (year).
-     */
-    "journal": HistoryBucket[] | null;
     "counts": HistoryCounts;
 
     /**

@@ -41,10 +41,6 @@
   text-overflow: ellipsis;
   min-width: 0;
 }
-.hs-bar__label {
-  font-size: calc(var(--scale) * var(--font-size-small));
-  color: var(--color-muted);
-}
 .hs-period {
   font-size: calc(var(--scale) * 16px);
   display: inline-flex;
@@ -273,90 +269,6 @@
   background: var(--color-tag-bg);
   border-color: var(--color-tag-bg);
   color: var(--color-tag-fg);
-}
-
-/* Journal */
-.hs-journal {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-.hs-journal {
-  font-size: calc(var(--scale) * 16px);
-}
-.hs-band {
-  display: grid;
-  grid-template-columns: calc(var(--scale) * 170px) minmax(0, 1fr);
-  border-top: 3px solid var(--color-rule);
-}
-.hs-band.is-quiet {
-  border-top: 1.5px solid var(--color-rule-mid);
-  align-items: center;
-  min-height: calc(var(--scale) * 40px);
-  color: var(--color-muted);
-  font-size: calc(var(--scale) * var(--font-size-small));
-}
-.hs-when {
-  padding: var(--space-2) var(--space-3) var(--space-2) 0;
-}
-.hs-when b {
-  display: block;
-  font-size: calc(var(--scale) * var(--font-size-label));
-}
-.hs-when small {
-  color: var(--color-muted);
-  font-size: calc(var(--scale) * var(--font-size-small));
-}
-.hs-cards {
-  display: grid;
-  grid-template-columns: repeat(var(--hs-cols), minmax(0, 1fr));
-  gap: calc(var(--scale) * 8px);
-  padding: var(--space-2) 0;
-}
-.hs-card {
-  display: grid;
-  gap: calc(var(--scale) * 4px);
-  min-width: 0;
-  padding: calc(var(--scale) * 7px) calc(var(--scale) * 10px) calc(var(--scale) * 8px);
-  border: 1.5px solid var(--color-rule-soft);
-  border-left: 5px solid var(--lane-bg);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-.hs-card:hover,
-.hs-card:focus-visible {
-  border-color: var(--color-focus-ring);
-  border-left-color: var(--lane-bg);
-}
-.hs-card__top {
-  display: flex;
-  gap: var(--space-2);
-  font-size: calc(var(--scale) * var(--font-size-micro));
-  color: var(--color-muted);
-}
-.hs-card__ev {
-  font-family: var(--font-family-mono);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--font-tracking-tag);
-  text-transform: uppercase;
-  color: var(--color-fg);
-}
-.hs-card__main {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.hs-life {
-  position: relative;
-  height: calc(var(--scale) * 6px);
-  background: var(--color-rule-soft);
-  overflow: hidden;
 }
 
 /* Save PNG (ux-spec §17.7) */

@@ -6,12 +6,10 @@
     "first": "Iris",
     "initials": "IC",
     "speaker": true,
-    "count": 28
+    "count": 31
   },
   "period": "quarter",
   "offset": 0,
-  "scope": "board",
-  "boardName": "MOB board",
   "from": "2026-08-25",
   "to": "2026-11-23",
   "fromMs": 1787637600000,
@@ -837,7 +835,7 @@
       ]
     },
     {
-      "issueId": 175,
+      "issueId": 178,
       "key": "MOB-615",
       "summary": "Address autocomplete for new postcodes",
       "type": "bug",
@@ -880,7 +878,7 @@
       ]
     },
     {
-      "issueId": 173,
+      "issueId": 176,
       "key": "MOB-628",
       "summary": "Paywall copy for the family plan",
       "type": "spike",
@@ -947,7 +945,7 @@
       ]
     },
     {
-      "issueId": 174,
+      "issueId": 177,
       "key": "MOB-638",
       "summary": "Basket badge count lags behind",
       "type": "bug",
@@ -1002,7 +1000,7 @@
       ]
     },
     {
-      "issueId": 172,
+      "issueId": 175,
       "key": "MOB-609",
       "summary": "Planner drag handle too small on phones",
       "type": "spike",
@@ -1076,7 +1074,81 @@
       ]
     },
     {
-      "issueId": 170,
+      "issueId": 174,
+      "key": "WEB-530",
+      "summary": "Fix double-counted calories in snacks",
+      "type": "spike",
+      "lane": "done",
+      "statusName": "Done",
+      "outcome": "done",
+      "doneAt": 1788274800000,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1787828400000,
+      "openDays": 0,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1787756400000,
+          "to": 1787824800000,
+          "mine": false,
+          "ownerInitials": "U"
+        },
+        {
+          "lane": "prog",
+          "from": 1787824800000,
+          "to": 1787828400000,
+          "mine": false,
+          "ownerInitials": "U"
+        },
+        {
+          "lane": "prog",
+          "from": 1787828400000,
+          "to": 1788015600000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "review",
+          "from": 1788015600000,
+          "to": 1788166800000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "qa",
+          "from": 1788166800000,
+          "to": 1788274800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 68400000
+        },
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 190800000
+        },
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 151200000
+        },
+        {
+          "lane": "qa",
+          "label": "QA",
+          "ms": 108000000
+        }
+      ]
+    },
+    {
+      "issueId": 172,
       "key": "MOB-836",
       "summary": "Fix double-counted calories in snacks",
       "type": "story",
@@ -1146,6 +1218,147 @@
           "lane": "qa",
           "label": "QA",
           "ms": 32400000
+        }
+      ]
+    },
+    {
+      "issueId": 171,
+      "key": "WEB-531",
+      "summary": "Leftovers suggestions from the fridge list",
+      "type": "bug",
+      "lane": "done",
+      "statusName": "Done",
+      "outcome": "done",
+      "doneAt": 1790650800000,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1790334000000,
+      "openDays": 0,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1790089200000,
+          "to": 1790330400000,
+          "mine": false,
+          "ownerInitials": "U"
+        },
+        {
+          "lane": "prog",
+          "from": 1790330400000,
+          "to": 1790334000000,
+          "mine": false,
+          "ownerInitials": "U"
+        },
+        {
+          "lane": "prog",
+          "from": 1790334000000,
+          "to": 1790377200000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "review",
+          "from": 1790377200000,
+          "to": 1790478000000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "qa",
+          "from": 1790478000000,
+          "to": 1790650800000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 241200000
+        },
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 46800000
+        },
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 100800000
+        },
+        {
+          "lane": "qa",
+          "label": "QA",
+          "ms": 172800000
+        }
+      ]
+    },
+    {
+      "issueId": 170,
+      "key": "WEB-527",
+      "summary": "Push reminder when a timer ends on the watch",
+      "type": "bug",
+      "lane": "done",
+      "statusName": "Done",
+      "outcome": "done",
+      "doneAt": 1791309600000,
+      "handedTo": "",
+      "handedToName": "",
+      "handedToInitials": "",
+      "firstAt": 1790780400000,
+      "openDays": 0,
+      "segments": [
+        {
+          "lane": "todo",
+          "from": 1790780400000,
+          "to": 1790946000000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "prog",
+          "from": 1790946000000,
+          "to": 1790992800000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "review",
+          "from": 1790992800000,
+          "to": 1791072000000,
+          "mine": true,
+          "ownerInitials": ""
+        },
+        {
+          "lane": "qa",
+          "from": 1791072000000,
+          "to": 1791309600000,
+          "mine": true,
+          "ownerInitials": ""
+        }
+      ],
+      "times": [
+        {
+          "lane": "todo",
+          "label": "To Do",
+          "ms": 165600000
+        },
+        {
+          "lane": "prog",
+          "label": "In Progress",
+          "ms": 46800000
+        },
+        {
+          "lane": "review",
+          "label": "In Review",
+          "ms": 79200000
+        },
+        {
+          "lane": "qa",
+          "label": "QA",
+          "ms": 237600000
         }
       ]
     },
@@ -1619,7 +1832,7 @@
       ]
     },
     {
-      "issueId": 171,
+      "issueId": 173,
       "key": "MOB-622",
       "summary": "Planner drag handle too small on phones",
       "type": "bug",
@@ -1767,429 +1980,9 @@
       ]
     }
   ],
-  "journal": [
-    {
-      "from": 1795413600000,
-      "to": 1795500000000,
-      "label": "Week of 23 Nov",
-      "finished": 1,
-      "started": 0,
-      "events": [
-        {
-          "at": 1795446960000,
-          "kind": "finished",
-          "row": 25,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        }
-      ]
-    },
-    {
-      "from": 1794808800000,
-      "to": 1795413600000,
-      "label": "Week of 16 Nov",
-      "finished": 5,
-      "started": 9,
-      "events": [
-        {
-          "at": 1795363200000,
-          "kind": "finished",
-          "row": 23,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1795276800000,
-          "kind": "started",
-          "row": 5,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1795276800000,
-          "kind": "started",
-          "row": 11,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1795276800000,
-          "kind": "finished",
-          "row": 21,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1795276800000,
-          "kind": "finished",
-          "row": 24,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1795190400000,
-          "kind": "finished",
-          "row": 22,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1795104000000,
-          "kind": "started",
-          "row": 6,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1795104000000,
-          "kind": "started",
-          "row": 8,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1795104000000,
-          "kind": "started",
-          "row": 9,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1795104000000,
-          "kind": "finished",
-          "row": 20,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1795017600000,
-          "kind": "started",
-          "row": 4,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1795017600000,
-          "kind": "started",
-          "row": 7,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1795017600000,
-          "kind": "started",
-          "row": 25,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1794844800000,
-          "kind": "started",
-          "row": 3,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        }
-      ]
-    },
-    {
-      "from": 1794204000000,
-      "to": 1794808800000,
-      "label": "Week of 9 Nov",
-      "finished": 0,
-      "started": 7,
-      "events": [
-        {
-          "at": 1794758400000,
-          "kind": "started",
-          "row": 23,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1794672000000,
-          "kind": "started",
-          "row": 24,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1794499200000,
-          "kind": "started",
-          "row": 1,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1794499200000,
-          "kind": "started",
-          "row": 2,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1794412800000,
-          "kind": "started",
-          "row": 21,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1794326400000,
-          "kind": "started",
-          "row": 0,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1794326400000,
-          "kind": "started",
-          "row": 22,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        }
-      ]
-    },
-    {
-      "from": 1793599200000,
-      "to": 1794204000000,
-      "label": "Week of 2 Nov",
-      "finished": 0,
-      "started": 1,
-      "events": [
-        {
-          "at": 1794153600000,
-          "kind": "started",
-          "row": 20,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        }
-      ]
-    },
-    {
-      "from": 1792994400000,
-      "to": 1793599200000,
-      "label": "Week of 26 Oct",
-      "finished": 0,
-      "started": 0,
-      "events": []
-    },
-    {
-      "from": 1792389600000,
-      "to": 1792994400000,
-      "label": "Week of 19 Oct",
-      "finished": 1,
-      "started": 0,
-      "events": [
-        {
-          "at": 1792962000000,
-          "kind": "finished",
-          "row": 19,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        }
-      ]
-    },
-    {
-      "from": 1791784800000,
-      "to": 1792389600000,
-      "label": "Week of 12 Oct",
-      "finished": 0,
-      "started": 2,
-      "events": [
-        {
-          "at": 1792256400000,
-          "kind": "started",
-          "row": 19,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1792166400000,
-          "kind": "handed",
-          "row": 27,
-          "other": "otto",
-          "otherName": "Otto Brandt",
-          "otherInitials": "OB"
-        },
-        {
-          "at": 1791903600000,
-          "kind": "started",
-          "row": 27,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        }
-      ]
-    },
-    {
-      "from": 1791180000000,
-      "to": 1791784800000,
-      "label": "Week of 5 Oct",
-      "finished": 0,
-      "started": 0,
-      "events": []
-    },
-    {
-      "from": 1790575200000,
-      "to": 1791180000000,
-      "label": "Week of 28 Sep",
-      "finished": 0,
-      "started": 0,
-      "events": []
-    },
-    {
-      "from": 1789970400000,
-      "to": 1790575200000,
-      "label": "Week of 21 Sep",
-      "finished": 0,
-      "started": 0,
-      "events": []
-    },
-    {
-      "from": 1789365600000,
-      "to": 1789970400000,
-      "label": "Week of 14 Sep",
-      "finished": 1,
-      "started": 0,
-      "events": [
-        {
-          "at": 1789488000000,
-          "kind": "finished",
-          "row": 18,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1789426800000,
-          "kind": "received",
-          "row": 18,
-          "other": "jonas",
-          "otherName": "Jonas Reyes",
-          "otherInitials": "JR"
-        }
-      ]
-    },
-    {
-      "from": 1788760800000,
-      "to": 1789365600000,
-      "label": "Week of 7 Sep",
-      "finished": 0,
-      "started": 1,
-      "events": [
-        {
-          "at": 1789153200000,
-          "kind": "handed",
-          "row": 26,
-          "other": "otto",
-          "otherName": "Otto Brandt",
-          "otherInitials": "OB"
-        },
-        {
-          "at": 1788919200000,
-          "kind": "started",
-          "row": 26,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        }
-      ]
-    },
-    {
-      "from": 1788156000000,
-      "to": 1788760800000,
-      "label": "Week of 31 Aug",
-      "finished": 2,
-      "started": 0,
-      "events": [
-        {
-          "at": 1788188400000,
-          "kind": "finished",
-          "row": 17,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1788177600000,
-          "kind": "finished",
-          "row": 15,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        }
-      ]
-    },
-    {
-      "from": 1787637600000,
-      "to": 1788156000000,
-      "label": "Week of 25 Aug",
-      "finished": 2,
-      "started": 1,
-      "events": [
-        {
-          "at": 1788087600000,
-          "kind": "finished",
-          "row": 16,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1787914800000,
-          "kind": "finished",
-          "row": 14,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        },
-        {
-          "at": 1787821200000,
-          "kind": "received",
-          "row": 17,
-          "other": "silas",
-          "otherName": "Silas Marchetti",
-          "otherInitials": "SM"
-        },
-        {
-          "at": 1787662800000,
-          "kind": "started",
-          "row": 15,
-          "other": "",
-          "otherName": "",
-          "otherInitials": ""
-        }
-      ]
-    }
-  ],
   "counts": {
-    "tickets": 28,
-    "done": 12,
+    "tickets": 31,
+    "done": 15,
     "open": 14,
     "handed": 2
   },
@@ -2200,7 +1993,7 @@
       "first": "Iris",
       "initials": "IC",
       "speaker": true,
-      "count": 28
+      "count": 31
     },
     {
       "id": "silas",
@@ -2253,8 +2046,8 @@
   ],
   "fetch": {
     "fetchedAt": 1795447800000,
-    "total": 28,
-    "hydrated": 7
+    "total": 31,
+    "hydrated": 10
   },
   "issueUrlPrefix": "https://fake-jira.test/browse/"
 }
