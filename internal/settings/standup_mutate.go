@@ -147,7 +147,7 @@ func (s *Store) CopySettingsFrom(ctx context.Context, id, fromID int64) (Ack, er
 			return err
 		}
 		next := from
-		next.ShuffleSeed, next.ShuffleDate = cur.ShuffleSeed, cur.ShuffleDate // per-standup state, not copied
+		next.ShuffleSeed, next.ShuffleDate, next.ShuffleOrder = cur.ShuffleSeed, cur.ShuffleDate, cur.ShuffleOrder // per-standup state, not copied
 		if target.BoardType == "kanban" && next.DoneWindow == "sprint" {
 			next.DoneWindow = "14d" // sprint is invalid on a kanban board
 		}

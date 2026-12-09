@@ -149,7 +149,7 @@ task lint             # go vet, layercheck, staticcheck (if installed), tsc --no
 task bench            # Go benchmarks (compare with benchstat against bench/baseline.txt)
 task size             # vite build + size-limit
 task e2e              # Playwright perf/a11y/screenshots against vite preview --mode mock
-task e2e:webkit       # the no-sideways-scroll rule in WebKit (the app's real engine)
+task e2e:webkit       # the no-sideways-scroll rule and the rail drag in WebKit (the app's real engine)
 task build            # production build for this OS (binary in bin/)
 task package          # bundle/installer for this OS into bin/ (macOS: local, ad-hoc signed)
 go run ./scripts/layercheck                   # architecture §2 dependency table
@@ -241,6 +241,13 @@ Follow [docs/agent-plan.md](docs/agent-plan.md):
 - **Escalate** a WP to Sonnet after two failed Haiku attempts.
 
 ## 10. Open items and decisions log
+- **Decided 2026-12-09:** **drag people in the Sync up rail** to change the speaking order during the meeting (ux-spec
+  §2.2). Pointer events with a 6px threshold (a short press still selects; no HTML5 drag and drop), the dragged
+  button rides on the pointer and the people it passes slide aside, all transforms (nothing reflows), Esc cancels, Whole board and Unassigned
+  don't drag; `⌥↑` / `⌥↓` are the keyboard way. One bound method, `ConfigService.SetSpeakingOrder(standupID, accountIDs)`
+  (no network): with Reshuffle daily off it rewrites `position` (the order Configure shows); with it on it stores
+  **today's** order in `standup_settings.shuffle_order` (migration `0012_day_order`), so the next day reshuffles, and
+  Shuffle or switching Reshuffle daily clears it. No new dependency; the drag styles are inline (entry CSS unchanged).
 - **Decided 2026-12-07:** History is **all of Jira only** and **Timeline only** (ADR 0017 amendment). The board scope,
   the Journal view, the View and Scope controls and the `V` key are gone; `HistoryService.Person`/`Fetch` take no scope.
   No migration: `history_fetch.scope` is always `'site'` (board rows from v0.8.0–0.8.2 are ignored and age out), and

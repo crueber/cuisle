@@ -313,7 +313,7 @@ func TestStandupCreate_Defaults(t *testing.T) {
 		PulseDays: 21, ShowCommits: true, ShowPRs: true, ShowComments: true, ShadeWeekends: true,
 		DoneWindow: "sprint", BacklogRows: 12,
 	}
-	if se != wantSettings {
+	if !reflect.DeepEqual(se, wantSettings) {
 		t.Errorf("settings = %+v, want %+v", se, wantSettings)
 	}
 	wantLanes := []w16LaneRow{{"qa", 0, 3}, {"review", 1, 2}, {"prog", 2, 5}, {"todo", 3, 10}}
@@ -477,7 +477,7 @@ func TestStandupDuplicate_CopiesEverythingAndPlacesAfterOriginal(t *testing.T) {
 	// settings (shuffle seed/date are per-standup state, not compared)
 	cpSettings.ShuffleSeed, cpSettings.ShuffleDate = 0, ""
 	origSettings.ShuffleSeed, origSettings.ShuffleDate = 0, ""
-	if cpSettings != origSettings {
+	if !reflect.DeepEqual(cpSettings, origSettings) {
 		t.Errorf("settings = %+v, want %+v", cpSettings, origSettings)
 	}
 	// lanes, map, status lanes, speakers
@@ -562,7 +562,7 @@ func TestStandupCopySettingsFrom_CopiesSettingsLanesAndLimitsOnly(t *testing.T) 
 	got, gotSettings := e.get(target)
 	fromSettings.ShuffleSeed, fromSettings.ShuffleDate = 0, ""
 	gotSettings.ShuffleSeed, gotSettings.ShuffleDate = 0, ""
-	if gotSettings != fromSettings {
+	if !reflect.DeepEqual(gotSettings, fromSettings) {
 		t.Errorf("settings = %+v, want the source's %+v", gotSettings, fromSettings)
 	}
 	if lanes := e.dump(w16LaneDump, target); !reflect.DeepEqual(lanes, fromLanes) {
@@ -1133,7 +1133,7 @@ func TestStandupUpdate_NoOtherStandupIsAffected(t *testing.T) {
 		t.Fatal(err)
 	}
 	other, se := e.get(ids[1])
-	if other.Rev != otherBefore.Rev || other.Name != otherBefore.Name || se != otherSe {
+	if other.Rev != otherBefore.Rev || other.Name != otherBefore.Name || !reflect.DeepEqual(se, otherSe) {
 		t.Errorf("another standup changed: %+v %+v", other, se)
 	}
 }

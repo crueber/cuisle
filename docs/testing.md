@@ -264,6 +264,16 @@ Also cover:
   the Display row (`display-updates-1920x1080`), and no button in the default (no channel) mock build.
   `no-sideways-scroll.spec.ts` repeats the person and board checks at every size with the button showing (Chromium and
   `--browser=webkit`).
+- **Drag to reorder the rail (ux-spec §2.2):** `tests/screens/speaking-order.spec.ts` — a real mouse drags the first
+  person below the third in the full rail (1920×1080) and the compact rail (1280×800): the rail reorders, one
+  `config.setSpeakingOrder` carries the new order, the selection doesn't change and the window never scrolls mid-drag; a
+  click still selects and `⌥↑` moves the person on screen; at 150 % zoom the dragged button stays under the pointer;
+  mid-drag screenshots `rail-drag-full`, `rail-drag-full-dark`, `rail-drag-compact` (Chromium and `--browser=webkit`,
+  in `task e2e:webkit`). Unit
+  level: `Rail.drag.test.tsx` (threshold, people sliding aside, travel kept within the people, Esc and leaving the
+  window cancel, Whole board and Unassigned don't drag),
+  `state/speakingOrder.test.ts` (optimistic order, saves in sequence, one refresh, failure), `pulse` `DayOrder`,
+  `settings` `SetSpeakingOrder` in both Reshuffle modes, `app` today-only and the no-network list, migration 0012.
 - **Lanes seen in full (ux-spec §5.3):** `tests/screens/speaker-lanes.spec.ts` — Configure › Speakers toggles QA for Iris
   (one `config.setSpeakerLanes`, no sync), her QA group then lists her own rows untagged and everyone else's tagged, the
   title reads "all of QA", the rail count grows by exactly those rows, and `J` from her last own QA row opens the first

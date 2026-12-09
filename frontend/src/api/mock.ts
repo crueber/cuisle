@@ -825,6 +825,20 @@ export function createMockApi(given?: MockOptions): MockApi {
           changed(cfg);
           return ack(cfg);
         }),
+      setSpeakingOrder: (id, accountIds) =>
+        run<T.SaveAck>("config.setSpeakingOrder", [id, accountIds], () => {
+          // Like Reshuffle daily off: the included speakers take the order in the slots they hold now.
+          const cfg = findCfg(id);
+          const byPos = [...cfg.speakers].sort((a, b) => a.position - b.position);
+          const inc = byPos.filter((s) => s.included);
+          const next = [...new Set(accountIds)].flatMap((a) => inc.filter((s) => s.accountId === a));
+          for (const s of inc) if (!next.includes(s)) next.push(s);
+          let k = 0;
+          cfg.speakers = byPos.map((s) => (s.included ? next[k++]! : s));
+          cfg.speakers.forEach((s, i) => (s.position = i));
+          changed(cfg);
+          return ack(cfg);
+        }),
       sortSpeakers: (id, mode) =>
         run<T.SpeakerConfig[]>("config.sortSpeakers", [id, mode], () => {
           const cfg = findCfg(id);

@@ -116,6 +116,14 @@ export function SetSpeakerLanes(standupID: number, accountID: string, lanes: str
     return $Call.ByID(2855104265, standupID, accountID, lanes);
 }
 
+/**
+ * SetSpeakingOrder applies the order dragged in the Sync up rail (ux-spec §2.2): accountIDs are the rail's speakers top
+ * to bottom. With Reshuffle daily off it is the standing order; with it on, today's order only. No sync, no network.
+ */
+export function SetSpeakingOrder(standupID: number, accountIDs: string[] | null): $CancellablePromise<$models.SaveAck> {
+    return $Call.ByID(2040761441, standupID, accountIDs);
+}
+
 export function SetWalkOrder(standupID: number, lanes: string[] | null): $CancellablePromise<$models.SaveAck> {
     return $Call.ByID(2351160560, standupID, lanes);
 }

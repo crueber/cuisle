@@ -473,6 +473,7 @@ func (s *ConfigService) DeleteLane(ctx context.Context, standupID int64, lane, m
 func (s *ConfigService) SetSpeakerIncluded(ctx context.Context, standupID int64, accountID string, included bool) (SaveAck, error)
 func (s *ConfigService) SetSpeakerLanes(ctx context.Context, standupID int64, accountID string, lanes []string) (SaveAck, error) // working lanes they also see in full; [] = off; display only, no sync
 func (s *ConfigService) MoveSpeaker(ctx context.Context, standupID int64, accountID string, toPosition int) (SaveAck, error)
+func (s *ConfigService) SetSpeakingOrder(ctx context.Context, standupID int64, accountIDs []string) (SaveAck, error) // the rail drag (ux-spec §2.2): included speakers top to bottom; reshuffle off = positions, on = today's order only; no sync, no network
 func (s *ConfigService) SortSpeakers(ctx context.Context, standupID int64, mode string) ([]SpeakerConfig, error) // "shuffle"|"az"|"active"
 func (s *ConfigService) AddSpeaker(ctx context.Context, standupID int64, accountID string) ([]SpeakerConfig, error)
 func (s *ConfigService) RemoveSpeaker(ctx context.Context, standupID int64, accountID string) (SaveAck, error)   // anyone; sync won't re-add

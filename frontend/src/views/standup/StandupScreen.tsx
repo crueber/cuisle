@@ -7,7 +7,7 @@ import type { SpeakerView } from "../../api/types";
 import { useLayoutEffect } from "preact/hooks";
 import { route } from "../../state/route";
 import { restoreAnchor, zoomOf } from "../../state/zoom";
-import { currentView, personGroups, selectPerson } from "../../state/standup";
+import { currentView, personGroups, selectPerson, setSpeakingOrder } from "../../state/standup";
 import { syncStatus } from "../../state/sync";
 import { BoardView } from "./BoardView";
 import { Header } from "./Header";
@@ -57,6 +57,7 @@ export function StandupScreen() {
           speakers={view?.speakers ?? []}
           selected={person ? person.id : null}
           onSelect={(p) => selectPerson(p)}
+          onReorder={view ? (order) => setSpeakingOrder(view.standupId, order) : undefined}
         />
         <main class="sf-main" style={{ paddingLeft: pad.x * z, paddingRight: pad.x * z, paddingTop: pad.top * z, paddingBottom: pad.bottom * z }}>
           {firstSync ? (

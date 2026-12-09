@@ -3,6 +3,7 @@ package settings
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"regexp"
 	"strings"
@@ -49,15 +50,15 @@ func readSettingsTx(ctx context.Context, tx *sql.Tx, id int64) (Settings, error)
 		se                                               Settings
 		reshuffle, commits, prs, comments, shadeWeekends int64
 		seed                                             int64
-		shuffleDate, doneLabel                           sql.NullString
+		shuffleDate, doneLabel, shuffleOrder             sql.NullString
 		pulse, backlog                                   int64
 	)
 	err := tx.QueryRowContext(ctx,
 		`SELECT rows_mode, unassigned_position, reshuffle_daily, shuffle_seed, shuffle_date, pulse_days,
-		        show_commits, show_prs, show_comments, shade_weekends, done_window, backlog_rows, done_label
+		        show_commits, show_prs, show_comments, shade_weekends, done_window, backlog_rows, done_label, shuffle_order
 		 FROM standup_settings WHERE standup_id = ?`, id).Scan(
 		&se.RowsMode, &se.UnassignedPosition, &reshuffle, &seed, &shuffleDate, &pulse,
-		&commits, &prs, &comments, &shadeWeekends, &se.DoneWindow, &backlog, &doneLabel)
+		&commits, &prs, &comments, &shadeWeekends, &se.DoneWindow, &backlog, &doneLabel, &shuffleOrder)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Settings{}, apperr.New(apperr.NotFound, "That standup no longer exists.")
 	}
@@ -67,6 +68,11 @@ func readSettingsTx(ctx context.Context, tx *sql.Tx, id int64) (Settings, error)
 	se.ReshuffleDaily = reshuffle == 1
 	se.ShuffleSeed = seed
 	se.ShuffleDate = shuffleDate.String
+	if shuffleOrder.Valid {
+		if err := json.Unmarshal([]byte(shuffleOrder.String), &se.ShuffleOrder); err != nil {
+			se.ShuffleOrder = nil // a damaged order is no order: the daily shuffle shows
+		}
+	}
 	se.PulseDays = int(pulse)
 	se.ShowCommits = commits == 1
 	se.ShowPRs = prs == 1
@@ -82,12 +88,24 @@ func writeSettingsTx(ctx context.Context, tx *sql.Tx, id int64, se Settings) err
 	_, err := tx.ExecContext(ctx,
 		`UPDATE standup_settings SET rows_mode = ?, unassigned_position = ?, reshuffle_daily = ?, shuffle_seed = ?,
 		        shuffle_date = ?, pulse_days = ?, show_commits = ?, show_prs = ?, show_comments = ?, shade_weekends = ?,
-		        done_window = ?, backlog_rows = ?, done_label = ?
+		        done_window = ?, backlog_rows = ?, done_label = ?, shuffle_order = ?
 		 WHERE standup_id = ?`,
 		se.RowsMode, se.UnassignedPosition, bi(se.ReshuffleDaily), se.ShuffleSeed, nullStr(se.ShuffleDate),
 		se.PulseDays, bi(se.ShowCommits), bi(se.ShowPRs), bi(se.ShowComments), bi(se.ShadeWeekends),
-		se.DoneWindow, se.BacklogRows, nullStr(se.DoneLabel), id)
+		se.DoneWindow, se.BacklogRows, nullStr(se.DoneLabel), orderJSON(se.ShuffleOrder), id)
 	return dbErr(err)
+}
+
+// orderJSON is the shuffle_order column value: NULL for no order, else a JSON array of account ids.
+func orderJSON(order []string) any {
+	if len(order) == 0 {
+		return nil
+	}
+	b, err := json.Marshal(order)
+	if err != nil {
+		return nil
+	}
+	return string(b)
 }
 
 // readLanesTx returns the working lanes of a standup (built-in and custom) by walk position.
@@ -250,6 +268,9 @@ func applyStandupPatch(st Standup, se Settings, p Patch) (Standup, Settings) {
 		se.UnassignedPosition = *p.UnassignedPosition
 	}
 	if p.ReshuffleDaily != nil {
+		if se.ReshuffleDaily != *p.ReshuffleDaily {
+			se.ShuffleOrder = nil // a dragged day order belongs to the mode it was dragged in
+		}
 		se.ReshuffleDaily = *p.ReshuffleDaily
 	}
 	if p.PulseDays != nil {

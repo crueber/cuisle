@@ -112,6 +112,7 @@ CREATE TABLE standup_settings (
   reshuffle_daily     INTEGER NOT NULL DEFAULT 0    CHECK (reshuffle_daily IN (0,1)),
   shuffle_seed        INTEGER NOT NULL DEFAULT 0,   -- seed of the current daily order
   shuffle_date        TEXT,                         -- local 'YYYY-MM-DD' the seed belongs to
+  -- shuffle_order    TEXT CHECK (NULL or json_valid) -- 0012: today's order dragged in the rail (JSON account ids), valid on shuffle_date only
   -- pulse
   pulse_days          INTEGER NOT NULL DEFAULT 21   CHECK (pulse_days IN (7,14,21,28)),
   show_commits        INTEGER NOT NULL DEFAULT 1    CHECK (show_commits IN (0,1)),
@@ -232,7 +233,14 @@ Speaker rules (implemented in `settings` + `sync` apply step):
 - Effective speaking order (computed in `pulse.SpeakerOrder`): included speakers by `position`; if `reshuffle_daily=1`,
   a Fisher–Yates shuffle seeded with `shuffle_seed`. When `shuffle_date` ≠ today (local), the next view build stores
   `shuffle_date = today`, `shuffle_seed = fnv64(standup_id, today)` first. The Shuffle button: with reshuffle off it
-  rewrites `position`; with reshuffle on it sets a new random `shuffle_seed` for today. Unassigned is inserted first/last
+  rewrites `position`; with reshuffle on it sets a new random `shuffle_seed` for today and clears `shuffle_order`.
+  A drag in the Sync up rail (`ConfigService.SetSpeakingOrder`, ux-spec §2.2; migration 0012) takes the rail's included
+  speakers in order: with reshuffle off it rewrites the included speakers' `position`s in the slots they already hold
+  (excluded speakers keep theirs); with reshuffle on it stores `shuffle_order` (JSON account ids) for today, setting
+  `shuffle_date = today` and today's default seed when the stored seed is another day's. On `shuffle_date` the view puts
+  the `shuffle_order` ids first, in that order (unknown or excluded ids skipped), then any other included speakers in
+  shuffled order; another day ignores it. Changing `reshuffle_daily` clears it. Like Shuffle and the sorts, a drag doesn't set
+  `user_touched`. Unassigned is inserted first/last
   per `unassigned_position` and only if it has tickets; with `skip` it stays in the view model with `Included=false`
   (no rail entry, but the whole board still pins its lane first). Excluded speakers who have tickets follow, `Included=false`.
 - **Lanes seen in full** (`standup_speaker_lane`, 0010): `ConfigService.SetSpeakerLanes` replaces a speaker's rows with
@@ -816,6 +824,9 @@ CREATE TABLE IF NOT EXISTS schema_migration (
     view and the board scope were removed, and left in place rather than rebuilding the table), and indexes `assignee_change_to(to_account_id)`
     and `assignee_change_from(from_account_id)` for "every ticket this person was ever assigned". Additive: no record row
     is touched.
+  - `0012_day_order` (2026-12-09): `standup_settings.shuffle_order` (TEXT, NULL or valid JSON), today's speaking order
+    dragged in the rail while Reshuffle daily is on (§2.3 speaker rules, ux-spec §2.2). Additive: existing rows read
+    NULL, which is exactly today's order.
   - `0006_custom_lanes` (2026-11-25, `-- cuisle:fk-off`): rebuilds `standup_lane`, `standup_column_map` and
     `standup_status_lane` only to widen their lane CHECKs to custom ids `c<N>` (every row copied unchanged, `lane_order`
     kept, the status-lane foreign key still cascades), adds `standup_lane.label`/`.hue`, and

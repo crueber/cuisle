@@ -6,6 +6,7 @@ import (
 	"github.com/crueber/cuisle/internal/apperr"
 	"github.com/crueber/cuisle/internal/cache"
 	"github.com/crueber/cuisle/internal/model"
+	"github.com/crueber/cuisle/internal/pulse"
 	syncpkg "github.com/crueber/cuisle/internal/sync"
 	"github.com/crueber/cuisle/internal/view"
 )
@@ -232,6 +233,14 @@ func (s *ConfigService) SetSpeakerLanes(ctx context.Context, standupID int64, ac
 func (s *ConfigService) MoveSpeaker(ctx context.Context, standupID int64, accountID string, toPosition int) (ack SaveAck, err error) {
 	defer s.d.guard("MoveSpeaker", &err)
 	return ackResult(s.d.Settings.MoveSpeaker(ctx, standupID, accountID, toPosition))
+}
+
+// SetSpeakingOrder applies the order dragged in the Sync up rail (ux-spec §2.2): accountIDs are the rail's speakers top
+// to bottom. With Reshuffle daily off it is the standing order; with it on, today's order only. No sync, no network.
+func (s *ConfigService) SetSpeakingOrder(ctx context.Context, standupID int64, accountIDs []string) (ack SaveAck, err error) {
+	defer s.d.guard("SetSpeakingOrder", &err)
+	today := s.d.viewTime().Format("2006-01-02")
+	return ackResult(s.d.Settings.SetSpeakingOrder(ctx, standupID, accountIDs, today, pulse.DailySeed(standupID, today)))
 }
 
 func (s *ConfigService) SortSpeakers(ctx context.Context, standupID int64, mode string) (out []view.SpeakerConfig, err error) {

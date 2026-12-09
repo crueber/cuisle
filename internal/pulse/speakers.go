@@ -24,7 +24,7 @@ func SpeakerOrder(in SpeakerInput) []SpeakerSlot {
 		}
 	}
 	if in.ReshuffleDaily {
-		included = Shuffle(included, in.Seed)
+		included = dayOrder(Shuffle(included, in.Seed), in.DayOrder)
 	}
 
 	var out []SpeakerSlot
@@ -40,6 +40,32 @@ func SpeakerOrder(in SpeakerInput) []SpeakerSlot {
 	}
 	for _, id := range excluded {
 		out = append(out, SpeakerSlot{ID: id})
+	}
+	return out
+}
+
+// dayOrder puts the speakers named in order first, in that order (unknown and repeated ids are skipped), then the
+// rest as shuffled: someone included after the drag joins at the end.
+func dayOrder(shuffled, order []string) []string {
+	if len(order) == 0 {
+		return shuffled
+	}
+	in := make(map[string]bool, len(shuffled))
+	for _, id := range shuffled {
+		in[id] = true
+	}
+	out := make([]string, 0, len(shuffled))
+	placed := make(map[string]bool, len(shuffled))
+	for _, id := range order {
+		if in[id] && !placed[id] {
+			placed[id] = true
+			out = append(out, id)
+		}
+	}
+	for _, id := range shuffled {
+		if !placed[id] {
+			out = append(out, id)
+		}
 	}
 	return out
 }

@@ -346,3 +346,28 @@ func TestShuffle_SmallInputs(t *testing.T) {
 		t.Errorf("Shuffle(single) = %v", got)
 	}
 }
+
+// A day order dragged in the rail (ux-spec §2.2): with ReshuffleDaily it leads in its own order, unknown, repeated and
+// excluded ids are skipped, and included speakers it does not name follow in shuffled order. Without ReshuffleDaily it
+// is ignored (positions already carry a dragged order).
+func TestSpeakerOrder_DayOrder(t *testing.T) {
+	speakers := spkList(spk("a", true), spk("b", true), spk("c", false), spk("d", true), spk("e", true))
+	in := SpeakerInput{Speakers: speakers, ReshuffleDaily: true, Seed: 42, UnassignedPosition: "last",
+		HasUnassigned: true, WithTickets: tickets("c"), DayOrder: []string{"d", "zz", "c", "a", "d"}}
+	got := slotIDs(SpeakerOrder(in))
+	rest := []string{}
+	for _, id := range Shuffle([]string{"a", "b", "d", "e"}, 42) {
+		if id != "a" && id != "d" {
+			rest = append(rest, id)
+		}
+	}
+	want := append(append([]string{"d", "a"}, rest...), model.UnassignedID, "c")
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("order = %v, want %v", got, want)
+	}
+
+	in.ReshuffleDaily = false
+	if got, want := slotIDs(SpeakerOrder(in)), []string{"a", "b", "d", "e", model.UnassignedID, "c"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("reshuffle off: order = %v, want positions %v", got, want)
+	}
+}

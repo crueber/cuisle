@@ -197,6 +197,66 @@ func (s *Store) MoveSpeaker(ctx context.Context, id int64, accountID string, toP
 	})
 }
 
+// SetSpeakingOrder applies a speaking order dragged in the Sync up rail (ux-spec §2.2): order is the rail's included
+// speakers, top to bottom (Unassigned is not a speaker and has no id here). Included speakers it leaves out follow in
+// their current order; ids that are not included speakers are ignored.
+//   - Reshuffle daily off: the included speakers take the order in the slots they hold now, so excluded speakers keep
+//     their places (the order Configure › Speakers shows).
+//   - Reshuffle daily on: today's order only (shuffle_order for today); positions are untouched and the next day
+//     reshuffles. daySeed is today's default seed, stored when the seed on file belongs to another day.
+func (s *Store) SetSpeakingOrder(ctx context.Context, id int64, order []string, today string, daySeed int64) (Ack, error) {
+	return s.writeStandup(ctx, id, func(tx *sql.Tx) error {
+		speakers, err := loadSpeakersTx(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		included := map[string]bool{}
+		for _, sp := range speakers {
+			if sp.Included {
+				included[sp.AccountID] = true
+			}
+		}
+		next := make([]string, 0, len(included))
+		placed := map[string]bool{}
+		for _, acc := range order {
+			if included[acc] && !placed[acc] {
+				placed[acc] = true
+				next = append(next, acc)
+			}
+		}
+		se, err := readSettingsTx(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		if se.ReshuffleDaily {
+			if len(next) == 0 {
+				return apperr.Validationf("order", "Choose the speaking order.")
+			}
+			if se.ShuffleDate != today {
+				se.ShuffleSeed, se.ShuffleDate = daySeed, today
+			}
+			se.ShuffleOrder = next
+			return writeSettingsTx(ctx, tx, id, se)
+		}
+		for _, sp := range speakers {
+			if sp.Included && !placed[sp.AccountID] {
+				next = append(next, sp.AccountID)
+			}
+		}
+		all := make([]string, len(speakers))
+		k := 0
+		for i, sp := range speakers {
+			if sp.Included {
+				all[i] = next[k]
+				k++
+			} else {
+				all[i] = sp.AccountID
+			}
+		}
+		return writePositionsTx(ctx, tx, id, all)
+	})
+}
+
 // SortSpeakers: "az" by display name; "active" by active desc (active map; ties by name); "shuffle" → with
 // reshuffle_daily off rewrites positions randomly (rnd), with it on stores a new shuffle_seed for today.
 func (s *Store) SortSpeakers(ctx context.Context, id int64, mode string, active map[string]int, rnd func() int64) ([]Speaker, Ack, error) {
@@ -234,7 +294,7 @@ func (s *Store) SortSpeakers(ctx context.Context, id int64, mode string, active 
 			}
 			if daily == 1 {
 				if _, err := tx.ExecContext(ctx,
-					`UPDATE standup_settings SET shuffle_seed = ?, shuffle_date = ? WHERE standup_id = ?`,
+					`UPDATE standup_settings SET shuffle_seed = ?, shuffle_date = ?, shuffle_order = NULL WHERE standup_id = ?`,
 					rnd(), s.Now().Format("2006-01-02"), id); err != nil {
 					return dbErr(err)
 				}

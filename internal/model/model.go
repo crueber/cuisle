@@ -427,8 +427,9 @@ type EffectiveConfig struct {
 	UnassignedPosition string          // "first"|"last"|"skip"
 	ReshuffleDaily     bool
 	ShuffleSeed        int64
-	ShuffleDate        string // local YYYY-MM-DD the seed belongs to
-	PulseDays          int    // 7|14|21|28
+	ShuffleDate        string   // local YYYY-MM-DD the seed belongs to
+	ShuffleOrder       []string // today's dragged order (Reshuffle daily on); only on ShuffleDate
+	PulseDays          int      // 7|14|21|28
 	ShowCommits        bool
 	ShowPRs            bool
 	ShowComments       bool

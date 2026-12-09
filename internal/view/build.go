@@ -56,13 +56,15 @@ func Build(snap model.BoardSnapshot, asOf time.Time) StandupView {
 	}
 
 	seed := pulse.DailySeed(cfg.StandupID, today)
+	var dayOrder []string
 	if cfg.ShuffleDate == today {
-		seed = cfg.ShuffleSeed
+		seed, dayOrder = cfg.ShuffleSeed, cfg.ShuffleOrder
 	}
 	slots := pulse.SpeakerOrder(pulse.SpeakerInput{
 		Speakers:           cfg.Speakers,
 		ReshuffleDaily:     cfg.ReshuffleDaily,
 		Seed:               seed,
+		DayOrder:           dayOrder,
 		UnassignedPosition: cfg.UnassignedPosition,
 		HasUnassigned:      hasUnassigned,
 		WithTickets:        withTickets,

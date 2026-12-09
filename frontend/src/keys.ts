@@ -1,6 +1,6 @@
 // FROZEN SIGNATURES (ux-spec §8). Implementation: WP-15.
 import { goConfigure, route } from "./state/route";
-import { cycleStandup, nextSpeaker, prevSpeaker, switchByNumber, toggleBoard, toggleBoardGroup } from "./state/standup";
+import { cycleStandup, moveCurrentSpeaker, nextSpeaker, prevSpeaker, switchByNumber, toggleBoard, toggleBoardGroup } from "./state/standup";
 import { startSync } from "./state/sync";
 import { leaveConfigure } from "./state/config";
 import { keyLegendOpen, switcherOpen, undoLatestToast } from "./state/ui";
@@ -72,6 +72,11 @@ export function handleGlobalKey(e: KeyboardEvent): boolean {
   // Ctrl/Cmd+Z runs a visible Undo toast; inside inputs the native text undo wins.
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "z") {
     return !isEditableTarget(e.target) && undoLatestToast();
+  }
+  // ⌥↑ / ⌥↓ on the standup screen move the person on screen in the speaking order (the keyboard way to drag the rail).
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+    if (isEditableTarget(e.target) || route.value.view !== "standup") return false;
+    return moveCurrentSpeaker(e.key === "ArrowUp" ? -1 : 1);
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return false;
   if (isEditableTarget(e.target)) return false;

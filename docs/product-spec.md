@@ -129,6 +129,8 @@ IDs are referenced from the roadmap and tests.
 - "Add someone from this space…" autocomplete (assignable users).
 - The rail lists included speakers in order with active counts (every active row their person view shows), plus Unassigned. ←/→ walks the order; after the last
   speaker comes the whole board.
+- **Drag people in the rail** to change the speaking order during the meeting (or `⌥↑` / `⌥↓` on the person on screen).
+  With *Reshuffle daily* off it is the standing order; with it on it holds for today and the next day reshuffles.
 
 ### F7. Configure
 - Opened from the header (**Configure**) or the `+` next to the tabs (which creates a new draft standup).

@@ -80,6 +80,7 @@ type SpeakerInput struct {
 	Speakers           []model.SpeakerConfig // by Position (included and excluded)
 	ReshuffleDaily     bool
 	Seed               int64           // shuffle seed for today (DailySeed or a Shuffle-button seed)
+	DayOrder           []string        // today's order dragged in the rail (ReshuffleDaily only); newcomers follow, shuffled
 	UnassignedPosition string          // first|last|skip
 	HasUnassigned      bool            // there are unassigned tickets
 	WithTickets        map[string]bool // account ids that have tickets on the board

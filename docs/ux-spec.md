@@ -87,11 +87,22 @@ content column (window minus rail minus horizontal padding). Tokens are named as
     it includes the lanes they see in full (§5.3). No initials here (maintainer, 2026-11-23); the compact rail keeps them.
   - 8px gap, then **Unassigned** with a 2px dashed `--color-unassigned-border` and its count. It's hidden when
     `unassigned_position = skip`, and sits first in the list when `first`.
-  - Footer hint (mono 12 muted): "↑ ↓ speaker · ← → standup · B board ⇄ person · G group by · + − zoom · 1–N jump ·
-    ⌘K find".
+  - Footer hint (mono 12 muted): "↑ ↓ speaker · drag or ⌥↑ ⌥↓ reorder · ← → standup · B board ⇄ person · G group by ·
+    + − zoom · 1–N jump · ⌘K find".
 - **Compact rail (`vw < 1360`), 76px:** a whole-board icon button, then per speaker the initials (mono 15 bold) with the
   count beneath (mono 11). The full name goes in `title` and `aria-label`. Unassigned shows as "Unas." + count, dashed.
 - The rail scrolls vertically if it overflows. It never hides people.
+- **Drag to reorder** (decided 2026-12-09): in either rail, press a person and drag (mouse or pen; a press becomes a drag
+  after 6px, so a short press still selects) to change the speaking order during the meeting. The dragged button rides on
+  the pointer (highlighted like the selected one, kept within the people so the rail never grows) and the people it
+  passes slide one place aside (120ms, none with reduced motion), so the gap shows where it will land; all of it is
+  transforms, nothing reflows. Dropping saves at once (`ConfigService.SetSpeakingOrder`, no sync, no network), Esc cancels, and the drop never
+  selects anyone; leaving the window mid-drag cancels too. Whole board and Unassigned don't drag (Unassigned keeps its First / Last / Skip place). The keyboard
+  way: `⌥↑` / `⌥↓` move the person on screen one place.
+  - *Reshuffle daily* off: the drag sets the standing order, the same order Configure › Speakers edits (excluded
+    speakers keep their places there).
+  - *Reshuffle daily* on: the drag sets **today's** order only; the next day reshuffles as before, and **Shuffle** (or
+    switching Reshuffle daily) replaces it. Someone included after the drag joins at the end.
 
 ### 2.3 Main area
 - Padding: left/right 32px if `vw ≥ 1600`, else 20px. Top 20px if `vh ≥ 800`, else 12px. Bottom 10px.
@@ -363,6 +374,7 @@ if those sections start below the fold.
 | Key | Action | Notes |
 |---|---|---|
 | `↑` / `↓` | Previous / next speaker (whole board after the last, first speaker after the whole board) | The arrows no longer scroll lists; use the wheel, trackpad or Page Up/Down |
+| `⌥↑` / `⌥↓` | Move the person on screen one place up or down the speaking order (§2.2 drag to reorder) | Person view only; Unassigned doesn't move |
 | `←` / `→` | Previous / next standup tab (wraps; keeps the person if they speak there; no-op with one standup) | |
 | `B` | Toggle: on a person → the whole board; on the board reached by that `B` (no navigation since) → back to that person | On a board reached any other way it stays on the board |
 | `G` | On the whole board: group by Assignee / Status (§6.5). Does nothing on a person view | Remembered per standup; ignored while typing and behind the ticket modal |

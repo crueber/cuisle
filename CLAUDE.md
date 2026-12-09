@@ -37,6 +37,7 @@ Legend: [x] done · [~] implemented, automated checks green, and only a human or
 - [~] F15 Zoom for the person view and whole board (ux-spec §16, migration 0007) [UAT: visual sign-off vs zoom-*.png; ⌘+ in the real macOS webview]
 - [~] Jira style: Jira light and dark looks, Inter type (Display → Style; architecture §4.7) [UAT: visual sign-off beside Jira in the real macOS webview]
 - [~] Lanes a person sees in full (Configure → Speakers → Sees all of; ux-spec §5.3, migration 0010) [UAT: visual sign-off in the real macOS webview]
+- [~] Drag people in the Sync up rail to reorder speakers (ux-spec §2.2, migration 0012) [UAT: drag in the real macOS webview]
 - [~] History mode (the mode dropdown → HISTORY; all of Jira, Timeline only; ADR 0017, ux-spec §17, migration 0011) [UAT: the all-of-Jira `assignee WAS … DURING` search on a real site; visual sign-off in the real macOS webview]
 
 Status (2026-11-23): every WP (01–38) merged. Go suite, 1293 Vitest and 139 Playwright tests (perf, axe both

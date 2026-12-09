@@ -31,7 +31,7 @@ func EffectiveTx(ctx context.Context, tx *sql.Tx, id int64) (model.EffectiveConf
 		BoardID: st.BoardID, BoardName: st.BoardName, BoardType: st.BoardType,
 		Scope: st.Scope, ExtraFilter: st.ExtraFilter, Lanes: lanes,
 		UnassignedPosition: se.UnassignedPosition, ReshuffleDaily: se.ReshuffleDaily,
-		ShuffleSeed: se.ShuffleSeed, ShuffleDate: se.ShuffleDate, PulseDays: se.PulseDays,
+		ShuffleSeed: se.ShuffleSeed, ShuffleDate: se.ShuffleDate, ShuffleOrder: se.ShuffleOrder, PulseDays: se.PulseDays,
 		ShowCommits: se.ShowCommits, ShowPRs: se.ShowPRs, ShowComments: se.ShowComments,
 		ShadeWeekends: se.ShadeWeekends, RowsMode: se.RowsMode, DoneWindow: se.DoneWindow,
 		BacklogRows: se.BacklogRows, DoneLabel: se.DoneLabel,

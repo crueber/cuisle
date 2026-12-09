@@ -59,6 +59,8 @@ export interface Api {
     /** The working lanes a speaker also sees in full (ux-spec §5.3); [] turns it off. Display only: no sync. */
     setSpeakerLanes(standupId: number, accountId: string, lanes: string[]): Promise<T.SaveAck>;
     moveSpeaker(standupId: number, accountId: string, toPosition: number): Promise<T.SaveAck>;
+    /** The order dragged in the Sync up rail: the rail's speakers top to bottom (ux-spec §2.2). No network. */
+    setSpeakingOrder(standupId: number, accountIds: string[]): Promise<T.SaveAck>;
     sortSpeakers(standupId: number, mode: T.SpeakerSort): Promise<T.SpeakerConfig[]>;
     addSpeaker(standupId: number, accountId: string): Promise<T.SpeakerConfig[]>;
     removeSpeaker(standupId: number, accountId: string): Promise<T.SaveAck>;
@@ -181,6 +183,7 @@ export const wailsApi: Api = {
     setSpeakerIncluded: (id, a, inc) => as(ConfigSvc.SetSpeakerIncluded(id, a, inc)),
     setSpeakerLanes: (id, a, l) => as(ConfigSvc.SetSpeakerLanes(id, a, l)),
     moveSpeaker: (id, a, to) => as(ConfigSvc.MoveSpeaker(id, a, to)),
+    setSpeakingOrder: (id, ids) => as(ConfigSvc.SetSpeakingOrder(id, ids)),
     sortSpeakers: (id, m) => as(arr(ConfigSvc.SortSpeakers(id, m))),
     addSpeaker: (id, a) => as(arr(ConfigSvc.AddSpeaker(id, a))),
     removeSpeaker: (id, a) => as(ConfigSvc.RemoveSpeaker(id, a)),

@@ -846,6 +846,40 @@ func TestMigrate_0007_Zoom_ExistingRowsDefaultTo100(t *testing.T) {
 	assertIntegrity(t, raw)
 }
 
+// 0012 adds today's dragged speaking order to standup_settings: existing rows read NULL (no order, today's screen),
+// nothing is dropped, and the CHECK rejects text that is not JSON.
+func TestMigrate_0012_DayOrder_ExistingRowsHaveNoOrder(t *testing.T) {
+	defer recoverStub(t)
+	head := embeddedList(t)
+	raw, dir := freshRaw(t)
+	mustMigrate(t, raw, head[:4], dir)
+	seedFile(t, raw, filepath.Join("testdata", "v4.sql"))
+	mustMigrate(t, raw, head[:11], dir)
+	before := rowCounts(t, raw)
+	if before["standup_settings"] == 0 {
+		t.Fatal("fixture drift: v4.sql must seed a standup_settings row")
+	}
+
+	applied, _, err := migrate(t, raw, head[:12], dir, store.Options{})
+	if err != nil || !reflect.DeepEqual(applied, []int{12}) {
+		t.Fatalf("Migrate = %v, %v; want [12], nil", applied, err)
+	}
+	if got := rowCounts(t, raw); !reflect.DeepEqual(got, before) {
+		t.Errorf("row counts changed by 0012:\n got %v\nwant %v", got, before)
+	}
+	if !hasColumn(t, raw, "standup_settings", "shuffle_order") {
+		t.Fatal("standup_settings.shuffle_order missing")
+	}
+	if n := scalarInt(t, raw, "SELECT count(*) FROM standup_settings WHERE shuffle_order IS NULL"); int(n) != before["standup_settings"] {
+		t.Errorf("%d rows have no order, want all %d", n, before["standup_settings"])
+	}
+	if _, err := raw.Exec("UPDATE standup_settings SET shuffle_order = 'not json' WHERE standup_id = 1"); err == nil {
+		t.Error("shuffle_order accepted text that is not JSON, want the CHECK to reject it")
+	}
+	mustExec(t, raw, `UPDATE standup_settings SET shuffle_order = '["acc-ada"]' WHERE standup_id = 1`)
+	assertIntegrity(t, raw)
+}
+
 // 0008 adds the issue generation: an empty table, three triggers. Nothing is dropped; the counter moves for an issue
 // that is added, removed, or whose key, summary or status changes, and for nothing else.
 func TestMigrate_0008_IssueGen_TriggersMoveTheCounterOnlyForRealIssueChanges(t *testing.T) {

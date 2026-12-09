@@ -177,6 +177,65 @@ export function prevSpeaker(): void {
   step(-1);
 }
 
+/** The people the rail lets you drag, top to bottom: included speakers, never Unassigned (First / Last / Skip places it). */
+export function railOrder(view: StandupView): string[] {
+  return (view.speakers ?? []).filter((s) => s.included && !s.unassigned).map((s) => s.id);
+}
+
+/** `order` with `id` moved to land just before `before` (null = last); null when nothing would move. Pure. */
+export function moveBefore(order: readonly string[], id: string, before: string | null): string[] | null {
+  if (!order.includes(id) || before === id) return null;
+  const rest = order.filter((x) => x !== id);
+  const at = before === null ? rest.length : rest.indexOf(before);
+  if (at < 0) return null;
+  rest.splice(at, 0, id);
+  return rest.some((x, i) => x !== order[i]) ? rest : null;
+}
+
+let orderChain: Promise<unknown> = Promise.resolve();
+const orderPending = new Map<number, number>();
+
+/**
+ * A new speaking order from the rail (ux-spec §2.2): the rail shows it at once, then ConfigService.SetSpeakingOrder
+ * saves it (no network) and the view is re-requested once the last pending save lands. Saves run one after another,
+ * so quick drags arrive in order. A failure says so and shows the stored order again.
+ */
+export function setSpeakingOrder(standupId: number, order: string[]): void {
+  const view = views.value.get(standupId);
+  if (!view) return;
+  const at = new Map(order.map((id, i): [string, number] => [id, i]));
+  const movable = (s: SpeakerView) => s.included && !s.unassigned && at.has(s.id);
+  const sorted = view.speakers.filter(movable).sort((a, b) => at.get(a.id)! - at.get(b.id)!);
+  let k = 0;
+  views.value = new Map(views.value).set(standupId, { ...view, speakers: view.speakers.map((s) => (movable(s) ? sorted[k++]! : s)) });
+  orderPending.set(standupId, (orderPending.get(standupId) ?? 0) + 1);
+  orderChain = orderChain
+    .then(() => api().config.setSpeakingOrder(standupId, order))
+    .catch((e: unknown) => showBanner({ kind: "error", message: toAppError(e).message, dismissible: true }))
+    .then(() => {
+      const left = (orderPending.get(standupId) ?? 1) - 1;
+      orderPending.set(standupId, left);
+      return left === 0 ? refreshView(standupId) : undefined;
+    })
+    .catch(() => markStale([standupId]));
+}
+
+/** ⌥↑ / ⌥↓: moves the person on screen one place in the speaking order. False on the whole board or at an end. */
+export function moveCurrentSpeaker(delta: 1 | -1): boolean {
+  const r = route.value;
+  if (r.view !== "standup" || r.person === null) return false;
+  const view = views.value.get(r.standupId);
+  if (!view) return false;
+  const order = railOrder(view);
+  const i = order.indexOf(r.person);
+  const j = i + delta;
+  if (i < 0 || j < 0 || j >= order.length) return false;
+  const next = [...order];
+  [next[i], next[j]] = [next[j]!, next[i]!];
+  setSpeakingOrder(r.standupId, next);
+  return true;
+}
+
 /** What B remembers: the person it left, and the exact route object it produced (identity = "nothing navigated since"). */
 let boardReturn: { standupId: number; person: string; route: Route } | null = null;
 

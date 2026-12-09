@@ -74,6 +74,7 @@ type Settings struct {
 	ReshuffleDaily     bool
 	ShuffleSeed        int64
 	ShuffleDate        string
+	ShuffleOrder       []string // today's order dragged in the rail (Reshuffle daily on); valid only on ShuffleDate
 	PulseDays          int
 	ShowCommits        bool
 	ShowPRs            bool

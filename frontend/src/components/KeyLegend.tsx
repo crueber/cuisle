@@ -5,6 +5,7 @@ import type { KeyLegendProps } from "./props";
 
 const KEYS: [string[], string][] = [
   [["↑", "↓"], "Previous / next speaker (whole board after the last)"],
+  [["⌥↑", "⌥↓"], "Move the person on screen up or down the speaking order (or drag them in the rail)"],
   [["←", "→"], "Previous / next standup"],
   [["B"], "Whole board; press again to return to the person"],
   [["G"], "Whole board: group by Assignee or Status"],

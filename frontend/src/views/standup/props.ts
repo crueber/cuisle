@@ -27,6 +27,8 @@ export interface RailProps {
   speakers: SpeakerView[]; // view.speakers (rail shows Included only; Unassigned per position)
   selected: string | null; // null = whole board
   onSelect: (person: string | null) => void;
+  /** A new speaking order dragged in the rail (the draggable people top to bottom); absent = no dragging. */
+  onReorder?: (order: string[]) => void;
 }
 
 export interface PersonViewProps {

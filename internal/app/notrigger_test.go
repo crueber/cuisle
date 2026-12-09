@@ -158,6 +158,7 @@ func TestNoTrigger_ViewOnlyConfigureEditsMakeNoRequestsAndNoDeliveries(t *testin
 			return q.Svc.Config.SetWalkOrder(ctx, id, []string{"todo", "prog", "review", "qa"})
 		}},
 		{"lane limit", func() (app.SaveAck, error) { return q.Svc.Config.SetLaneLimit(ctx, id, "review", 4) }},
+		{"speaking order", func() (app.SaveAck, error) { return q.Svc.Config.SetSpeakingOrder(ctx, id, []string{first}) }},
 		{"speaker included", func() (app.SaveAck, error) { return q.Svc.Config.SetSpeakerIncluded(ctx, id, first, false) }},
 		{"move speaker", func() (app.SaveAck, error) { return q.Svc.Config.MoveSpeaker(ctx, id, first, 1) }},
 		{"speaker lanes", func() (app.SaveAck, error) { return q.Svc.Config.SetSpeakerLanes(ctx, id, first, []string{"qa", "review"}) }},
