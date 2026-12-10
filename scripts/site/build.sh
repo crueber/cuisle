@@ -10,6 +10,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT/img" "$OUT/fonts"
 cp site/index.html site/site.css "$OUT/"
 cp docs/screenshots/*.png "$OUT/img/"
+cp docs/social-preview.png "$OUT/img/og.png"   # the social card (scripts/site/og-card.mjs)
 cp design/icon/cuisle-icon.svg "$OUT/img/icon.svg"
 cp design/icon/png/cuisle-32.png "$OUT/img/icon-32.png"
 cp design/icon/png/cuisle-256.png "$OUT/img/icon-256.png"

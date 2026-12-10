@@ -157,6 +157,7 @@ git diff --name-only main...wp/NN | scripts/agent/check-ownership WP-NN   # WP a
 go run ./cmd/fixturegen                       # regenerate the fake-Jira fixture
 node scripts/readme/shoot.mjs                 # README/site screenshots from the real app + fake Jira (see the script header)
 scripts/site/build.sh                         # the GitHub Pages project page (site/) into bin/site for a local preview
+node scripts/site/og-card.mjs                 # the social card scripts/site/og-card.html → docs/social-preview.png (og.png on the page)
 go test ./internal/view -update               # regenerate the golden StandupView (review the diff!)
 ./scripts/publish-to-github.sh --repo crueber/cuisle --version vX.Y.Z   # PLAN ONLY; never --apply from an agent
 ```

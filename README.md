@@ -1,6 +1,4 @@
-<p align="center"><img src="design/icon/png/cuisle-128.png" width="128" height="128" alt="The Cuisle app icon"></p>
-
-<h1 align="center">CUISLE</h1>
+<p align="center"><img src="docs/social-preview.png" width="1200" alt="Cuisle: standups that move. A person's Jira tickets, each with a pulse track of how it moved."></p>
 
 <p align="center"><strong>Run your daily standup from your Jira board: one screen per person, every ticket, and how it moved.</strong></p>
 

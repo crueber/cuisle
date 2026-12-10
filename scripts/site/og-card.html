@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- Cuisle's social card (1200×630). Rendered to docs/social-preview.png by scripts/site/og-card.mjs.
+     Invented data only, like the screenshots. Colours are the dark theme's tokens (design/tokens.json). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cuisle Social Card</title>
+<style>
+  @font-face { font-family: "Plex Sans Condensed"; src: url("../../frontend/src/assets/fonts/plex-sans-condensed-500.woff2"); font-weight: 500; }
+  @font-face { font-family: "Plex Sans Condensed"; src: url("../../frontend/src/assets/fonts/plex-sans-condensed-600.woff2"); font-weight: 600; }
+  @font-face { font-family: "Plex Sans Condensed"; src: url("../../frontend/src/assets/fonts/plex-sans-condensed-700.woff2"); font-weight: 700; }
+  @font-face { font-family: "Plex Mono"; src: url("../../frontend/src/assets/fonts/plex-mono-500.woff2"); font-weight: 500; }
+  @font-face { font-family: "Plex Mono"; src: url("../../frontend/src/assets/fonts/plex-mono-600.woff2"); font-weight: 600; }
+  @font-face { font-family: "Plex Mono"; src: url("../../frontend/src/assets/fonts/plex-mono-700.woff2"); font-weight: 700; }
+
+  :root {
+    --bg: #121418; --surface: #1B1E24; --fg: #ECEAE4; --muted: #959BA4; --rule: #2C3138; --rule-mid: #3A4048;
+    --todo: #646B75; --prog: #4F82D6; --review: #9070DC; --qa: #D3A043; --done: #3F7A5B; --alert: #E5604D;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: var(--bg); color: var(--fg);
+    font-family: "Plex Sans Condensed", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+  .card { position: relative; width: 1200px; height: 630px; overflow: hidden;
+    background:
+      radial-gradient(circle at 84% 18%, rgba(79,130,214,0.22) 0%, rgba(79,130,214,0) 42%),
+      radial-gradient(circle at 70% 92%, rgba(144,112,220,0.16) 0%, rgba(144,112,220,0) 40%),
+      radial-gradient(circle at 8% 12%, rgba(211,160,67,0.12) 0%, rgba(211,160,67,0) 34%),
+      linear-gradient(118deg, #121418 0%, #14161b 50%, #131925 100%);
+  }
+  /* faint day grid, like the track's columns */
+  .grid { position: absolute; inset: 0; opacity: .55;
+    background-image: linear-gradient(90deg, rgba(236,234,228,0.035) 1px, transparent 1px);
+    background-size: 24px 100%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%, #000 100%); }
+
+  .art { position: absolute; inset: 0; z-index: 1; }
+
+  .content { position: absolute; z-index: 3; left: 68px; top: 56px; width: 560px; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .brand svg { width: 64px; height: 64px; filter: drop-shadow(0 10px 22px rgba(0,0,0,.55)); }
+  .wordmark { font-family: "Plex Mono", monospace; font-weight: 700; font-size: 30px; letter-spacing: 0.16em; }
+  .sub { margin-top: 2px; font-family: "Plex Mono", monospace; font-weight: 600; font-size: 13px; letter-spacing: 0.12em;
+    color: var(--qa); text-transform: uppercase; }
+
+  h1 { margin-top: 62px; font-weight: 700; font-size: 82px; line-height: .98; letter-spacing: -0.012em; }
+  h1 .hl { color: var(--prog); position: relative; }
+  .lede { margin-top: 20px; width: 540px; font-weight: 500; font-size: 24px; line-height: 1.36; color: #B9BDC4; }
+  .lede b { color: var(--fg); font-weight: 600; }
+
+  .foot { position: absolute; z-index: 3; left: 68px; right: 68px; bottom: 50px; display: flex; align-items: center; gap: 12px;
+    padding-top: 26px; border-top: 1px solid rgba(236,234,228,0.10); }
+  .pill { white-space: nowrap; font-family: "Plex Mono", monospace; font-weight: 600; font-size: 14px; letter-spacing: .01em; padding: 8px 14px;
+    border-radius: 8px; border: 1px solid var(--rule-mid); background: rgba(27,30,36,.85); color: var(--fg); }
+  .pill--prog { color: #A9C4F0; border-color: rgba(79,130,214,.55); background: rgba(79,130,214,.14); }
+  .pill--qa { color: #EBC67F; border-color: rgba(211,160,67,.5); background: rgba(211,160,67,.12); }
+  .spacer { flex: 1; }
+  .url { font-family: "Plex Mono", monospace; font-weight: 500; font-size: 17px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="grid"></div>
+  <svg class="art" id="art" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <div class="content">
+    <div class="brand">
+      <svg viewBox="100 100 824 824" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="100" y="100" width="824" height="824" rx="185" fill="#16181D" stroke="#3A3E46" stroke-width="8"/><rect x="450" y="180" width="124" height="124" rx="14" fill="#F6F4EE"/><rect x="679.09" y="299.66" width="88" height="88" rx="10" fill="#3D6FC4"/><rect x="731.23" y="528.08" width="88" height="88" rx="10" fill="#7A55B8"/><rect x="585.15" y="711.26" width="88" height="88" rx="10" fill="#C08A2A"/><rect x="350.85" y="711.26" width="88" height="88" rx="10" fill="#5E8C6A"/><rect x="204.77" y="528.08" width="88" height="88" rx="10" fill="#3D6FC4"/><rect x="256.91" y="299.66" width="88" height="88" rx="10" fill="#7A55B8"/><path d="M 360 540 H 450 L 490 440 L 540 620 L 580 540 H 664" fill="none" stroke="#F6F4EE" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <div>
+        <div class="wordmark">CUISLE</div>
+        <div class="sub">Irish for “pulse” · KISH-luh</div>
+      </div>
+    </div>
+    <h1>Standups<br>that <span class="hl">move</span>.</h1>
+    <p class="lede">Your Jira board, one person at a time: <b>every ticket</b> they own and a <b>pulse track</b> of how each one moved.</p>
+  </div>
+
+  <div class="foot">
+    <span class="pill pill--prog">macOS · Windows · Linux</span>
+    <span class="pill pill--qa">Jira Cloud</span>
+    <span class="pill">Local-first · SQLite</span>
+    <span class="pill">Free &amp; open source</span>
+    <span class="spacer"></span>
+    <span class="url">github.com/crueber/cuisle</span>
+  </div>
+</div>
+
+<script>
+// The artwork: a person view's tickets drawn as pulse tracks, with today's heartbeat running down through them.
+const NS = "http://www.w3.org/2000/svg";
+const art = document.getElementById("art");
+const el = (tag, attrs, parent = art) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const C = { todo: "#646B75", prog: "#4F82D6", review: "#9070DC", qa: "#D3A043", done: "#3F7A5B", fg: "#ECEAE4", muted: "#959BA4", alert: "#E5604D" };
+
+const defs = el("defs", {});
+defs.innerHTML = `
+  <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <rect width="7" height="7" fill="${C.qa}"/><rect width="3.2" height="7" fill="${C.alert}"/></pattern>
+  <linearGradient id="panelFill" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#1D2027" stop-opacity=".94"/><stop offset="1" stop-color="#171A20" stop-opacity=".9"/></linearGradient>
+  <linearGradient id="ecgFade" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="${C.fg}" stop-opacity="0"/><stop offset=".55" stop-color="${C.fg}" stop-opacity=".55"/>
+    <stop offset=".86" stop-color="${C.fg}" stop-opacity="1"/><stop offset="1" stop-color="${C.fg}" stop-opacity=".35"/></linearGradient>
+  <linearGradient id="todayFade" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="470">
+    <stop offset="0" stop-color="${C.fg}" stop-opacity=".95"/><stop offset="1" stop-color="${C.fg}" stop-opacity=".25"/></linearGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000" flood-opacity=".55"/></filter>`;
+
+// Panel (bleeds off the right edge, like a window the card looks into)
+const PX = 668, PY = 46, PW = 600, PH = 428;
+el("rect", { x: PX, y: PY, width: PW, height: PH, rx: 18, fill: "url(#panelFill)", stroke: "#2C3138", "stroke-width": 1.2, filter: "url(#shadow)" });
+
+// Header: person and counts
+const t1 = el("text", { x: PX + 30, y: PY + 52, fill: C.fg, "font-family": "Plex Sans Condensed", "font-weight": 700, "font-size": 30 }); t1.textContent = "Noor Abadi";
+const t2 = el("text", { x: PX + 186, y: PY + 52, fill: C.muted, "font-family": "Plex Mono", "font-weight": 500, "font-size": 15 }); t2.textContent = "4 active · 1 done";
+
+// Track geometry: 14 days
+const DAYS = 14, DW = 19, TX = PX + 196, TW = DAYS * DW, TODAY = TX + TW + 6;
+// weekend shading
+for (const d of [2, 3, 9, 10]) el("rect", { x: TX + d * DW, y: PY + 150, width: DW * 1, height: PH - 166, fill: "#0F1115", opacity: .65 });
+
+// Rows
+const rows = [
+  { key: "MOB-1536", type: C.prog, seg: [["todo", 0, 5], ["prog", 5, 9], ["review", 9, 12], ["qa", 12, 14]], ticks: [1, 5, 7, 11], diamond: 8, chip: "1d" },
+  { key: "MOB-1539", type: C.alert, seg: [["todo", 0, 4], ["prog", 4, 7], ["review", 7, 8], ["qa", 8, 10], ["blocked", 10, 14]], ticks: [0, 6, 9, 12], diamond: 2, chip: "3d", alert: true },
+  { key: "MOB-1528", type: C.review, seg: [["todo", 6, 10], ["prog", 10, 14]], ticks: [8, 10, 11, 13], diamond: 12, chip: "1d" },
+  { key: "MOB-1545", type: C.prog, seg: [["todo", 3, 14]], ticks: [9], chip: "7d" },
+  { key: "MOB-1550", type: C.done, seg: [["todo", 0, 3], ["prog", 3, 6], ["review", 6, 8], ["done", 8, 14]], ticks: [4, 7], chip: "4d", done: true },
+];
+const RY = PY + 166, RH = 50;
+rows.forEach((r, i) => {
+  const y = RY + i * RH, g = el("g", { opacity: r.done ? .62 : 1 });
+  // type mark and key
+  el("rect", { x: PX + 30, y: y + 9, width: 12, height: 12, rx: 3, fill: "none", stroke: r.type, "stroke-width": 2.2 }, g);
+  const k = el("text", { x: PX + 54, y: y + 20, fill: r.done ? C.muted : C.fg, "font-family": "Plex Mono", "font-weight": 600, "font-size": 16 }, g); k.textContent = r.key;
+  // title placeholder bar
+  el("rect", { x: PX + 30, y: y + 32, width: [118, 150, 104, 132, 96][i], height: 6, rx: 3, fill: "#3A4048" }, g);
+  // segments
+  for (const [lane, a, b] of r.seg) {
+    el("rect", { x: TX + a * DW + 1, y: y + 22, width: (b - a) * DW - 2, height: 11, rx: 2,
+      fill: lane === "blocked" ? "url(#hatch)" : (r.done && lane !== "done") ? "#2A2E35" : C[lane] }, g);
+  }
+  // ticks (status changes / updates) and a comment diamond
+  for (const d of r.ticks) el("rect", { x: TX + d * DW + DW / 2 - 1.5, y: y + 6, width: 3, height: 12, fill: C.fg, opacity: .9 }, g);
+  if (r.diamond != null) el("rect", { x: TX + r.diamond * DW + DW / 2 - 5, y: y + 7, width: 10, height: 10, fill: C.fg, transform: `rotate(45 ${TX + r.diamond * DW + DW / 2} ${y + 12})` }, g);
+  // days-in-lane chip
+  const cx = TODAY + 20;
+  if (r.alert) el("rect", { x: cx - 4, y: y + 12, width: 38, height: 24, rx: 5, fill: C.alert }, g);
+  const c = el("text", { x: cx + 15, y: y + 30, "text-anchor": "middle", fill: r.alert ? "#121418" : C.muted, "font-family": "Plex Mono", "font-weight": 700, "font-size": 16 }, g); c.textContent = r.chip;
+  if (i < rows.length - 1) el("line", { x1: PX + 30, x2: PX + PW, y1: y + RH - 6, y2: y + RH - 6, stroke: "#23272E", "stroke-width": 1.2 });
+});
+
+// Axis labels
+for (let d = 0; d < DAYS; d++) {
+  const n = 11 + d, t = el("text", { x: TX + d * DW + DW / 2, y: PY + 140, "text-anchor": "middle", fill: d === DAYS - 1 ? C.fg : C.muted,
+    "font-family": "Plex Mono", "font-weight": d === DAYS - 1 ? 700 : 500, "font-size": 11 }); t.textContent = n;
+}
+
+// The heartbeat: a flat line across the card's right half that beats at today, then today's line drops through every track.
+const EY = PY + 96, BEAT = TODAY;
+const ecg = `M 470 ${EY} H ${BEAT - 40} L ${BEAT - 28} ${EY} L ${BEAT - 18} ${EY - 30} L ${BEAT - 4} ${EY + 34} L ${BEAT + 8} ${EY - 52} L ${BEAT + 20} ${EY + 8} L ${BEAT + 28} ${EY} H 1200`;
+el("path", { d: ecg, fill: "none", stroke: "url(#ecgFade)", "stroke-width": 3.2, "stroke-linejoin": "round", "stroke-linecap": "round", filter: "url(#glow)" });
+el("rect", { x: TODAY - 1.2, y: EY + 12, width: 2.4, height: PY + PH - 16 - (EY + 12), fill: "url(#todayFade)", filter: "url(#glow)" });
+el("circle", { cx: BEAT + 8, cy: EY - 52, r: 4.5, fill: C.fg, filter: "url(#glow)" });
+
+</script>
+</body>
+</html>
