@@ -75,7 +75,7 @@ function viewFor(id: number, lastSyncedAt: number): StandupView {
     standupId: id, rev: 1, generatedAt: NOW, today: "2026-11-23", asOf: NOW, live: true, name: `Standup ${id}`, spaceKey: "MOB", boardName: "Board", boardType: "scrum",
     scope: "sprint", sprint: null, pulseDays: 21, axis: [], lanes: [], speakers: [], tickets: [], backlog: [], backlogTotal: 0, counts: { active: 0, unassigned: 0, done: 0, backlog: 0 },
     options: { rowsMode: "fit", showCommits: true, showPRs: true, showComments: true, shadeWeekends: true, doneWindow: "sprint", doneLabel: "this sprint", devActivity: "ok" },
-    sync: status(), warnings: [], previewKey: "", lastSyncedAt,
+    sync: status(), warnings: [], previewKey: "", lastSyncedAt, shuffledAt: 0,
   };
 }
 

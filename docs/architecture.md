@@ -665,6 +665,7 @@ type StandupView struct {
     Lanes      []LaneInfo    // walk order, then done: {Lane, Label, DefaultLabel, Kind working|done|backlog|hidden, Custom, Hue 1..8 (custom lanes; data-hue), LimitDays, Columns []string /* Jira column names mapped to it */}
     Speakers   []SpeakerView // effective speaking order: included speakers (Unassigned placed per setting), then people
                              // with tickets who are excluded (Included=false: board lanes only, not in rail or ←/→ walk)
+    ShuffledAt int64         // unix ms of the last shuffle with Reshuffle daily on (Shuffle, or a new day's first view; ux-spec §2.2); 0 = off or none
     Tickets    []TicketView  // every active ticket + every Done ticket inside the done window, board-rank order
     Backlog    []BacklogItem // top N by rank: {Key, Summary, Type, URL}
     BacklogTotal int         // approximate count of the whole backlog (-1 unknown)
@@ -677,13 +678,16 @@ type StandupView struct {
 type SpeakerView struct { ID string /* accountId or "unassigned" */; Name, First, Initials string; Unassigned bool
                           Included bool /* false: excluded speaker, or Unassigned with position "skip" */; Active, Done int
                           Lanes []string /* working lanes they also see in full, walk order (ux-spec §5.3) */
-                          Shown int /* active rows of their person view: own + everyone's in Lanes, each once; the rail and title show it, exports and the palette keep Active */ }
+                          Shown int /* active rows of their person view: own + everyone's in Lanes, each once; the rail and title show it, exports and the palette keep Active */
+                          HandedOff int /* their Handed off group: active tickets they held and passed on, less those Lanes shows; title only (ux-spec §5.3); 0 for Unassigned */ }
 // The "unassigned" entry is present whenever unassigned tickets exist (the board always pins that lane first).
 type TicketView struct {
     ID int64; Key, Summary, URL string
     Type       string  // "story"|"bug"|"task"|"spike"|"subtask"|"epic"|"other" (subtask/epic use the "other" icon, ux-spec §5.4)
     Assignee   string  // accountId, "" = unassigned
     AssigneeName, AssigneeInitials string // "" when unassigned/unknown; the person view's tag on someone else's row (ux-spec §5.4)
+    HandedOffBy []string // accountIds who held it and handed it on (no time bound), oldest holder first; never the
+                         // current assignee; empty when done. The person view's Handed off group (ux-spec §5.3)
     Lane       string  // todo|prog|review|qa|done
     StatusName string
     DaysInLane int; OverLimit bool; Blocked bool

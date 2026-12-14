@@ -9,7 +9,7 @@ import type { RailProps } from "./props";
 
 const sp = (id: string, name: string, over: Partial<SpeakerView> = {}): SpeakerView => ({
   id, name, first: name.split(" ")[0]!, initials: name.slice(0, 2).toUpperCase(), unassigned: false, included: true,
-  active: 1, done: 0, lanes: [], shown: 1, ...over,
+  active: 1, done: 0, lanes: [], shown: 1, handedOff: 0, ...over,
 });
 const UN = sp("unassigned", "Unassigned", { unassigned: true });
 const PEOPLE = [sp("a", "Ada Byron"), sp("b", "Ben Ito"), UN, sp("c", "Cy Mora")];

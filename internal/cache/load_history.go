@@ -11,7 +11,7 @@ import (
 )
 
 // loadHistory returns the per-issue history of the standup's members, keyed by source id.
-// Status and flag changes are never window-bounded (the prior state is needed). Comments, commits and PR events are
+// Status, assignee and flag changes are never window-bounded (the prior state is needed). Comments, commits and PR events are
 // bounded below by windowStart. Merge commits are kept (Merge=true); the pulse drops them. Events of issues that are
 // not in sourceByLocal are ignored.
 func loadHistory(ctx context.Context, q querier, standupID int64, windowStart time.Time, sourceByLocal map[int64]string) (map[string]model.IssueHistory, error) {
@@ -27,6 +27,9 @@ func loadHistory(ctx context.Context, q querier, standupID int64, windowStart ti
 	ws := store.Ms(windowStart)
 
 	if err := loadStatusChanges(ctx, q, standupID, sourceByLocal, get); err != nil {
+		return nil, err
+	}
+	if err := loadAssigneeChanges(ctx, q, standupID, sourceByLocal, get); err != nil {
 		return nil, err
 	}
 	if err := loadFlagChanges(ctx, q, standupID, sourceByLocal, get); err != nil {
@@ -74,6 +77,33 @@ func loadStatusChanges(ctx context.Context, q querier, standupID int64, sourceBy
 		h.StatusChanges = append(h.StatusChanges, c)
 	}
 	return dbErr(rows.Err(), "The status history could not be read.")
+}
+
+// loadAssigneeChanges reads who held each member and when it changed hands (the person view's Handed off group).
+func loadAssigneeChanges(ctx context.Context, q querier, standupID int64, sourceByLocal map[int64]string, get func(int64) *model.IssueHistory) error {
+	rows, err := q.QueryContext(ctx, `
+		SELECT a.issue_id, a.history_id, a.changed_at, COALESCE(a.from_account_id, ''), COALESCE(a.to_account_id, '')
+		  FROM assignee_change a JOIN standup_issue si ON si.issue_id = a.issue_id
+		 WHERE si.standup_id = ?
+		 ORDER BY a.issue_id, a.changed_at, a.history_id`, standupID)
+	if err != nil {
+		return dbErr(err, "The assignee history could not be read.")
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var issue, changed int64
+		var c model.AssigneeChange
+		if err := rows.Scan(&issue, &c.ID, &changed, &c.From, &c.To); err != nil {
+			return dbErr(err, "The assignee history could not be read.")
+		}
+		if _, ok := sourceByLocal[issue]; !ok {
+			continue
+		}
+		c.At = store.FromMs(changed)
+		h := get(issue)
+		h.AssigneeChanges = append(h.AssigneeChanges, c)
+	}
+	return dbErr(rows.Err(), "The assignee history could not be read.")
 }
 
 func loadFlagChanges(ctx context.Context, q querier, standupID int64, sourceByLocal map[int64]string, get func(int64) *model.IssueHistory) error {

@@ -38,6 +38,8 @@ Legend: [x] done · [~] implemented, automated checks green, and only a human or
 - [~] Jira style: Jira light and dark looks, Inter type (Display → Style; architecture §4.7) [UAT: visual sign-off beside Jira in the real macOS webview]
 - [~] Lanes a person sees in full (Configure → Speakers → Sees all of; ux-spec §5.3, migration 0010) [UAT: visual sign-off in the real macOS webview]
 - [~] Drag people in the Sync up rail to reorder speakers (ux-spec §2.2, migration 0012) [UAT: drag in the real macOS webview]
+- [~] Last shuffle time under Speaking order (ux-spec §2.2, migration 0013) [UAT: a new day's first view in the real macOS webview]
+- [~] Handed off group in the person view (ux-spec §5.3; no migration) [UAT: hand-offs from a real site's changelog; visual sign-off in the real macOS webview]
 - [~] History mode (the mode dropdown → HISTORY; all of Jira, Timeline only; ADR 0017, ux-spec §17, migration 0011) [UAT: the all-of-Jira `assignee WAS … DURING` search on a real site; visual sign-off in the real macOS webview]
 
 Status (2026-11-23): every WP (01–38) merged. Go suite, 1293 Vitest and 139 Playwright tests (perf, axe both

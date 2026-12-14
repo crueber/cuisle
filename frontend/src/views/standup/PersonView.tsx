@@ -105,13 +105,16 @@ export function PersonView({ view, person, groups: allGroups, mainW, vh }: Perso
   const sees = person.unassigned ? "" : seesLabel(view.lanes, person.lanes ?? []);
   const seesShort = sees.length > SEES_MAX ? `all of ${person.lanes.length} lanes` : sees;
   const owner = ownerOf(person.id);
+  // "4 active · 2 handed off · 1 done": the Handed off group's count sits between the person's own (ux-spec §5.1).
+  const handed = person.handedOff ?? 0;
+  const countsLine = `${person.shown} active${handed > 0 ? ` · ${handed} handed off` : ""} · ${person.done} done`;
 
   return (
     <div class={`person-view${tall ? " is-tall" : ""}`}>
       <div class="person-title">
         <div class="person-title-text">
           <h1 class="person-name">{person.name}</h1>
-          <p class="person-counts" title={sees ? `${person.shown} active · ${person.done} done · ${sees}` : undefined}>{`${person.shown} active · ${person.done} done${sees ? ` · ${seesShort}` : ""}`}</p>
+          <p class="person-counts" title={sees ? `${countsLine} · ${sees}` : undefined}>{`${countsLine}${sees ? ` · ${seesShort}` : ""}`}</p>
           {density.step !== "roomy" ? <span class="person-density-tag">{density.label}</span> : null}
         </div>
         <div class="person-title-end">

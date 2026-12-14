@@ -156,7 +156,7 @@ const SYNCED: Pulse = { segs: [{ lane: "prog", from: 0, to: 5 }] as any, marks: 
 const OTHER: Pulse = { segs: [], marks: [], blocked: [], label: "DEV-99 in review for 1 day" };
 
 function ticket(key: string, pulse: Pulse): TicketView {
-  return { id: 1, sourceId: "10", key, summary: "x", url: "", type: "story", assignee: "u-dana", assigneeName: "", assigneeInitials: "", lane: "prog", statusName: "In Progress", daysInLane: 6, overLimit: false, blocked: false, doneAt: 0, pulse };
+  return { id: 1, sourceId: "10", key, summary: "x", url: "", type: "story", assignee: "u-dana", assigneeName: "", assigneeInitials: "", handedOffBy: [], lane: "prog", statusName: "In Progress", daysInLane: 6, overLimit: false, blocked: false, doneAt: 0, pulse };
 }
 function mkView(over: Partial<StandupView> = {}): StandupView {
   return {

@@ -29,6 +29,8 @@ export interface RailProps {
   onSelect: (person: string | null) => void;
   /** A new speaking order dragged in the rail (the draggable people top to bottom); absent = no dragging. */
   onReorder?: (order: string[]) => void;
+  /** When the order was last shuffled (StandupView.shuffledAt, unix ms); 0 = not shown (Reshuffle daily off). */
+  shuffledAt?: number;
 }
 
 export interface PersonViewProps {

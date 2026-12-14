@@ -1068,3 +1068,29 @@ func TestMemberSourceIDs_UnknownStandup_ReturnsEmptyNonNilMap(t *testing.T) {
 		t.Errorf("MemberSourceIDs(999) = %#v, want an empty non-nil map", got)
 	}
 }
+
+// The person view's Handed off group (ux-spec §5.3) needs every assignee change, however old (like status changes),
+// oldest first, with an unassigned side ("" in the model) read from NULL.
+func TestLoadCurrentTx_History_AssigneeChangesAreFullAndOldestFirst(t *testing.T) {
+	defer rdRecover(t)
+	db := rdOpen(t)
+	rdSeedAll(t, db)
+	ach := "issue_id,history_id,changed_at,from_account_id,to_account_id"
+	rdInsert(t, db, "assignee_change", ach, 1, "a2", rdMs("2026-03-15T10:30:00Z"), "acc-ann", "acc-bob") // newest first
+	rdInsert(t, db, "assignee_change", ach, 1, "a1", rdMs("2026-01-20T10:00:00Z"), nil, "acc-ann")       // before the window
+	snap := rdLoad(t, db, rdCfg(7), rdAsOf(t))
+
+	got := snap.History["9001"].AssigneeChanges
+	want := []model.AssigneeChange{
+		{ID: "a1", At: rdTS("2026-01-20T10:00:00Z"), From: "", To: "acc-ann"},
+		{ID: "a2", At: rdTS("2026-03-15T10:30:00Z"), From: "acc-ann", To: "acc-bob"},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("MOB-1 assignee changes = %+v, want %d (no window bound)", got, len(want))
+	}
+	for i, w := range want {
+		if g := got[i]; g.ID != w.ID || g.From != w.From || g.To != w.To || !g.At.Equal(w.At) {
+			t.Errorf("MOB-1 assignee change %d = %+v, want %+v", i, g, w)
+		}
+	}
+}

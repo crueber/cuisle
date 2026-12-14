@@ -113,6 +113,7 @@ CREATE TABLE standup_settings (
   shuffle_seed        INTEGER NOT NULL DEFAULT 0,   -- seed of the current daily order
   shuffle_date        TEXT,                         -- local 'YYYY-MM-DD' the seed belongs to
   -- shuffle_order    TEXT CHECK (NULL or json_valid) -- 0012: today's order dragged in the rail (JSON account ids), valid on shuffle_date only
+  -- shuffled_at      INTEGER                         -- 0013: unix ms of the last shuffle (Reshuffle daily on): Shuffle, or a new day's first view; NULL = none
   -- pulse
   pulse_days          INTEGER NOT NULL DEFAULT 21   CHECK (pulse_days IN (7,14,21,28)),
   show_commits        INTEGER NOT NULL DEFAULT 1    CHECK (show_commits IN (0,1)),
@@ -239,7 +240,11 @@ Speaker rules (implemented in `settings` + `sync` apply step):
   (excluded speakers keep theirs); with reshuffle on it stores `shuffle_order` (JSON account ids) for today, setting
   `shuffle_date = today` and today's default seed when the stored seed is another day's. On `shuffle_date` the view puts
   the `shuffle_order` ids first, in that order (unknown or excluded ids skipped), then any other included speakers in
-  shuffled order; another day ignores it. Changing `reshuffle_daily` clears it. Like Shuffle and the sorts, a drag doesn't set
+  shuffled order; another day ignores it. Changing `reshuffle_daily` clears it. `shuffled_at` (0013) is when the order
+  was last shuffled, for the rail (ux-spec §2.2): Shuffle with reshuffle on writes it, and with reshuffle on the first
+  `StandupService` view of a day whose `shuffled_at` is before local midnight writes the view time
+  (`settings.MarkShuffleShown`, conditional so it happens once a day, no rev bump, not in `config_json`); changing
+  `reshuffle_daily` clears it. Like Shuffle and the sorts, a drag doesn't set
   `user_touched`. Unassigned is inserted first/last
   per `unassigned_position` and only if it has tickets; with `skip` it stays in the view model with `Included=false`
   (no rail entry, but the whole board still pins its lane first). Excluded speakers who have tickets follow, `Included=false`.
@@ -824,6 +829,9 @@ CREATE TABLE IF NOT EXISTS schema_migration (
     view and the board scope were removed, and left in place rather than rebuilding the table), and indexes `assignee_change_to(to_account_id)`
     and `assignee_change_from(from_account_id)` for "every ticket this person was ever assigned". Additive: no record row
     is touched.
+  - `0013_shuffled_at` (2026-12-14): `standup_settings.shuffled_at` (INTEGER unix ms, NULL = not shuffled yet), the
+    rail's "last shuffled" time (§2.3 speaker rules, ux-spec §2.2). Additive: existing rows read NULL, and the next view
+    with Reshuffle daily on records one. Older binaries refuse the file after it.
   - `0012_day_order` (2026-12-09): `standup_settings.shuffle_order` (TEXT, NULL or valid JSON), today's speaking order
     dragged in the rail while Reshuffle daily is on (§2.3 speaker rules, ux-spec §2.2). Additive: existing rows read
     NULL, which is exactly today's order.

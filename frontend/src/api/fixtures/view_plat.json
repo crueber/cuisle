@@ -255,7 +255,8 @@
       "active": 3,
       "done": 1,
       "lanes": [],
-      "shown": 3
+      "shown": 3,
+      "handedOff": 0
     },
     {
       "id": "malik",
@@ -267,7 +268,8 @@
       "active": 2,
       "done": 1,
       "lanes": [],
-      "shown": 2
+      "shown": 2,
+      "handedOff": 0
     },
     {
       "id": "sofia",
@@ -279,7 +281,8 @@
       "active": 3,
       "done": 0,
       "lanes": [],
-      "shown": 3
+      "shown": 3,
+      "handedOff": 0
     },
     {
       "id": "ezra",
@@ -291,9 +294,11 @@
       "active": 2,
       "done": 1,
       "lanes": [],
-      "shown": 2
+      "shown": 2,
+      "handedOff": 0
     }
   ],
+  "shuffledAt": 0,
   "tickets": [
     {
       "id": 501,
@@ -305,6 +310,7 @@
       "assignee": "freya",
       "assigneeName": "Freya Nilsen",
       "assigneeInitials": "FN",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 3,
@@ -364,6 +370,7 @@
       "assignee": "freya",
       "assigneeName": "Freya Nilsen",
       "assigneeInitials": "FN",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 5,
@@ -447,6 +454,7 @@
       "assignee": "freya",
       "assigneeName": "Freya Nilsen",
       "assigneeInitials": "FN",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 6,
@@ -483,6 +491,7 @@
       "assignee": "freya",
       "assigneeName": "Freya Nilsen",
       "assigneeInitials": "FN",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 6,
@@ -569,6 +578,7 @@
       "assignee": "malik",
       "assigneeName": "Malik Hayes",
       "assigneeInitials": "MH",
+      "handedOffBy": [],
       "lane": "review",
       "statusName": "Review",
       "daysInLane": 1,
@@ -693,6 +703,7 @@
       "assignee": "malik",
       "assigneeName": "Malik Hayes",
       "assigneeInitials": "MH",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 3,
@@ -788,6 +799,7 @@
       "assignee": "malik",
       "assigneeName": "Malik Hayes",
       "assigneeInitials": "MH",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 5,
@@ -850,6 +862,7 @@
       "assignee": "sofia",
       "assigneeName": "Sofia Castell",
       "assigneeInitials": "SC",
+      "handedOffBy": [],
       "lane": "qa",
       "statusName": "QA",
       "daysInLane": 2,
@@ -985,6 +998,7 @@
       "assignee": "sofia",
       "assigneeName": "Sofia Castell",
       "assigneeInitials": "SC",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 4,
@@ -1068,6 +1082,7 @@
       "assignee": "sofia",
       "assigneeName": "Sofia Castell",
       "assigneeInitials": "SC",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 5,
@@ -1104,6 +1119,7 @@
       "assignee": "ezra",
       "assigneeName": "Ezra Holt",
       "assigneeInitials": "EH",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 4,
@@ -1181,6 +1197,7 @@
       "assignee": "ezra",
       "assigneeName": "Ezra Holt",
       "assigneeInitials": "EH",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 1,
@@ -1210,6 +1227,7 @@
       "assignee": "ezra",
       "assigneeName": "Ezra Holt",
       "assigneeInitials": "EH",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 1,

@@ -722,16 +722,19 @@ client — pagination tokens, 429 handling, decoding — is what gets exercised.
   "issues":   [{ "key": "MOB-1390", "type": "Story", "summary": "…", "assignee": "u-iris", "board": 1,
                  "inSprint": true, "flaggedDays": [],              // [[fromDay, toDay]] relative, 0 = today
                  "history":  [{ "status": "To Do", "days": 5 }, { "status": "In Progress", "days": 6 }, "..."],
-                 "commits":  [-9, -9, -4], "prs": [{ "id": 12, "day": -3, "status": "MERGED" }], "comments": [-6, -1] }],
+                 "commits":  [-9, -9, -4], "prs": [{ "id": 12, "day": -3, "status": "MERGED" }], "comments": [-6, -1],
+                 "handoffs": [{ "from": "u-noor", "day": -2 }] }],  // optional: earlier owners, oldest first
   "backlog":  [{ "key": "MOB-1525", "type": "Story", "summary": "…", "board": 1 }]
 }
 ```
 
-- **Conversion rules** from the sample shape (`tickets{k,a,s,ty,t,days,bl,blD,ev[28],cm[28],hist[{s,d}]}`):
+- **Conversion rules** from the sample shape (`tickets{k,a,s,ty,t,days,bl,blD,ev[28],cm[28],hist[{s,d}],ho[{f,d}]}`):
   `hist[]` → `history` (lane ids → status names `todo→To Do`, `prog→In Progress`, `review→Code Review`, `qa→QA`,
   `done→Done`); `ev[i]` of 1 or 2 → that many commits on day `i−27`; `ev[i] == 3` → one PR event that day; `cm[i]` true →
-  one comment that day; `bl`/`blD` → `flaggedDays: [[-(blD−1), 0]]`; `a` → user id; `backlog[]` → backlog issues in rank
-  order (array order = rank). `people[]` → users.
+  one comment that day; `bl`/`blD` → `flaggedDays: [[-(blD−1), 0]]`; `a` → user id; `ho[]` → `handoffs` (person `f`
+  held it until day `d`; the first had it from creation, each hands on at 10:30 local to the next, the last to `a`;
+  MOB-1622 and MOB-1509 from Noor, MOB-1566 from Amara, MOB-1647 from Wren, for the person view's Handed off group);
+  `backlog[]` → backlog issues in rank order (array order = rank). `people[]` → users.
 - **Archive** (`Options.Archive`, on under `--fake-jira` and in the History tests): a deterministic year of finished
   tickets for every assignee on the MOB and WEB boards (some handed on or picked up mid-way), plus a few WEB tickets for
   Iris, so History has something to find beyond the standup's board. Every archived ticket is done, in no

@@ -17,23 +17,26 @@ type PulseSpan = pulse.Span
 type AxisDay = pulse.AxisDay
 
 type StandupView struct {
-	StandupID    int64         `json:"standupId"`
-	Rev          int64         `json:"rev"`
-	GeneratedAt  int64         `json:"generatedAt"` // = AsOf for a live view
-	Today        string        `json:"today"`       // local date of AsOf
-	AsOf         int64         `json:"asOf"`
-	Live         bool          `json:"live"`
-	Name         string        `json:"name"`
-	SpaceKey     string        `json:"spaceKey"`
-	BoardName    string        `json:"boardName"`
-	BoardType    string        `json:"boardType"` // scrum|kanban
-	Scope        string        `json:"scope"`     // sprint|board
-	Sprint       *SprintInfo   `json:"sprint"`    // nil for kanban / no active sprint
-	PulseDays    int           `json:"pulseDays"`
-	Axis         []AxisDay     `json:"axis"`
-	Lanes        []LaneInfo    `json:"lanes"`    // walk order, then done
-	Speakers     []SpeakerView `json:"speakers"` // effective speaking order, then excluded-with-tickets
-	Tickets      []TicketView  `json:"tickets"`  // active + done-in-window, board rank order
+	StandupID   int64         `json:"standupId"`
+	Rev         int64         `json:"rev"`
+	GeneratedAt int64         `json:"generatedAt"` // = AsOf for a live view
+	Today       string        `json:"today"`       // local date of AsOf
+	AsOf        int64         `json:"asOf"`
+	Live        bool          `json:"live"`
+	Name        string        `json:"name"`
+	SpaceKey    string        `json:"spaceKey"`
+	BoardName   string        `json:"boardName"`
+	BoardType   string        `json:"boardType"` // scrum|kanban
+	Scope       string        `json:"scope"`     // sprint|board
+	Sprint      *SprintInfo   `json:"sprint"`    // nil for kanban / no active sprint
+	PulseDays   int           `json:"pulseDays"`
+	Axis        []AxisDay     `json:"axis"`
+	Lanes       []LaneInfo    `json:"lanes"`    // walk order, then done
+	Speakers    []SpeakerView `json:"speakers"` // effective speaking order, then excluded-with-tickets
+	// ShuffledAt is when the speaking order was last shuffled (unix ms): the Shuffle button, or the first view of a new
+	// day's order. 0 with Reshuffle daily off or before the first shuffle. The rail shows it under Speaking order.
+	ShuffledAt   int64         `json:"shuffledAt"`
+	Tickets      []TicketView  `json:"tickets"` // active + done-in-window, board rank order
 	Backlog      []BacklogItem `json:"backlog"`
 	BacklogTotal int           `json:"backlogTotal"` // -1 unknown
 	Counts       Counts        `json:"counts"`
@@ -86,6 +89,9 @@ type SpeakerView struct {
 	// Shown counts the active rows of their person view: their own active tickets plus everyone's in Lanes, each once.
 	// The rail and the person title show it (ux-spec §2.2, §5.1); exports and the palette keep Active.
 	Shown int `json:"shown"`
+	// HandedOff counts their Handed off group (ux-spec §5.3): active tickets they held and passed on, less any a lane
+	// in Lanes already shows. Not part of Active or Shown. 0 for Unassigned.
+	HandedOff int `json:"handedOff"`
 }
 
 type TicketView struct {
@@ -100,13 +106,17 @@ type TicketView struct {
 	// that isn't the speaker's own (a lane they see in full, ux-spec §5.4).
 	AssigneeName     string `json:"assigneeName"`
 	AssigneeInitials string `json:"assigneeInitials"`
-	Lane             string `json:"lane"` // todo|prog|review|qa|done
-	StatusName       string `json:"statusName"`
-	DaysInLane       int    `json:"daysInLane"`
-	OverLimit        bool   `json:"overLimit"`
-	Blocked          bool   `json:"blocked"`
-	DoneAt           int64  `json:"doneAt"`
-	Pulse            Pulse  `json:"pulse"`
+	// HandedOffBy are the people who held this active ticket and handed it on (account ids, in the order they first
+	// held it; never the current assignee). Empty for done tickets. The person view lists the
+	// ticket in each one's Handed off group (ux-spec §5.3).
+	HandedOffBy []string `json:"handedOffBy"`
+	Lane        string   `json:"lane"` // todo|prog|review|qa|done
+	StatusName  string   `json:"statusName"`
+	DaysInLane  int      `json:"daysInLane"`
+	OverLimit   bool     `json:"overLimit"`
+	Blocked     bool     `json:"blocked"`
+	DoneAt      int64    `json:"doneAt"`
+	Pulse       Pulse    `json:"pulse"`
 }
 
 type Pulse struct {

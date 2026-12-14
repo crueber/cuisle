@@ -274,6 +274,20 @@ Also cover:
   window cancel, Whole board and Unassigned don't drag),
   `state/speakingOrder.test.ts` (optimistic order, saves in sequence, one refresh, failure), `pulse` `DayOrder`,
   `settings` `SetSpeakingOrder` in both Reshuffle modes, `app` today-only and the no-network list, migration 0012.
+- **Last shuffle time (ux-spec §2.2, migration 0013):** `tests/screens/shuffled-at.spec.ts` — switching Reshuffle daily
+  on in Configure shows "Dec 14th, 02:11p"-style text under Speaking order in the full rail (not cut off; screenshot
+  `rail-shuffled`), none in the compact rail, and switching it off removes it (Chromium and `--browser=webkit`). Unit
+  level: `shuffledText` (ordinals, 12:00a/p, two-digit hours), the Rail line, `view` (only with Reshuffle daily on),
+  `settings.MarkShuffleShown` (once a day, off writes nothing, no rev bump), `app` (first view of the day, a later view
+  keeps it, Shuffle records its press, the next day records again, switching the mode clears it) and migration 0013.
+- **Handed off (ux-spec §5.3):** `tests/screens/handed-off.spec.ts` — Noor's view lists MOB-1622 and MOB-1509 under
+  "Handed off" after her working lanes and before Done, tagged Jonas and Silas, the title reads "4 active · 2 handed off ·
+  1 done" and her rail count stays 4; Wren's MOB-1647 is tagged "··" and opens the modal; Iris has no such group
+  (screenshots `person-handed-off-light`, `-dark`). Nothing scrolls sideways at 1920×1080, 1280×720 and 1024×640 in both
+  styles (Chromium and `--browser=webkit`). Unit level: `view.handedOffBy` (long ago, chains, handed back, to and from
+  nobody), `TestBuild_HandedOff` (done excluded, seen lanes not counted twice, Active and Shown unchanged), the cache's
+  assignee changes (full history, NULL → ""), fixturegen's `ho` and the materialised chain, `personGroupsOf` (placement,
+  order, dedupe, Unassigned) and the PersonView group and title.
 - **Lanes seen in full (ux-spec §5.3):** `tests/screens/speaker-lanes.spec.ts` — Configure › Speakers toggles QA for Iris
   (one `config.setSpeakerLanes`, no sync), her QA group then lists her own rows untagged and everyone else's tagged, the
   title reads "all of QA", the rail count grows by exactly those rows, and `J` from her last own QA row opens the first

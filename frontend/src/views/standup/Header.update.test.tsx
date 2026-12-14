@@ -44,7 +44,7 @@ function view(): StandupView {
     standupId: 1, rev: 1, generatedAt: NOW, today: "2026-11-23", asOf: NOW, live: true, name: "S1", spaceKey: "MOB", boardName: "B", boardType: "scrum",
     scope: "sprint", sprint: null, pulseDays: 21, axis: [], lanes: [], speakers: [], tickets: [], backlog: [], backlogTotal: 0, counts: { active: 0, unassigned: 0, done: 0, backlog: 0 },
     options: { rowsMode: "fit", showCommits: true, showPRs: true, showComments: true, shadeWeekends: true, doneWindow: "sprint", doneLabel: "this sprint", devActivity: "ok" },
-    sync: sync(), warnings: [], previewKey: "", lastSyncedAt: NOW,
+    sync: sync(), warnings: [], previewKey: "", lastSyncedAt: NOW, shuffledAt: 0,
   };
 }
 

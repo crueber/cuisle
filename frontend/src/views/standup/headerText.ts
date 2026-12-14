@@ -92,3 +92,12 @@ export function dateWidth(c: HeaderCollapse): number {
  *  replaced the CUISLE wordmark), its rule and gaps. Measured 2026-12-03: Cuisle 196, Jira 203 (Inter is wider), Large
  *  text 178–184 once divided by the text scale; the widest wins. */
 export const WORDMARK_WIDTH = 204;
+
+/** The rail's last shuffle time (ux-spec §2.2), local: "Dec 14th, 02:11p" (12-hour, two-digit hour, a/p). */
+export function shuffledText(ms: number): string {
+  const d = new Date(ms);
+  const h = d.getHours();
+  const hh = String(h % 12 || 12).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${MONTHS[d.getMonth()] ?? ""} ${ordinal(d.getDate())}, ${hh}:${mm}${h < 12 ? "a" : "p"}`;
+}

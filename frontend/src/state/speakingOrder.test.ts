@@ -7,7 +7,7 @@ type Fake = Record<string, Record<string, Mock>>;
 
 const sp = (id: string, over: Partial<SpeakerView> = {}): SpeakerView => ({
   id, name: id.toUpperCase(), first: id, initials: id.slice(0, 2).toUpperCase(), unassigned: false, included: true,
-  active: 1, done: 0, lanes: [], shown: 1, ...over,
+  active: 1, done: 0, lanes: [], shown: 1, handedOff: 0, ...over,
 });
 const UN = sp("unassigned", { unassigned: true });
 const view = (speakers: SpeakerView[], rev = 1): StandupView =>

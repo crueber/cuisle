@@ -429,6 +429,7 @@ type EffectiveConfig struct {
 	ShuffleSeed        int64
 	ShuffleDate        string   // local YYYY-MM-DD the seed belongs to
 	ShuffleOrder       []string // today's dragged order (Reshuffle daily on); only on ShuffleDate
+	ShuffledAt         int64    // unix ms of the last shuffle (Reshuffle daily on): the Shuffle button or a new day's first view; 0 = not yet
 	PulseDays          int      // 7|14|21|28
 	ShowCommits        bool
 	ShowPRs            bool

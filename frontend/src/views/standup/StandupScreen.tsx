@@ -26,7 +26,7 @@ const UNASSIGNED: SpeakerView = {
   active: 0,
   done: 0,
   lanes: [],
-  shown: 0,
+  shown: 0, handedOff: 0,
 };
 
 export function StandupScreen() {
@@ -58,6 +58,7 @@ export function StandupScreen() {
           selected={person ? person.id : null}
           onSelect={(p) => selectPerson(p)}
           onReorder={view ? (order) => setSpeakingOrder(view.standupId, order) : undefined}
+          shuffledAt={view?.shuffledAt ?? 0}
         />
         <main class="sf-main" style={{ paddingLeft: pad.x * z, paddingRight: pad.x * z, paddingTop: pad.top * z, paddingBottom: pad.bottom * z }}>
           {firstSync ? (

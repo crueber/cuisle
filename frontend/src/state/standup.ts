@@ -52,14 +52,34 @@ export function personGroupsOf(view: StandupView, person: string): TicketGroup[]
   const seen = new Set(person === "unassigned" ? [] : (view.speakers?.find((s) => s.id === person)?.lanes ?? []));
   const tickets = view.tickets ?? [];
   const groups: TicketGroup[] = [];
+  // Handed off (ux-spec §5.3): active tickets this person held and passed on, in walk order then
+  // board rank, less any a lane they see in full already lists. The group goes after the working lanes, before Done.
+  const handed: TicketView[] = [];
   for (const lane of view.lanes ?? []) {
     const inLane = tickets.filter((t) => t.lane === lane.lane);
     const own = inLane.filter((t) => t.assignee === owner);
     const others = lane.lane !== "done" && seen.has(lane.lane) ? inLane.filter((t) => t.assignee !== owner) : [];
+    if (lane.lane === "done" && handed.length > 0) groups.push({ lane: HANDED_OFF, tickets: handed });
     if (own.length + others.length > 0) groups.push({ lane, tickets: [...own, ...others] });
+    if (lane.lane !== "done" && !seen.has(lane.lane) && person !== "unassigned") {
+      handed.push(...inLane.filter((t) => t.assignee !== owner && (t.handedOffBy ?? []).includes(owner)));
+    }
   }
+  if (handed.length > 0 && !groups.some((g) => g.lane === HANDED_OFF)) groups.push({ lane: HANDED_OFF, tickets: handed });
   return groups;
 }
+
+/** The person view's Handed off group heading (ux-spec §5.3): not a board lane, so no legend entry, colour or limit. */
+export const HANDED_OFF: LaneInfo = {
+  lane: "handed-off",
+  label: "Handed off",
+  defaultLabel: "Handed off",
+  kind: "handed-off",
+  custom: false,
+  hue: 0,
+  limitDays: 0,
+  columns: [],
+};
 
 /** Selected speaker's rows (personGroupsOf). */
 export const personGroups: ReadonlySignal<TicketGroup[]> = computed(() => {
@@ -91,7 +111,7 @@ export function buildBoardLanes(view: StandupView): BoardLane[] {
   const unassignedTickets = ticketsOf("unassigned");
   if (unassignedTickets.length > 0) {
     lanes.push({
-      speaker: unassigned ?? { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: false, active: unassignedTickets.length, done: 0, lanes: [], shown: unassignedTickets.length },
+      speaker: unassigned ?? { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: false, active: unassignedTickets.length, done: 0, lanes: [], shown: unassignedTickets.length, handedOff: 0 },
       tickets: unassignedTickets,
     });
   }

@@ -195,8 +195,20 @@ func (m *materializer) boardIssue(fi FxIssue, idx int, project string, sprintID 
 	}
 
 	var changes []DSChange
-	if fi.Assignee != "" {
-		changes = append(changes, DSChange{At: is.Created, FieldID: "assignee", Field: "assignee", To: fi.Assignee})
+	first := fi.Assignee
+	if len(fi.Handoffs) > 0 {
+		first = fi.Handoffs[0].From
+	}
+	if first != "" {
+		changes = append(changes, DSChange{At: is.Created, FieldID: "assignee", Field: "assignee", To: first})
+	}
+	for i, ho := range fi.Handoffs { // each earlier owner hands on to the next one, the last to Assignee
+		next := fi.Assignee
+		if i+1 < len(fi.Handoffs) {
+			next = fi.Handoffs[i+1].From
+		}
+		at := m.at(ho.Day, 10).Add(30 * time.Minute)
+		changes = append(changes, DSChange{At: at, FieldID: "assignee", Field: "assignee", From: ho.From, To: next})
 	}
 	for i := 1; i < len(h); i++ {
 		changes = append(changes, DSChange{

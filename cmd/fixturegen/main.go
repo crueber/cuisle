@@ -20,7 +20,8 @@ import (
 // Convert maps the sample shape (standups[].{key,name,board,people[],tickets[{k,a,s,ty,t,days,bl,blD,ev[28],cm[28],
 // hist[{s,d}]}], backlog[]}) to a Fixture: one project + one board (scrum unless the sample says Kanban) per standup,
 // columns To Do / In Progress / Code Review / QA / Done, ev 1|2 → that many commits on day i−27, ev 3 → one PR (title = the summary, branch = branchFor; later ones "(part N)" and "-N"),
-// cm true → one comment, bl/blD → flaggedDays [[-(blD−1), 0]], backlog in array order. Deterministic.
+// cm true → one comment, bl/blD → flaggedDays [[-(blD−1), 0]], ho [{f,d}] → handoffs (u-<f>, day d), backlog in array
+// order. Deterministic.
 func Convert(sample []byte) (*jiratest.Fixture, error) {
 	var doc sampleDoc
 	if err := json.Unmarshal(sample, &doc); err != nil {
@@ -115,6 +116,11 @@ type sampleTicket struct {
 		S string `json:"s"`
 		D int    `json:"d"`
 	} `json:"hist"`
+	// Ho are earlier owners, oldest first: person f handed the ticket on on day d (0 = today, negative = days ago).
+	Ho []struct {
+		F string `json:"f"`
+		D int    `json:"d"`
+	} `json:"ho"`
 }
 
 // convertTicket applies the per-ticket rules. Day index i of ev/cm is day i−27 (day 0 = today).
@@ -133,6 +139,9 @@ func convertTicket(tk sampleTicket, boardID int, scrum bool, nextPR *int) (jirat
 	}
 	if tk.A != nil {
 		is.Assignee = "u-" + *tk.A
+	}
+	for _, h := range tk.Ho {
+		is.Handoffs = append(is.Handoffs, jiratest.FxHandoff{From: "u-" + h.F, Day: h.D})
 	}
 	if tk.Bl {
 		is.FlaggedDays = append(is.FlaggedDays, [2]int{-(max(tk.BlD, 1) - 1), 0})

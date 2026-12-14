@@ -166,7 +166,7 @@ export function createMockApi(given?: MockOptions): MockApi {
   const addRef = (issueId: number | undefined, key: string | undefined, summary: string, type: string, statusName: string, lane: string): void => {
     if (!issueId || !key || refRows.has(issueId) || [...views.values()].some((v) => v.tickets.some((x) => x.id === issueId))) return;
     refRows.set(issueId, {
-      id: issueId, sourceId: "", key, summary, url: `${connection.baseUrl}/browse/${key}`, type, assignee: "", assigneeName: "", assigneeInitials: "", lane, statusName,
+      id: issueId, sourceId: "", key, summary, url: `${connection.baseUrl}/browse/${key}`, type, assignee: "", assigneeName: "", assigneeInitials: "", handedOffBy: [], lane, statusName,
       daysInLane: 0, overLimit: false, blocked: false, doneAt: 0, pulse: { segs: [], marks: [], blocked: [], label: "" },
     });
   };
@@ -272,6 +272,7 @@ export function createMockApi(given?: MockOptions): MockApi {
       warnings: [],
       previewKey: "",
       lastSyncedAt: 0,
+      shuffledAt: 0,
     };
   }
 
@@ -476,7 +477,7 @@ export function createMockApi(given?: MockOptions): MockApi {
     const id = nextFetchedId++;
     refRows.set(id, {
       id, sourceId: String(id), key, summary: `${key} fetched from Jira`, url: `${connection.baseUrl}/browse/${key}`, type: "task",
-      assignee: "", assigneeName: "", assigneeInitials: "", lane: "todo", statusName: lanesMock.BUILTIN_LABEL.todo!, daysInLane: 1, overLimit: false, blocked: false, doneAt: 0,
+      assignee: "", assigneeName: "", assigneeInitials: "", handedOffBy: [], lane: "todo", statusName: lanesMock.BUILTIN_LABEL.todo!, daysInLane: 1, overLimit: false, blocked: false, doneAt: 0,
       pulse: { segs: [], marks: [], blocked: [], label: "" },
     });
     return findTicket(standupId, id);
@@ -682,7 +683,12 @@ export function createMockApi(given?: MockOptions): MockApi {
           }
           if (patch.rowsMode != null) cfg.rowsMode = patch.rowsMode;
           if (patch.unassignedPosition != null) cfg.unassignedPosition = patch.unassignedPosition;
-          if (patch.reshuffleDaily != null) cfg.reshuffleDaily = patch.reshuffleDaily;
+          if (patch.reshuffleDaily != null && patch.reshuffleDaily !== cfg.reshuffleDaily) {
+            cfg.reshuffleDaily = patch.reshuffleDaily;
+            // the Go view records the first view of the new mode's order as its shuffle time (ux-spec §2.2)
+            const v = views.get(cfg.id);
+            if (v) v.shuffledAt = cfg.reshuffleDaily ? Date.now() : 0;
+          }
           if (patch.pulseDays != null) cfg.pulseDays = patch.pulseDays;
           if (patch.showCommits != null) cfg.showCommits = patch.showCommits;
           if (patch.showPRs != null) cfg.showPRs = patch.showPRs;
@@ -845,7 +851,11 @@ export function createMockApi(given?: MockOptions): MockApi {
           let list: T.SpeakerConfig[];
           if (mode === "az") list = [...cfg.speakers].sort((a, b) => a.name.localeCompare(b.name));
           else if (mode === "active") list = [...cfg.speakers].sort((a, b) => b.active - a.active || a.name.localeCompare(b.name));
-          else if (mode === "shuffle") list = seededOrder(cfg.speakers, id);
+          else if (mode === "shuffle") {
+            list = seededOrder(cfg.speakers, id);
+            const v = views.get(cfg.id);
+            if (v && cfg.reshuffleDaily) v.shuffledAt = Date.now();
+          } 
           else throw invalid("Unknown sort mode.", "mode");
           list.forEach((s, i) => (s.position = i));
           cfg.speakers = list;

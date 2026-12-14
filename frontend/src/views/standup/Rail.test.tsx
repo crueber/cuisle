@@ -34,7 +34,7 @@ const sp = (id: string, name: string, initials: string, active: number, over: Pa
   active,
   done: 0,
   lanes: [],
-  shown: active,
+  shown: active, handedOff: 0,
   ...over,
 });
 
@@ -42,7 +42,7 @@ const PRIYA = sp("p1", "Iris Calloway", "IC", 14);
 const MARCUS = sp("p2", "Silas Marchetti", "SM", 4);
 const JONAH = sp("p3", "Noor Abadi", "NA", 5);
 const EXCLUDED = sp("p4", "Otto Diaz", "OD", 2, { included: false });
-const UNASSIGNED: SpeakerView = { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: true, active: 4, done: 0, lanes: [], shown: 4 };
+const UNASSIGNED: SpeakerView = { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: true, active: 4, done: 0, lanes: [], shown: 4, handedOff: 0 };
 
 function renderRail(over: Partial<RailProps> = {}) {
   const onSelect = vi.fn();
@@ -97,7 +97,7 @@ describe("Rail (full)", () => {
   });
 
   it("counts every active row the person view shows (own tickets plus lanes seen in full), in both rail modes", () => {
-    const tester = sp("p9", "Dana Whitaker", "DW", 2, { lanes: ["qa"], shown: 7 });
+    const tester = sp("p9", "Dana Whitaker", "DW", 2, { lanes: ["qa"], shown: 7, handedOff: 0 });
     const { unmount } = renderRail({ speakers: [tester] });
     expect(railButtons()[1]!.textContent).toBe("Dana 7");
     unmount();
@@ -166,6 +166,27 @@ describe("Rail (full)", () => {
     const { container } = renderRail({ selected: "p1" });
     expect(railButtons().length).toBeGreaterThan(1); // anchor
     expect((await axe.run(container, AXE)).violations.map((v) => v.id)).toEqual([]);
+  });
+});
+
+// The last shuffle time under Speaking order (ux-spec §2.2): only in the full rail, only when there is one.
+describe("Rail last shuffle time", () => {
+  const MS = new Date(2026, 11, 14, 14, 11).getTime();
+  it("shows 'Dec 14th, 02:11p' right after the Speaking order caps, named 'Last shuffled' for tooltips and screen readers", () => {
+    const { container } = renderRail({ shuffledAt: MS });
+    const line = container.querySelector(".sf-rail__shuffled")!;
+    expect(line.textContent).toBe("Last shuffled Dec 14th, 02:11p");
+    expect(line.querySelector(".sr-only")!.textContent).toBe("Last shuffled ");
+    expect(line.getAttribute("title")).toBe("Last shuffled Dec 14th, 02:11p");
+    expect(line.previousElementSibling?.textContent).toBe("Speaking order");
+  });
+  it("shows nothing without a shuffle time (Reshuffle daily off)", () => {
+    const { container } = renderRail({ shuffledAt: 0 });
+    expect(container.querySelector(".sf-rail__shuffled")).toBeNull();
+  });
+  it("shows nothing in the compact rail", () => {
+    const { container } = renderRail({ mode: "compact", shuffledAt: MS });
+    expect(container.querySelector(".sf-rail__shuffled")).toBeNull();
   });
 });
 

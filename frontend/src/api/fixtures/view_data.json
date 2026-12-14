@@ -255,7 +255,8 @@
       "active": 4,
       "done": 2,
       "lanes": [],
-      "shown": 4
+      "shown": 4,
+      "handedOff": 0
     },
     {
       "id": "arjun",
@@ -267,7 +268,8 @@
       "active": 3,
       "done": 1,
       "lanes": [],
-      "shown": 3
+      "shown": 3,
+      "handedOff": 0
     },
     {
       "id": "clara",
@@ -279,7 +281,8 @@
       "active": 3,
       "done": 1,
       "lanes": [],
-      "shown": 3
+      "shown": 3,
+      "handedOff": 0
     },
     {
       "id": "mateo",
@@ -291,7 +294,8 @@
       "active": 3,
       "done": 1,
       "lanes": [],
-      "shown": 3
+      "shown": 3,
+      "handedOff": 0
     },
     {
       "id": "unassigned",
@@ -303,9 +307,11 @@
       "active": 1,
       "done": 0,
       "lanes": [],
-      "shown": 1
+      "shown": 1,
+      "handedOff": 0
     }
   ],
+  "shuffledAt": 0,
   "tickets": [
     {
       "id": 301,
@@ -317,6 +323,7 @@
       "assignee": "elsa",
       "assigneeName": "Elsa Bergman",
       "assigneeInitials": "EB",
+      "handedOffBy": [],
       "lane": "review",
       "statusName": "Review",
       "daysInLane": 1,
@@ -429,6 +436,7 @@
       "assignee": "elsa",
       "assigneeName": "Elsa Bergman",
       "assigneeInitials": "EB",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 2,
@@ -524,6 +532,7 @@
       "assignee": "elsa",
       "assigneeName": "Elsa Bergman",
       "assigneeInitials": "EB",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 3,
@@ -595,6 +604,7 @@
       "assignee": "elsa",
       "assigneeName": "Elsa Bergman",
       "assigneeInitials": "EB",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 9,
@@ -624,6 +634,7 @@
       "assignee": "elsa",
       "assigneeName": "Elsa Bergman",
       "assigneeInitials": "EB",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 2,
@@ -728,6 +739,7 @@
       "assignee": "elsa",
       "assigneeName": "Elsa Bergman",
       "assigneeInitials": "EB",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 3,
@@ -802,6 +814,7 @@
       "assignee": "arjun",
       "assigneeName": "Arjun Bose",
       "assigneeInitials": "AB",
+      "handedOffBy": [],
       "lane": "qa",
       "statusName": "QA",
       "daysInLane": 2,
@@ -883,6 +896,7 @@
       "assignee": "arjun",
       "assigneeName": "Arjun Bose",
       "assigneeInitials": "AB",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 9,
@@ -954,6 +968,7 @@
       "assignee": "arjun",
       "assigneeName": "Arjun Bose",
       "assigneeInitials": "AB",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 1,
@@ -983,6 +998,7 @@
       "assignee": "arjun",
       "assigneeName": "Arjun Bose",
       "assigneeInitials": "AB",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 2,
@@ -1087,6 +1103,7 @@
       "assignee": "clara",
       "assigneeName": "Clara Voss",
       "assigneeInitials": "CV",
+      "handedOffBy": [],
       "lane": "review",
       "statusName": "Review",
       "daysInLane": 1,
@@ -1157,6 +1174,7 @@
       "assignee": "clara",
       "assigneeName": "Clara Voss",
       "assigneeInitials": "CV",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 4,
@@ -1264,6 +1282,7 @@
       "assignee": "clara",
       "assigneeName": "Clara Voss",
       "assigneeInitials": "CV",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 4,
@@ -1365,6 +1384,7 @@
       "assignee": "clara",
       "assigneeName": "Clara Voss",
       "assigneeInitials": "CV",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 5,
@@ -1457,6 +1477,7 @@
       "assignee": "mateo",
       "assigneeName": "Mateo Ruiz",
       "assigneeInitials": "MR",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 5,
@@ -1522,6 +1543,7 @@
       "assignee": "mateo",
       "assigneeName": "Mateo Ruiz",
       "assigneeInitials": "MR",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 3,
@@ -1551,6 +1573,7 @@
       "assignee": "mateo",
       "assigneeName": "Mateo Ruiz",
       "assigneeInitials": "MR",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 8,
@@ -1580,6 +1603,7 @@
       "assignee": "mateo",
       "assigneeName": "Mateo Ruiz",
       "assigneeInitials": "MR",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 1,
@@ -1672,6 +1696,7 @@
       "assignee": "",
       "assigneeName": "",
       "assigneeInitials": "",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 1,

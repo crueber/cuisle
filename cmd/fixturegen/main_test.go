@@ -711,3 +711,23 @@ func TestMain_MissingInputFailsWithoutWritingOutput(t *testing.T) {
 		t.Errorf("output file written despite the failure")
 	}
 }
+
+// ho [{f, d}] → handoffs: earlier owners with the day they handed the ticket on (the person view's Handed off group).
+func TestConvert_HandoffsFromHo(t *testing.T) {
+	defer guard(t)
+	fx := convertSample(t)
+	want := map[string][]jiratest.FxHandoff{
+		"MOB-1622": {{From: "u-noor", Day: -2}},
+		"MOB-1509": {{From: "u-noor", Day: -8}},
+		"MOB-1566": {{From: "u-amara", Day: -7}},
+		"MOB-1647": {{From: "u-wren", Day: -5}},
+	}
+	for key, w := range want {
+		if is := issueByKey(fx, key); is == nil || !reflect.DeepEqual(is.Handoffs, w) {
+			t.Errorf("%s handoffs = %+v, want %+v", key, is, w)
+		}
+	}
+	if is := issueByKey(fx, "MOB-1390"); is == nil || len(is.Handoffs) != 0 {
+		t.Errorf("MOB-1390 handoffs = %+v, want none", is)
+	}
+}

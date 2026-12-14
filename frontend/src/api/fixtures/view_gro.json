@@ -262,7 +262,8 @@
       "active": 4,
       "done": 1,
       "lanes": [],
-      "shown": 4
+      "shown": 4,
+      "handedOff": 0
     },
     {
       "id": "luca",
@@ -274,7 +275,8 @@
       "active": 3,
       "done": 1,
       "lanes": [],
-      "shown": 3
+      "shown": 3,
+      "handedOff": 0
     },
     {
       "id": "yuki",
@@ -286,7 +288,8 @@
       "active": 3,
       "done": 1,
       "lanes": [],
-      "shown": 3
+      "shown": 3,
+      "handedOff": 0
     },
     {
       "id": "diego",
@@ -298,7 +301,8 @@
       "active": 2,
       "done": 1,
       "lanes": [],
-      "shown": 2
+      "shown": 2,
+      "handedOff": 0
     },
     {
       "id": "unassigned",
@@ -310,9 +314,11 @@
       "active": 1,
       "done": 0,
       "lanes": [],
-      "shown": 1
+      "shown": 1,
+      "handedOff": 0
     }
   ],
+  "shuffledAt": 0,
   "tickets": [
     {
       "id": 401,
@@ -324,6 +330,7 @@
       "assignee": "bea",
       "assigneeName": "Bea Thornton",
       "assigneeInitials": "BT",
+      "handedOffBy": [],
       "lane": "review",
       "statusName": "Review",
       "daysInLane": 1,
@@ -400,6 +407,7 @@
       "assignee": "bea",
       "assigneeName": "Bea Thornton",
       "assigneeInitials": "BT",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 2,
@@ -471,6 +479,7 @@
       "assignee": "bea",
       "assigneeName": "Bea Thornton",
       "assigneeInitials": "BT",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 2,
@@ -542,6 +551,7 @@
       "assignee": "bea",
       "assigneeName": "Bea Thornton",
       "assigneeInitials": "BT",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 8,
@@ -578,6 +588,7 @@
       "assignee": "bea",
       "assigneeName": "Bea Thornton",
       "assigneeInitials": "BT",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 6,
@@ -670,6 +681,7 @@
       "assignee": "luca",
       "assigneeName": "Luca Ferri",
       "assigneeInitials": "LF",
+      "handedOffBy": [],
       "lane": "qa",
       "statusName": "QA",
       "daysInLane": 1,
@@ -793,6 +805,7 @@
       "assignee": "luca",
       "assigneeName": "Luca Ferri",
       "assigneeInitials": "LF",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 2,
@@ -846,6 +859,7 @@
       "assignee": "luca",
       "assigneeName": "Luca Ferri",
       "assigneeInitials": "LF",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 3,
@@ -875,6 +889,7 @@
       "assignee": "luca",
       "assigneeName": "Luca Ferri",
       "assigneeInitials": "LF",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 6,
@@ -967,6 +982,7 @@
       "assignee": "yuki",
       "assigneeName": "Yuki Tanaka",
       "assigneeInitials": "YT",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 8,
@@ -1014,6 +1030,7 @@
       "assignee": "yuki",
       "assigneeName": "Yuki Tanaka",
       "assigneeInitials": "YT",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 4,
@@ -1121,6 +1138,7 @@
       "assignee": "yuki",
       "assigneeName": "Yuki Tanaka",
       "assigneeInitials": "YT",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 3,
@@ -1150,6 +1168,7 @@
       "assignee": "yuki",
       "assigneeName": "Yuki Tanaka",
       "assigneeInitials": "YT",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 5,
@@ -1248,6 +1267,7 @@
       "assignee": "diego",
       "assigneeName": "Diego Alvarez",
       "assigneeInitials": "DA",
+      "handedOffBy": [],
       "lane": "review",
       "statusName": "Review",
       "daysInLane": 5,
@@ -1306,6 +1326,7 @@
       "assignee": "diego",
       "assigneeName": "Diego Alvarez",
       "assigneeInitials": "DA",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 4,
@@ -1401,6 +1422,7 @@
       "assignee": "diego",
       "assigneeName": "Diego Alvarez",
       "assigneeInitials": "DA",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 4,
@@ -1493,6 +1515,7 @@
       "assignee": "",
       "assigneeName": "",
       "assigneeInitials": "",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 3,

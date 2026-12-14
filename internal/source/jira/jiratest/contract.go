@@ -92,6 +92,15 @@ type FxIssue struct {
 	Commits     []int       `json:"commits"`     // one entry per commit, value = day
 	PRs         []FxPR      `json:"prs"`
 	Comments    []int       `json:"comments"` // one entry per comment, value = day
+	// Handoffs are earlier owners, oldest first: each held the ticket until Day (10:30 local), then it passed to the next
+	// one, the last to Assignee. The first of them had it from creation. Empty for most tickets.
+	Handoffs []FxHandoff `json:"handoffs,omitempty"`
+}
+
+// FxHandoff is one earlier owner of a ticket and the day they handed it on (fixturegen: the sample's ho).
+type FxHandoff struct {
+	From string `json:"from"` // account id
+	Day  int    `json:"day"`
 }
 
 type FxHistory struct {

@@ -81,18 +81,18 @@ vi.mock("./BoardView", async () => {
 const L = (lane: string, label: string): LaneInfo => ({ lane, label, defaultLabel: "", kind: lane === "done" ? "done" : "working", custom: false, hue: 0, limitDays: 0, columns: [label] });
 const LANES = [L("qa", "QA"), L("review", "In Review"), L("prog", "In Progress"), L("todo", "To Do"), L("done", "Done")];
 const sp = (id: string, name: string, initials: string, active: number, over: Partial<SpeakerView> = {}): SpeakerView => ({
-  id, name, first: name.split(" ")[0]!, initials, unassigned: false, included: true, active, done: 0, lanes: [], shown: active, ...over,
+  id, name, first: name.split(" ")[0]!, initials, unassigned: false, included: true, active, done: 0, lanes: [], shown: active, handedOff: 0, ...over,
 });
 const PRIYA = sp("p1", "Iris Calloway", "IC", 5);
 const MARCUS = sp("p2", "Silas Marchetti", "SM", 1);
 const ELENA = sp("p4", "Otto Diaz", "OD", 1, { included: false });
-const UNASSIGNED: SpeakerView = { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: true, active: 1, done: 0, lanes: [], shown: 1 };
+const UNASSIGNED: SpeakerView = { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: true, active: 1, done: 0, lanes: [], shown: 1, handedOff: 0 };
 
 let n = 0;
 const tk = (lane: string, assignee: string): TicketView => {
   n += 1;
   return {
-    id: n, sourceId: String(n), key: `MOB-${n}`, summary: `Summary ${n}`, url: "", type: "story", assignee, assigneeName: "", assigneeInitials: "", lane, statusName: lane, daysInLane: 2,
+    id: n, sourceId: String(n), key: `MOB-${n}`, summary: `Summary ${n}`, url: "", type: "story", assignee, assigneeName: "", assigneeInitials: "", handedOffBy: [], lane, statusName: lane, daysInLane: 2,
     overLimit: false, blocked: false, doneAt: lane === "done" ? 1 : 0, pulse: { segs: [], marks: [], blocked: [], label: `pulse ${n}` },
   };
 };
@@ -110,7 +110,7 @@ function makeView(): StandupView {
     counts: { active: 8, unassigned: 1, done: 1, backlog: 0 },
     options: { rowsMode: "fit", showCommits: true, showPRs: true, showComments: true, shadeWeekends: true, doneWindow: "sprint", doneLabel: "this sprint", devActivity: "ok" },
     sync: { standupId: 1, runId: 0, state: "idle", mode: "", phase: "", done: 0, total: 0, lastSuccessAt: 0, lastAttemptAt: 0, lastStatus: "", warnings: [], errorCode: "", errorMessage: "", needsSync: false },
-    warnings: [], previewKey: "", lastSyncedAt: 0,
+    warnings: [], previewKey: "", lastSyncedAt: 0, shuffledAt: 0,
   };
 }
 

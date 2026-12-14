@@ -31,6 +31,11 @@ function shownActive(tickets: T.TicketView[], accountId: string, lanes: string[]
   return tickets.filter((t) => t.lane !== "done" && (t.assignee === accountId || lanes.includes(t.lane))).length;
 }
 
+/** The Go handedOffCount (ux-spec §5.3): active tickets the person handed on, less those a lane they see in full shows. */
+function handedOffCount(tickets: T.TicketView[], accountId: string, lanes: string[]): number {
+  return tickets.filter((t) => t.lane !== "done" && !lanes.includes(t.lane) && (t.handedOffBy ?? []).includes(accountId)).length;
+}
+
 /** Included speakers in config order, then excluded ones; the Unassigned entry is placed by unassignedPosition. */
 export function speakersFor(view: T.StandupView, cfg: T.StandupConfig): T.SpeakerView[] {
   const prior = new Map(view.speakers.map((s): [string, T.SpeakerView] => [s.id, s]));
@@ -49,6 +54,7 @@ export function speakersFor(view: T.StandupView, cfg: T.StandupConfig): T.Speake
         done: p?.done ?? 0,
         lanes: [...(s.lanes ?? [])],
         shown: shownActive(view.tickets, s.accountId, s.lanes ?? []),
+        handedOff: handedOffCount(view.tickets, s.accountId, s.lanes ?? []),
       };
     });
   const included = people.filter((s) => s.included);

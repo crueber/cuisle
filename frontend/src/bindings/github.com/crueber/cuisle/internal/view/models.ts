@@ -653,6 +653,12 @@ export interface SpeakerView {
      * The rail and the person title show it (ux-spec §2.2, §5.1); exports and the palette keep Active.
      */
     "shown": number;
+
+    /**
+     * HandedOff counts their Handed off group (ux-spec §5.3): active tickets they held and passed on, less any a lane
+     * in Lanes already shows. Not part of Active or Shown. 0 for Unassigned.
+     */
+    "handedOff": number;
 }
 
 export interface SprintInfo {
@@ -772,6 +778,12 @@ export interface StandupView {
      * effective speaking order, then excluded-with-tickets
      */
     "speakers": SpeakerView[] | null;
+
+    /**
+     * ShuffledAt is when the speaking order was last shuffled (unix ms): the Shuffle button, or the first view of a new
+     * day's order. 0 with Reshuffle daily off or before the first shuffle. The rail shows it under Speaking order.
+     */
+    "shuffledAt": number;
 
     /**
      * active + done-in-window, board rank order
@@ -1051,6 +1063,13 @@ export interface TicketView {
      */
     "assigneeName": string;
     "assigneeInitials": string;
+
+    /**
+     * HandedOffBy are the people who held this active ticket and handed it on (account ids, in the order they first
+     * held it; never the current assignee). Empty for done tickets. The person view lists the
+     * ticket in each one's Handed off group (ux-spec §5.3).
+     */
+    "handedOffBy": string[] | null;
 
     /**
      * todo|prog|review|qa|done

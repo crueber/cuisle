@@ -6,6 +6,7 @@ package settings
 import (
 	"reflect"
 	"testing"
+	"time"
 )
 
 func TestSetSpeakingOrder_ReshuffleOff_RewritesPositionsAroundExcludedSpeakers(t *testing.T) {
@@ -117,5 +118,37 @@ func TestSpeakingOrder_ClearedByShuffleAndByTurningReshuffleOff(t *testing.T) {
 	}
 	if order() {
 		t.Error("turning Reshuffle daily off kept the dragged day order")
+	}
+}
+
+// MarkShuffleShown (ux-spec §2.2, migration 0013): records the first view of a new day's order, once per day, only
+// with Reshuffle daily on, without bumping rev.
+func TestMarkShuffleShown(t *testing.T) {
+	e := newW17(t)
+	id := e.speakerSetup()
+	now := e.clk.Now()
+	day := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	rev := e.rev(id)
+
+	if at, err := e.s.MarkShuffleShown(e.ctx, id, day, now); err != nil || at != 0 {
+		t.Fatalf("Reshuffle daily off: MarkShuffleShown = %d, %v; want 0, nil", at, err)
+	}
+	if !e.isNull(`SELECT shuffled_at FROM standup_settings WHERE standup_id = ?`, id) {
+		t.Error("shuffled_at written with Reshuffle daily off")
+	}
+
+	e.exec(`UPDATE standup_settings SET reshuffle_daily = 1, shuffled_at = ? WHERE standup_id = ?`, day.Add(-time.Hour).UnixMilli(), id)
+	if at, err := e.s.MarkShuffleShown(e.ctx, id, day, now); err != nil || at != now.UnixMilli() {
+		t.Fatalf("yesterday's shuffle: MarkShuffleShown = %d, %v; want now %d", at, err, now.UnixMilli())
+	}
+	later := now.Add(time.Hour)
+	if at, err := e.s.MarkShuffleShown(e.ctx, id, day, later); err != nil || at != now.UnixMilli() {
+		t.Errorf("again the same day: MarkShuffleShown = %d, %v; want the first %d", at, err, now.UnixMilli())
+	}
+	if got := e.rev(id); got != rev {
+		t.Errorf("rev = %d, want %d (the shuffle time is not configuration)", got, rev)
+	}
+	if _, err := e.s.MarkShuffleShown(e.ctx, 999, day, now); err == nil {
+		t.Error("an unknown standup: want an error")
 	}
 }

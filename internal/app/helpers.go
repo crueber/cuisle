@@ -305,6 +305,7 @@ func (d *Deps) buildViewCore(ctx context.Context, id int64) (view.StandupView, s
 	if err != nil {
 		return view.StandupView{}, st, err
 	}
+	d.markShuffleShown(ctx, id, &snap.Config, asOf)
 	return view.Build(snap, asOf), st, nil
 }
 
@@ -438,4 +439,21 @@ func (d *Deps) saveSourceMeta(ctx context.Context, row cache.ConnRow, meta map[s
 	}); err != nil {
 		d.log().Warn("could not save the source meta", "err", err)
 	}
+}
+
+// markShuffleShown records the first view of a new day's shuffled order as its shuffle time (ux-spec §2.2): with
+// Reshuffle daily on and no shuffle yet today, it writes asOf and puts the stored time in cfg. A failed write only logs;
+// the view still shows (without a time).
+func (d *Deps) markShuffleShown(ctx context.Context, id int64, cfg *model.EffectiveConfig, asOf time.Time) {
+	y, m, day := asOf.Date()
+	dayStart := time.Date(y, m, day, 0, 0, 0, 0, asOf.Location())
+	if !cfg.ReshuffleDaily || cfg.ShuffledAt >= dayStart.UnixMilli() {
+		return
+	}
+	at, err := d.Settings.MarkShuffleShown(ctx, id, dayStart, asOf)
+	if err != nil {
+		d.log().Warn("shuffle time not recorded", "standup", id, "err", err)
+		return
+	}
+	cfg.ShuffledAt = at
 }

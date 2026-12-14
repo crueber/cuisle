@@ -56,12 +56,12 @@ function callsOtherThan(fake: Fake, allowed: string[] = []): string[] {
 
 // ── builders ────────────────────────────────────────────────────────────────────────────────────
 function sp(id: string, over: Partial<SpeakerView> = {}): SpeakerView {
-  return { id, name: id.toUpperCase(), first: id, initials: id.slice(0, 2).toUpperCase(), unassigned: id === "unassigned", included: true, active: 0, done: 0, lanes: [], shown: 0, ...over };
+  return { id, name: id.toUpperCase(), first: id, initials: id.slice(0, 2).toUpperCase(), unassigned: id === "unassigned", included: true, active: 0, done: 0, lanes: [], shown: 0, handedOff: 0, ...over };
 }
 let nextTicketId = 1;
 function tk(key: string, assignee: string, lane: string, over: Partial<TicketView> = {}): TicketView {
   return {
-    id: nextTicketId++, sourceId: key, key, summary: `Summary ${key}`, url: "", type: "story", assignee, assigneeName: "", assigneeInitials: "", lane, statusName: lane,
+    id: nextTicketId++, sourceId: key, key, summary: `Summary ${key}`, url: "", type: "story", assignee, assigneeName: "", assigneeInitials: "", handedOffBy: [], lane, statusName: lane,
     daysInLane: 1, overLimit: false, blocked: false, doneAt: 0, pulse: { segs: [], marks: [], blocked: [], label: "" }, ...over,
   };
 }
@@ -227,6 +227,57 @@ describe("personGroupsOf with lanes seen in full", () => {
   it("feeds_personGroups_for_the_selected_person", () => {
     seed({ views: [mkView(1, [sp("iris", { lanes: ["qa"] })], tickets)], route: { view: "standup", standupId: 1, person: "iris" } });
     expect(T.S.personGroups.value[0]!.tickets.map((t) => t.key)).toEqual(["Q-2", "Q-1", "Q-3"]);
+  });
+});
+
+// Handed off (ux-spec §5.3): active tickets the person handed on (TicketView.handedOffBy), after the working lanes and
+// before Done, in walk order then board rank; never done tickets, never twice, never for Unassigned.
+describe("personGroupsOf with a Handed off group", () => {
+  const tickets = () => [
+    tk("Q-1", "amara", "qa", { handedOffBy: ["iris"] }),
+    tk("P-1", "iris", "prog"),
+    tk("T-1", "", "todo", { handedOffBy: ["iris"] }),
+    tk("R-1", "amara", "review", { handedOffBy: ["iris", "amara"] }),
+    tk("Q-2", "amara", "qa"),
+    tk("D-1", "amara", "done", { handedOffBy: ["iris"] }),
+    tk("D-2", "iris", "done"),
+  ];
+
+  it("lists_handed_off_tickets_after_the_working_lanes_and_before_done_in_walk_order", () => {
+    const v = mkView(1, [sp("iris"), sp("amara")], tickets());
+    expect(T.S.personGroupsOf(v, "iris").map((g) => [g.lane.lane, g.tickets.map((t) => t.key)])).toEqual([
+      ["prog", ["P-1"]],
+      ["handed-off", ["Q-1", "R-1", "T-1"]],
+      ["done", ["D-2"]],
+    ]);
+  });
+
+  it("labels_the_group_Handed_off", () => {
+    const v = mkView(1, [sp("iris")], tickets());
+    expect(T.S.personGroupsOf(v, "iris").find((g) => g.lane.lane === "handed-off")!.lane.label).toBe("Handed off");
+  });
+
+  it("goes_last_when_the_person_has_no_done_tickets", () => {
+    const v = mkView(1, [sp("iris")], tickets().filter((t) => t.key !== "D-2"));
+    expect(T.S.personGroupsOf(v, "iris").map((g) => g.lane.lane)).toEqual(["prog", "handed-off"]);
+  });
+
+  it("skips_tickets_a_lane_the_person_sees_in_full_already_lists", () => {
+    const v = mkView(1, [sp("iris", { lanes: ["qa"] })], tickets());
+    const groups = T.S.personGroupsOf(v, "iris");
+    expect(groups.find((g) => g.lane.lane === "qa")!.tickets.map((t) => t.key)).toEqual(["Q-1", "Q-2"]);
+    expect(groups.find((g) => g.lane.lane === "handed-off")!.tickets.map((t) => t.key)).toEqual(["R-1", "T-1"]);
+  });
+
+  it("never_lists_a_ticket_the_person_holds_now", () => {
+    const v = mkView(1, [sp("amara")], tickets());
+    expect(T.S.personGroupsOf(v, "amara").some((g) => g.lane.lane === "handed-off")).toBe(false);
+  });
+
+  it("has_no_group_for_unassigned_or_someone_who_handed_nothing_on", () => {
+    const v = mkView(1, [sp("iris"), sp("jonas"), sp("unassigned")], tickets());
+    expect(T.S.personGroupsOf(v, "unassigned").map((g) => g.lane.lane)).toEqual(["todo"]);
+    expect(T.S.personGroupsOf(v, "jonas")).toEqual([]);
   });
 });
 

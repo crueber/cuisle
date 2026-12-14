@@ -434,7 +434,7 @@ func TestBuild_Tickets_FieldsPerTicket(t *testing.T) {
 			want := TicketView{
 				ID: w.id, SourceID: w.sourceID, Key: w.key, Summary: "Summary of " + w.key, URL: urlPrefix + w.key,
 				Type: w.typ, Assignee: w.assignee, AssigneeName: fixtureNames[w.assignee], Lane: w.lane, StatusName: w.statusName,
-				DaysInLane: w.days, OverLimit: w.over, Blocked: w.blocked, DoneAt: w.doneAt,
+				DaysInLane: w.days, OverLimit: w.over, Blocked: w.blocked, DoneAt: w.doneAt, HandedOffBy: []string{},
 			}
 			if w.assignee != "" {
 				want.AssigneeInitials = Initials(fixtureNames[w.assignee])
@@ -1499,5 +1499,64 @@ func BenchmarkStandupView(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		sinkView = Build(snap, mainAsOf)
+	}
+}
+
+// The Handed off group (ux-spec §5.3): a1 handed MOB-2 (review, now a2) and MOB-3 (qa, now unassigned) on, and
+// done MOB-5 too. Active tickets name a1 in HandedOffBy and count toward a1's HandedOff; done ones never do,
+// and a lane a1 sees in full already shows its tickets, so those leave the count. Active and Shown don't change.
+func TestBuild_HandedOff(t *testing.T) {
+	handOff := func(w *world, sid, to string) {
+		h := w.snap.History[sid]
+		h.AssigneeChanges = append(h.AssigneeChanges, model.AssigneeChange{ID: "ho-" + sid, At: mainAsOf.Add(-48 * time.Hour), From: "a1", To: to})
+		w.snap.History[sid] = h
+	}
+	speaker := func(v StandupView, id string) SpeakerView {
+		for _, s := range v.Speakers {
+			if s.ID == id {
+				return s
+			}
+		}
+		t.Fatalf("no speaker %s", id)
+		return SpeakerView{}
+	}
+
+	w := mainWorld()
+	handOff(w, "102", "a2")
+	handOff(w, "103", "")
+	handOff(w, "105", "a2")
+	v := build(t, w.snap, mainAsOf)
+	for key, want := range map[string][]string{"MOB-2": {"a1"}, "MOB-3": {"a1"}, "MOB-5": {}, "MOB-1": {}} {
+		if got := ticketByKey(t, v, key).HandedOffBy; !reflect.DeepEqual(got, want) {
+			t.Errorf("%s HandedOffBy = %#v, want %#v", key, got, want)
+		}
+	}
+	if s := speaker(v, "a1"); s.HandedOff != 2 || s.Active != 2 || s.Shown != 2 {
+		t.Errorf("a1 = %+v, want HandedOff 2 with Active and Shown 2 (their own)", s)
+	}
+	if s := speaker(v, "unassigned"); s.HandedOff != 0 {
+		t.Errorf("unassigned HandedOff = %d, want 0", s.HandedOff)
+	}
+
+	for i := range w.snap.Config.Speakers {
+		if w.snap.Config.Speakers[i].AccountID == "a1" {
+			w.snap.Config.Speakers[i].Lanes = []string{"review"}
+		}
+	}
+	if s := speaker(build(t, w.snap, mainAsOf), "a1"); s.HandedOff != 1 {
+		t.Errorf("a1 seeing review in full: HandedOff = %d, want 1 (MOB-2 already shows in review)", s.HandedOff)
+	}
+}
+
+// ShuffledAt (ux-spec §2.2): the stored last shuffle shows only with Reshuffle daily on.
+func TestBuild_ShuffledAt_OnlyWithReshuffleDaily(t *testing.T) {
+	w := mainWorld()
+	w.snap.Config.ShuffledAt = 1795400000000
+	if got := build(t, w.snap, mainAsOf).ShuffledAt; got != 0 {
+		t.Errorf("Reshuffle daily off: ShuffledAt = %d, want 0", got)
+	}
+	w.snap.Config.ReshuffleDaily = true
+	if got := build(t, w.snap, mainAsOf).ShuffledAt; got != 1795400000000 {
+		t.Errorf("Reshuffle daily on: ShuffledAt = %d, want the stored time", got)
 	}
 }

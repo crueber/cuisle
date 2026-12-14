@@ -93,6 +93,12 @@ IDs are referenced from the roadmap and tests.
   initials; the title adds "· all of QA" and the counts include them (ux-spec §5.3). Done stays the person's own.
 - **AC:** with Iris set to see QA, her QA group lists her QA tickets, then everyone else's QA tickets (unassigned
   included) with an assignee tag; the rail count and "N active" grow by exactly those rows; nothing scrolls sideways.
+- **Handed off** (2026-12-14): active board tickets the person held and passed on (however long ago) get their own
+  group after the working lanes and before Done, each tagged with who has it now (ux-spec §5.3). The title adds
+  "· 2 handed off"; the rail count, the Whole board and exports don't change.
+- **AC:** in the fake Jira, Noor's view lists MOB-1622 (now Jonas, QA) and MOB-1509 (now Silas, In Review) under
+  "Handed off", tagged, and reads "4 active · 2 handed off · 1 done"; Wren's lists MOB-1647 tagged "··"; Iris has no
+  such group.
 
 ### F4. Whole board
 - Shown when no speaker is selected (rail "Whole board", `B`).

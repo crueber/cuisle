@@ -1050,3 +1050,31 @@ func TestLoadMigrations_EmbeddedSet(t *testing.T) {
 		t.Error("0001 checksum/SQL do not match the embedded file bytes")
 	}
 }
+
+// 0013 adds standup_settings.shuffled_at (the rail's last shuffle time): every existing row starts NULL (not shuffled
+// yet), and no record row changes.
+func TestMigrate_0013_ShuffledAt_ExistingRowsStartUnset(t *testing.T) {
+	defer recoverStub(t)
+	head := embeddedList(t)
+	raw, dir := freshRaw(t)
+	mustMigrate(t, raw, head[:4], dir)
+	seedFile(t, raw, filepath.Join("testdata", "v4.sql"))
+	mustMigrate(t, raw, head[:12], dir)
+	before := rowCounts(t, raw)
+
+	applied, _, err := migrate(t, raw, head[:13], dir, store.Options{})
+	if err != nil || !reflect.DeepEqual(applied, []int{13}) {
+		t.Fatalf("Migrate = %v, %v; want [13], nil", applied, err)
+	}
+	if got := rowCounts(t, raw); !reflect.DeepEqual(got, before) {
+		t.Errorf("row counts changed by 0013:\n got %v\nwant %v", got, before)
+	}
+	if !hasColumn(t, raw, "standup_settings", "shuffled_at") {
+		t.Fatal("standup_settings.shuffled_at missing")
+	}
+	if n := scalarInt(t, raw, "SELECT count(*) FROM standup_settings WHERE shuffled_at IS NULL"); int(n) != before["standup_settings"] {
+		t.Errorf("%d rows unset, want all %d", n, before["standup_settings"])
+	}
+	mustExec(t, raw, `UPDATE standup_settings SET shuffled_at = 1797000000000 WHERE standup_id = 1`)
+	assertIntegrity(t, raw)
+}

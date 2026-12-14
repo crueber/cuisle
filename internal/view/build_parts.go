@@ -97,7 +97,7 @@ func speakerViews(cfg model.EffectiveConfig, slots []pulse.SpeakerSlot, activeBy
 		out = append(out, SpeakerView{
 			ID: sl.ID, Name: name, First: firstWord(name), Initials: Initials(name),
 			Included: sl.Included, Active: activeBy[sl.ID], Done: doneBy[sl.ID],
-			Lanes: lanes, Shown: shownActive(sl.ID, lanes, tickets),
+			Lanes: lanes, Shown: shownActive(sl.ID, lanes, tickets), HandedOff: handedOffCount(sl.ID, lanes, tickets),
 		})
 	}
 	return out
@@ -154,4 +154,17 @@ func firstWord(name string) string {
 		return ""
 	}
 	return f[0]
+}
+
+// handedOffCount counts a person's Handed off group (ux-spec §5.3): active tickets they handed on, except those a
+// lane they see in full already shows.
+func handedOffCount(accountID string, lanes []string, tickets []TicketView) int {
+	n := 0
+	for i := range tickets {
+		t := &tickets[i]
+		if t.Lane != model.LaneDone && !slices.Contains(lanes, t.Lane) && slices.Contains(t.HandedOffBy, accountID) {
+			n++
+		}
+	}
+	return n
 }

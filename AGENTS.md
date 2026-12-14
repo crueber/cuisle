@@ -149,7 +149,7 @@ task lint             # go vet, layercheck, staticcheck (if installed), tsc --no
 task bench            # Go benchmarks (compare with benchstat against bench/baseline.txt)
 task size             # vite build + size-limit
 task e2e              # Playwright perf/a11y/screenshots against vite preview --mode mock
-task e2e:webkit       # the no-sideways-scroll rule and the rail drag in WebKit (the app's real engine)
+task e2e:webkit       # no-sideways-scroll, the rail drag, Handed off and the shuffle time in WebKit (the app's real engine)
 task build            # production build for this OS (binary in bin/)
 task package          # bundle/installer for this OS into bin/ (macOS: local, ad-hoc signed)
 go run ./scripts/layercheck                   # architecture §2 dependency table
@@ -242,6 +242,17 @@ Follow [docs/agent-plan.md](docs/agent-plan.md):
 - **Escalate** a WP to Sonnet after two failed Haiku attempts.
 
 ## 10. Open items and decisions log
+- **Decided 2026-12-14:** the **last shuffle time** under Speaking order in the Sync up rail (ux-spec §2.2), with
+  Reshuffle daily on: "Dec 14th, 02:11p" (local, 12-hour). Chris chose "when Cuisle first showed the day's order" over
+  midnight: the first live view of a new day records its time (`settings.MarkShuffleShown`, conditional, once a day, no
+  rev bump, not configuration), Shuffle records its press, switching Reshuffle daily clears it. Migration
+  `0013_shuffled_at`, `StandupView.shuffledAt`. The line is styled inline (entry CSS is at its budget). No network.
+- **Decided 2026-12-14:** a **Handed off** group in the person view (ux-spec §5.3): active board tickets the person held
+  and passed on (to someone or to nobody, with no time bound: the ticket still being active is the bound), after the working lanes and before Done, each tagged
+  with who has it now. Go computes it (`TicketView.handedOffBy`, `SpeakerView.handedOff`) from the assignee changes the
+  snapshot now loads (`cache.loadHistory`, never window-bounded); no migration and no network. It is not part of Active,
+  Shown, the rail count, the Whole board or exports; the title reads "4 active · 2 handed off · 1 done". A ticket a lane
+  the person sees in full already lists isn't repeated. The fake Jira gained `handoffs` (sample `ho`). No new CSS.
 - **Decided 2026-12-09:** **drag people in the Sync up rail** to change the speaking order during the meeting (ux-spec
   §2.2). Pointer events with a 6px threshold (a short press still selects; no HTML5 drag and drop), the dragged
   button rides on the pointer and the people it passes slide aside, all transforms (nothing reflows), Esc cancels, Whole board and Unassigned

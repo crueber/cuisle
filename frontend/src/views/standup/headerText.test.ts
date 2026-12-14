@@ -1,7 +1,7 @@
 // headerText: pure strings and width helpers for the standup header (ux-spec §2.1, jira-sync §4.7).
 import { describe, expect, it } from "vitest";
 import { headerCollapse } from "../../layout/responsive";
-import { ageText, dateWidth, dayLabel, ordinal, rightClusterWidth, syncLabel } from "./headerText";
+import { ageText, dateWidth, dayLabel, ordinal, rightClusterWidth, shuffledText, syncLabel } from "./headerText";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -63,5 +63,19 @@ describe("header widths", () => {
     expect(dateWidth(headerCollapse(1359))).toBe(0);
     expect(rightClusterWidth(headerCollapse(1920))).toBeGreaterThan(rightClusterWidth(headerCollapse(1280)));
     expect(rightClusterWidth(headerCollapse(1280))).toBeGreaterThan(rightClusterWidth(headerCollapse(1279)));
+  });
+});
+
+// The rail's last shuffle time (ux-spec §2.2): "Dec 14th, 02:11p", local, 12-hour with a two-digit hour.
+describe("shuffledText", () => {
+  const at = (y: number, mo: number, d: number, h: number, mi: number) => new Date(y, mo - 1, d, h, mi).getTime();
+  it.each([
+    [at(2026, 12, 14, 14, 11), "Dec 14th, 02:11p"],
+    [at(2026, 12, 1, 9, 5), "Dec 1st, 09:05a"],
+    [at(2026, 11, 22, 0, 0), "Nov 22nd, 12:00a"],
+    [at(2026, 1, 3, 12, 30), "Jan 3rd, 12:30p"],
+    [at(2026, 3, 11, 23, 59), "Mar 11th, 11:59p"],
+  ])("%s → %s", (ms, want) => {
+    expect(shuffledText(ms)).toBe(want);
   });
 });

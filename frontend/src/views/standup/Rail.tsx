@@ -9,7 +9,19 @@ import { Icon } from "../../components/Icon";
 import { tabStandups } from "../../state/app";
 import { findKeyLabel } from "../../state/palette";
 import { moveBefore } from "../../state/standup";
+import { shuffledText } from "./headerText";
 import type { RailProps } from "./props";
+
+/** "Dec 14th, 02:11p" (the last shuffle) under Speaking order: the hint's type, tucked under the caps (ux-spec §2.2). */
+const SHUFFLED_STYLE = {
+  margin: "calc(var(--zoom) * -2px) calc(var(--zoom) * 12px) calc(var(--zoom) * 6px)",
+  fontFamily: "var(--font-family-mono)",
+  fontSize: "calc(var(--zoom) * var(--font-size-micro))",
+  color: "var(--color-muted)",
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+};
 
 /** How far the pointer moves before a press becomes a drag. */
 const DRAG_PX = 6;
@@ -23,7 +35,7 @@ interface Live {
 }
 
 export function Rail(props: RailProps) {
-  const { mode, speakers, selected, onSelect, onReorder } = props;
+  const { mode, speakers, selected, onSelect, onReorder, shuffledAt } = props;
   const full = mode === "full";
   const people = speakers.filter((s) => s.included);
   const standupCount = Math.max(1, tabStandups().length);
@@ -153,6 +165,13 @@ export function Rail(props: RailProps) {
         {full ? "Whole board" : <Icon name="board" size={22} />}
       </button>
       {full ? <div class="sf-rail__caps">Speaking order</div> : null}
+      {full && shuffledAt ? (
+        // Inline, like the drag styles: the entry CSS budget has no room for a rule (ux-spec §2.2).
+        <div class="sf-rail__shuffled" style={SHUFFLED_STYLE} title={`Last shuffled ${shuffledText(shuffledAt)}`}>
+          <span class="sr-only">Last shuffled </span>
+          {shuffledText(shuffledAt)}
+        </div>
+      ) : null}
       {people.map((s) => {
         const pressed = selected === s.id ? "true" : "false";
         const cls = s.unassigned ? "sf-rail__item sf-rail__item--unassigned" : "sf-rail__item";

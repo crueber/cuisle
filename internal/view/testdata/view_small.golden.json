@@ -179,7 +179,8 @@
       "active": 2,
       "done": 0,
       "lanes": [],
-      "shown": 2
+      "shown": 2,
+      "handedOff": 0
     },
     {
       "id": "a2",
@@ -191,7 +192,8 @@
       "active": 1,
       "done": 1,
       "lanes": [],
-      "shown": 1
+      "shown": 1,
+      "handedOff": 0
     },
     {
       "id": "a4",
@@ -203,7 +205,8 @@
       "active": 0,
       "done": 0,
       "lanes": [],
-      "shown": 0
+      "shown": 0,
+      "handedOff": 0
     },
     {
       "id": "unassigned",
@@ -215,7 +218,8 @@
       "active": 2,
       "done": 0,
       "lanes": [],
-      "shown": 2
+      "shown": 2,
+      "handedOff": 0
     },
     {
       "id": "a3",
@@ -227,9 +231,11 @@
       "active": 1,
       "done": 1,
       "lanes": [],
-      "shown": 1
+      "shown": 1,
+      "handedOff": 0
     }
   ],
+  "shuffledAt": 0,
   "tickets": [
     {
       "id": 2,
@@ -241,6 +247,7 @@
       "assignee": "a2",
       "assigneeName": "Silas Webb",
       "assigneeInitials": "SW",
+      "handedOffBy": [],
       "lane": "review",
       "statusName": "In Review",
       "daysInLane": 1,
@@ -288,6 +295,7 @@
       "assignee": "a2",
       "assigneeName": "Silas Webb",
       "assigneeInitials": "SW",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 2,
@@ -322,6 +330,7 @@
       "assignee": "a1",
       "assigneeName": "Iris Calloway",
       "assigneeInitials": "IC",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "In Progress",
       "daysInLane": 7,
@@ -356,6 +365,7 @@
       "assignee": "",
       "assigneeName": "",
       "assigneeInitials": "",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 1,
@@ -385,6 +395,7 @@
       "assignee": "",
       "assigneeName": "",
       "assigneeInitials": "",
+      "handedOffBy": [],
       "lane": "qa",
       "statusName": "QA",
       "daysInLane": 5,
@@ -460,6 +471,7 @@
       "assignee": "a3",
       "assigneeName": "Amara Osei",
       "assigneeInitials": "AO",
+      "handedOffBy": [],
       "lane": "todo",
       "statusName": "To Do",
       "daysInLane": 16,
@@ -489,6 +501,7 @@
       "assignee": "a1",
       "assigneeName": "Iris Calloway",
       "assigneeInitials": "IC",
+      "handedOffBy": [],
       "lane": "prog",
       "statusName": "Blocked",
       "daysInLane": 1,
@@ -523,6 +536,7 @@
       "assignee": "a3",
       "assigneeName": "Amara Osei",
       "assigneeInitials": "AO",
+      "handedOffBy": [],
       "lane": "done",
       "statusName": "Done",
       "daysInLane": 5,

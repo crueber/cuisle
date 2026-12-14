@@ -73,7 +73,7 @@ function ticket(over: Partial<TicketView> = {}): TicketView {
     type: "story",
     assignee: "acc-iris",
     assigneeName: "",
-    assigneeInitials: "",
+    assigneeInitials: "", handedOffBy: [],
     lane: "qa",
     statusName: "QA",
     daysInLane: 3,

@@ -800,3 +800,29 @@ func TestMaterialize_WorksInUTC(t *testing.T) {
 	ch := changesOf(mustIssue(t, ds, "MOB-3"), "status")
 	assertLocalDayHour(t, "MOB-3 first change", ch[0].At, now, time.UTC, -3, 10)
 }
+
+// Handoffs: the first earlier owner has the ticket from creation, each hands it on at 10:30 local of their day, and
+// the last hand-off goes to Assignee.
+func TestMaterialize_HandoffsChainToTheAssignee(t *testing.T) {
+	defer guard(t)
+	fx := tinyFixture()
+	fx.Issues[0].Handoffs = []FxHandoff{{From: "u-old", Day: -3}, {From: "u-mid", Day: -1}}
+	ds := Materialize(fx, testNow, nyc)
+	is := mustIssue(t, ds, fx.Issues[0].Key)
+	ch := changesOf(is, "assignee")
+	if len(ch) != 3 {
+		t.Fatalf("assignee changes = %+v, want 3 (created, then two hand-offs)", ch)
+	}
+	pairs := [][2]string{{"", "u-old"}, {"u-old", "u-mid"}, {"u-mid", fx.Issues[0].Assignee}}
+	for i, p := range pairs {
+		if ch[i].From != p[0] || ch[i].To != p[1] {
+			t.Errorf("change %d = %s → %s, want %s → %s", i, ch[i].From, ch[i].To, p[0], p[1])
+		}
+	}
+	if got, want := localDate(ch[1].At, nyc), dayStr(testNow, nyc, -3); got != want {
+		t.Errorf("first hand-off on %s, want %s", got, want)
+	}
+	if h, m := ch[2].At.In(nyc).Hour(), ch[2].At.In(nyc).Minute(); h != 10 || m != 30 {
+		t.Errorf("hand-off at %02d:%02d, want 10:30 local", h, m)
+	}
+}

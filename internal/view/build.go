@@ -92,6 +92,7 @@ func Build(snap model.BoardSnapshot, asOf time.Time) StandupView {
 		Axis:         win.Axis(),
 		Lanes:        laneInfos(cfg, true),
 		Speakers:     speakerViews(cfg, slots, activeBy, doneBy, views),
+		ShuffledAt:   shuffledAt(cfg),
 		Tickets:      views,
 		Backlog:      backlog,
 		BacklogTotal: snap.BacklogTotal,
@@ -222,7 +223,12 @@ func (rc *rowContext) buildRow(it rowItem, filterDone bool) (tv TicketView, mark
 	if it.lane == model.LaneDone {
 		doneAt = entered.UnixMilli()
 	}
+	handed := []string{}
+	if it.lane != model.LaneDone {
+		handed = handedOffBy(h.AssigneeChanges, is.AssigneeID)
+	}
 	tv = TicketView{
+		HandedOffBy:      handed,
 		ID:               it.localID,
 		SourceID:         is.SourceID,
 		Key:              is.Key,
@@ -354,4 +360,12 @@ func sortByColumnOrder(views []TicketView, snap model.BoardSnapshot) {
 	sort.SliceStable(views, func(i, j int) bool {
 		return statusOrder[issueStatus[views[i].SourceID]] < statusOrder[issueStatus[views[j].SourceID]]
 	})
+}
+
+// shuffledAt is the last shuffle time the rail shows: only with Reshuffle daily on.
+func shuffledAt(cfg model.EffectiveConfig) int64 {
+	if !cfg.ReshuffleDaily {
+		return 0
+	}
+	return cfg.ShuffledAt
 }

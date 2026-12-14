@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"database/sql"
+	"errors"
 	"math/rand"
 	"slices"
 	"strings"
@@ -294,8 +295,9 @@ func (s *Store) SortSpeakers(ctx context.Context, id int64, mode string, active 
 			}
 			if daily == 1 {
 				if _, err := tx.ExecContext(ctx,
-					`UPDATE standup_settings SET shuffle_seed = ?, shuffle_date = ?, shuffle_order = NULL WHERE standup_id = ?`,
-					rnd(), s.Now().Format("2006-01-02"), id); err != nil {
+					`UPDATE standup_settings SET shuffle_seed = ?, shuffle_date = ?, shuffle_order = NULL, shuffled_at = ?
+					 WHERE standup_id = ?`,
+					rnd(), s.Now().Format("2006-01-02"), s.Now().UnixMilli(), id); err != nil {
 					return dbErr(err)
 				}
 				out = speakers
@@ -451,6 +453,28 @@ func (s *Store) EnsureDailySeed(ctx context.Context, id int64, today string, see
 		return nil
 	})
 	return wrote, err
+}
+
+// MarkShuffleShown records now as the last shuffle when Reshuffle daily is on and the last one is before dayStart
+// (local midnight of now): a new day's order is being shown for the first time (ux-spec §2.2). Does not bump rev and
+// is not configuration. Returns the stored last-shuffle time (unix ms; 0 with Reshuffle daily off).
+func (s *Store) MarkShuffleShown(ctx context.Context, id int64, dayStart, now time.Time) (int64, error) {
+	var at sql.NullInt64
+	err := s.DB.WriteTx(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE standup_settings SET shuffled_at = ?
+			 WHERE standup_id = ? AND reshuffle_daily = 1 AND (shuffled_at IS NULL OR shuffled_at < ?)`,
+			now.UnixMilli(), id, dayStart.UnixMilli()); err != nil {
+			return dbErr(err)
+		}
+		err := tx.QueryRowContext(ctx,
+			`SELECT CASE WHEN reshuffle_daily = 1 THEN shuffled_at END FROM standup_settings WHERE standup_id = ?`, id).Scan(&at)
+		if errors.Is(err, sql.ErrNoRows) {
+			return apperr.New(apperr.NotFound, "That standup no longer exists.")
+		}
+		return dbErr(err)
+	})
+	return at.Int64, err
 }
 
 // MergeSpeakersTx (sync apply step 6): append unseen assignees (never ones in standup_speaker_removed) (included=1, auto), refresh display names and

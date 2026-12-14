@@ -81,7 +81,12 @@ content column (window minus rail minus horizontal padding). Tokens are named as
 ### 2.2 Speaker rail
 - **Full rail (`vw ≥ 1360`), 208px wide, `--color-rail-bg`, 2px right rule:**
   - "Whole board" button (44px, bold 17px; selected = inverted).
-  - "SPEAKING ORDER" caps label.
+  - "SPEAKING ORDER" caps label. With Reshuffle daily on, a line under it gives when the order was last shuffled:
+    "Dec 14th, 02:11p" (mono 12 muted, local time, 12-hour with a two-digit hour and `a`/`p`; "Last shuffled …" in the
+    tooltip and for screen readers; decided 2026-12-14). It is the Shuffle press, or the moment Cuisle first showed a new
+    day's order (the first view that day, e.g. opening the app at 9:02); switching Reshuffle daily on or off clears it, so
+    the next view records the new order. A drag is not a shuffle. Full rail only; with Reshuffle daily off there is no line
+    (`StandupView.shuffledAt` 0).
   - One 44px button per included speaker: first name (18 semibold; the full display name when two speakers share a first
     name), active count (mono 14, right). The count is every active row their person view shows (`SpeakerView.shown`), so
     it includes the lanes they see in full (§5.3). No initials here (maintainer, 2026-11-23); the compact rail keeps them.
@@ -154,7 +159,8 @@ its full legend beside the control.
 
 ### 5.1 Title row (pinned)
 - h1: the person's name (36/28px bold). Then mono 15 muted: "14 active · 6 done". The active count is every active row
-  shown (`SpeakerView.shown`). Someone who sees lanes in full gets " · all of QA, In Review" (the lanes' configured
+  shown (`SpeakerView.shown`). Someone with a Handed off group (§5.3) gets its count between the two: "4 active · 2 handed
+  off · 1 done" (`SpeakerView.handedOff`); it is not part of the active count or the rail's. Someone who sees lanes in full gets " · all of QA, In Review" (the lanes' configured
   names, walk order); past 28 characters it reads " · all of 4 lanes" with the names in the tooltip. The title row never
   wraps (it has a fixed height): when space runs out the density tag ellipsizes first, then the counts line from its end
   (so the lanes go before the counts), and the counts' tooltip has the full line.
@@ -166,7 +172,8 @@ its full legend beside the control.
   `--color-rule-mid` bottom rule and day labels centred per day. Then a 48px spacer above the days chip column.
 
 ### 5.3 Groups
-Groups appear in **walk order** (only lanes that have tickets), then **Done** last when it has tickets. Group names are
+Groups appear in **walk order** (only lanes that have tickets), then **Handed off** when it has tickets, then **Done**
+last when it has tickets. Group names are
 the lanes' configured labels, and lanes you named (§9.4 Status mapping) are groups like any other. The header legend
 lists the same lanes; when their names need more room than the built-in four, it falls back to short and then to the
 **? Key** button sooner (`legendExtra`), and a long name in the side-heading gutter wraps there.
@@ -178,6 +185,16 @@ carries an assignee tag (§5.4). A seen lane shows even when the person has noth
 the person's own done tickets. Unassigned has no such setting. The density ladder, the more bar and the never-hide rule
 count these rows like any other; the Whole board doesn't change. The selection is one pure function
 (`state/standup.ts: personGroupsOf`) shared by the person view and the modal's `J`/`K` (§14.1).
+
+**Handed off** (decided 2026-12-14): the person's view also lists the board's active tickets they held and passed on to
+someone else or to nobody, so they can speak to work they moved along. A ticket counts when an assignee change ever took
+it away from the person and they don't hold it now (`TicketView.handedOffBy`, computed in Go from the stored assignee
+changes; handed back to them, it's their own again). There is no time bound: the ticket being still active on the board
+is the bound, so the Pulse days setting never changes the group. Working lanes only, never Done. The group is headed "Handed off" like a lane, sits after the working lanes and
+before Done, and lists its rows in walk order, then board rank; each row carries the assignee tag (§5.4) naming who has
+it now ("··" when nobody). A ticket a lane the person sees in full already lists isn't repeated. Unassigned has no such
+group, and the Whole board, the rail count, exports and the palette don't change. The density ladder, the more bar
+("2 Handed off below") and the modal's `J`/`K` treat it like any group.
 
 - **Stacked headings** (roomy, compact): a heading row of `--size-head-*` height with the lane name (14px bold caps),
   the count (mono 13 muted), and a 3px bottom rule (`--color-rule`; Done uses `--color-rule-mid` and `--color-done-fg`).
@@ -194,7 +211,7 @@ count these rows like any other; the Whole board doesn't change. The selection i
 | Icon | 18px issue-type icon, stroke 2.4, colour `--color-type-*` (Done: `--color-done-icon`). Story = bookmark, Bug = bug, Task = check-square, Spike = bolt, other = circle. |
 | Key | Mono, 15 / 14 / 14px semibold (by row height 46 / 38 / 34), width `calc(<maxKeyLen>ch + 6px)` across the view so the columns align, no wrap |
 | Title | Sans 20 / 18 / 17px semibold (by row height), one line, ellipsis. Full title in `title`. |
-| Assignee tag | Only on someone else's row in a lane the person sees in full (§5.3): right after the key, the assignee's initials (`TicketView.assigneeInitials`, "··" when unassigned) in the BLOCKED tag's type, outlined with a 1px `--color-rule-mid` inset and `--color-muted` text. Full name in `title` and in screen-reader text. |
+| Assignee tag | Only on someone else's row: in a lane the person sees in full, or in their Handed off group (§5.3). Right after the key, the assignee's initials (`TicketView.assigneeInitials`, "··" when unassigned) in the BLOCKED tag's type, outlined with a 1px `--color-rule-mid` inset and `--color-muted` text. Full name in `title` and in screen-reader text. |
 | BLOCKED tag | Before the title when blocked (maintainer, 2026-11-23): mono 11 bold, tracking .08em, `--color-tag-bg/fg`, 2px radius |
 | Pulse track | Track width × row height (§7) |
 | Days chip | 48px wide, mono 14 bold, centred, "6d" (minimum "1d"). Over limit or blocked: `--color-alert-bg/fg`. Otherwise muted text on no background. Done: `--color-done-fg`. |

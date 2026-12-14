@@ -99,12 +99,12 @@ const tk = (lane: string, assignee: string, over: Partial<TicketView> = {}): Tic
   counter += 1;
   const key = `MOB-${1000 + counter}`;
   return {
-    id: counter, sourceId: String(counter), key, summary: `Summary of ${key}`, url: "", type: "story", assignee, assigneeName: "", assigneeInitials: "", lane, statusName: lane, daysInLane: 2,
+    id: counter, sourceId: String(counter), key, summary: `Summary of ${key}`, url: "", type: "story", assignee, assigneeName: "", assigneeInitials: "", handedOffBy: [], lane, statusName: lane, daysInLane: 2,
     overLimit: false, blocked: false, doneAt: lane === "done" ? 1_763_800_000_000 : 0, pulse: { segs: [{ lane: "prog", from: 0, to: 21 }], marks: [], blocked: [], label: `pulse of ${key}` }, ...over,
   };
 };
 const sp = (id: string, name: string, active: number, done: number, over: Partial<SpeakerView> = {}): SpeakerView => ({
-  id, name, first: name.split(" ")[0]!, initials: name.split(" ").map((w) => w[0]).join(""), unassigned: false, included: true, active, done, lanes: [], shown: active, ...over,
+  id, name, first: name.split(" ")[0]!, initials: name.split(" ").map((w) => w[0]).join(""), unassigned: false, included: true, active, done, lanes: [], shown: active, handedOff: 0, ...over,
 });
 
 // Speakers in speaking order, then an excluded speaker who has tickets, then Unassigned LAST in the array on purpose.
@@ -120,7 +120,7 @@ const SAM = sp("p5", "Amara Osei", 4, 1);
 const TESS = sp("p6", "Jonas Lund", 3, 1);
 const RAVI = sp("p7", "Wren Kowalski", 4, 1);
 const ZED = sp("p8", "Zed Zhang", 2, 0, { included: false });
-const UNASSIGNED: SpeakerView = { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: true, active: 4, done: 0, lanes: [], shown: 4 };
+const UNASSIGNED: SpeakerView = { id: "unassigned", name: "Unassigned", first: "Unassigned", initials: "··", unassigned: true, included: true, active: 4, done: 0, lanes: [], shown: 4, handedOff: 0 };
 const SPEAKERS = [PRIYA, MARCUS, JONAH, ELENA, SAM, TESS, RAVI, ZED, UNASSIGNED];
 
 function build(): { view: StandupView; silasRowOrder: string[]; doneKeys: string[]; activeCount: number } {
@@ -148,7 +148,7 @@ function build(): { view: StandupView; silasRowOrder: string[]; doneKeys: string
     counts: { active: 40, unassigned: 4, done: 15, backlog: 40 },
     options: { rowsMode: "fit", showCommits: true, showPRs: true, showComments: true, shadeWeekends: true, doneWindow: "sprint", doneLabel: "this sprint", devActivity: "ok" },
     sync: { standupId: 1, runId: 0, state: "idle", mode: "", phase: "", done: 0, total: 0, lastSuccessAt: 0, lastAttemptAt: 0, lastStatus: "", warnings: [], errorCode: "", errorMessage: "", needsSync: false },
-    warnings: [], previewKey: "", lastSyncedAt: 0,
+    warnings: [], previewKey: "", lastSyncedAt: 0, shuffledAt: 0,
   };
   return { view, silasRowOrder, doneKeys, activeCount: tickets.filter((t) => t.lane !== "done").length };
 }
